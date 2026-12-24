@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 import { digests, items, repurposeJobs, submissions, type Item, type ItemType } from "@/db/schema";
+import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
 import { isPublicItemType } from "@/lib/public-launch";
 import { toChicagoDate } from "@/lib/time";
@@ -28,8 +29,6 @@ function describe(error: unknown): string {
 }
 
 export const FEED_CACHE_TAG = "feed";
-/** Matches the /api/cron/rank cadence — a shorter TTL just re-reads identical rows. */
-const FEED_CACHE_SECONDS = 300;
 
 type ResolvedFeedQuery = {
   type?: ItemType;
@@ -97,7 +96,7 @@ export async function getFeed({
 
   try {
     const rows = await unstable_cache(() => queryFeed({ type, sort, limit, offset }), key, {
-      revalidate: FEED_CACHE_SECONDS,
+      revalidate: DATA_CACHE_SECONDS,
       tags: [FEED_CACHE_TAG],
     })();
 

@@ -2,16 +2,18 @@ import { and, desc, eq, gte, ilike, inArray, isNotNull, isNull, ne, or, sql, typ
 import { unstable_cache } from "next/cache";
 
 import { items, stories } from "@/db/schema";
+import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
-import { GRAVITY, POINTS_OFFSET, STORY_AGE_OFFSET_HOURS } from "@/lib/ranking";
+import { GRAVITY, POINTS_OFFSET, STORY_AGE_OFFSET_HOURS, storyScore } from "@/lib/ranking";
 import { storyItemSelection } from "@/lib/story-build";
 import type { StoryTopic } from "@/lib/story-topics";
 import { toStoryView, type StoryView } from "@/lib/stories";
 
 export const STORY_CACHE_TAG = "stories";
-const CACHE_SECONDS = 300;
 const VISIBLE_DAYS = 30;
 const MAX_LIMIT = 100;
+/** As many as /news can page through. */
+const INDEX_LIMIT = 500;
 
 export type StorySort = "hot" | "new";
 export type StoryQuery = { topic?: StoryTopic; sort?: StorySort; limit?: number; offset?: number; keepLastGood?: boolean };
@@ -20,7 +22,7 @@ export type StoryResult = { story: StoryView | null; error: string | null };
 export type StorySitemapRow = { slug: string; lastPublishedAt: string };
 export type AdminStory = { id: number; slug: string; title: string; publisherCount: number; hidden: boolean };
 
-/** Same decay as lib/ranking.ts, evaluated now rather than stored. */
+/** storyScore in SQL, for the admin list. */
 const hotScore = sql`(${stories.rankWeight} - ${POINTS_OFFSET}) / power(greatest(0, extract(epoch from (now() - ${stories.firstPublishedAt})) / 3600) + ${STORY_AGE_OFFSET_HOURS}, ${GRAVITY})`;
 const hasCoverage = sql`exists (select 1 from ${items} where ${items.storyId} = ${stories.id} and ${items.status} <> 'rejected')`;
 
@@ -41,18 +43,28 @@ async function withCoverage(rows: { id: number; slug: string; topics: string[] }
   return rows.flatMap((row) => toStoryView(row, members.filter((member) => member.storyId === row.id)) ?? []);
 }
 
-async function queryStories({ topic, sort, limit, offset }: { topic?: StoryTopic; sort: StorySort; limit: number; offset: number }) {
-  const conditions: (SQL | undefined)[] = [isNull(stories.hiddenAt), recentOnly(), hasCoverage];
-  if (topic) conditions.push(sql`${stories.topics} @> ${JSON.stringify([topic])}::jsonb`);
-  const rows = await getDb()
-    .select({ id: stories.id, slug: stories.slug, topics: stories.topics })
-    .from(stories)
-    .where(and(...conditions))
-    // The id breaks ties, so pages never repeat or skip a story.
-    .orderBy(desc(sort === "new" ? stories.firstPublishedAt : hotScore), desc(stories.id))
-    .limit(limit + 1)
-    .offset(offset);
-  return { stories: await withCoverage(rows.slice(0, limit)), hasMore: rows.length > limit };
+type IndexedStory = { story: StoryView; rankWeight: number };
+
+/**
+ * Every story /news can reach, in one cache entry. Ranking, filtering and paging then
+ * happen per request: pages agree with each other, order keeps moving with the clock,
+ * and a crawler walking every topic and page never wakes the database.
+ */
+async function loadIndex(): Promise<IndexedStory[]> {
+  return unstable_cache(
+    async () => {
+      const rows = await getDb()
+        .select({ id: stories.id, slug: stories.slug, topics: stories.topics, rankWeight: stories.rankWeight })
+        .from(stories)
+        .where(and(isNull(stories.hiddenAt), recentOnly(), hasCoverage))
+        .orderBy(desc(stories.lastPublishedAt), desc(stories.id))
+        .limit(INDEX_LIMIT);
+      const weights = new Map(rows.map((row) => [row.id, row.rankWeight]));
+      return (await withCoverage(rows)).map((story) => ({ story, rankWeight: weights.get(story.id)! }));
+    },
+    ["stories", "index"],
+    { revalidate: DATA_CACHE_SECONDS, tags: [STORY_CACHE_TAG] },
+  )();
 }
 
 /**
@@ -61,14 +73,18 @@ async function queryStories({ topic, sort, limit, offset }: { topic?: StoryTopic
  * deployment makes Next keep serving the last good page instead of caching the outage.
  */
 export async function getStories({ topic, sort = "hot", limit = 20, offset = 0, keepLastGood = false }: StoryQuery = {}): Promise<StoryFeed> {
-  const safeLimit = Math.min(Math.max(Math.trunc(limit), 1), MAX_LIMIT);
+  const size = Math.min(Math.max(Math.trunc(limit), 1), MAX_LIMIT);
   try {
-    const feed = await unstable_cache(
-      () => queryStories({ topic, sort, limit: safeLimit, offset }),
-      ["stories", topic ?? "all", sort, String(safeLimit), String(offset)],
-      { revalidate: CACHE_SECONDS, tags: [STORY_CACHE_TAG] },
-    )();
-    return { ...feed, error: null };
+    const now = new Date();
+    const ranked = (await loadIndex())
+      .filter(({ story }) => !topic || story.topics.includes(topic))
+      .map(({ story, rankWeight }) => ({
+        story,
+        rank: sort === "new" ? Date.parse(story.firstPublishedAt) : storyScore(rankWeight, new Date(story.firstPublishedAt), now),
+      }))
+      // The id breaks ties, so pages never repeat or skip a story.
+      .sort((a, b) => b.rank - a.rank || b.story.id - a.story.id);
+    return { stories: ranked.slice(offset, offset + size).map(({ story }) => story), hasMore: ranked.length > offset + size, error: null };
   } catch (error) {
     if (keepLastGood && shouldFailOnDatabaseError()) throw error;
     return { stories: [], hasMore: false, error: describe(error) };
@@ -77,6 +93,9 @@ export async function getStories({ topic, sort = "hot", limit = 20, offset = 0, 
 
 export async function getStory(slug: string): Promise<StoryResult> {
   try {
+    const indexed = (await loadIndex()).find(({ story }) => story.slug === slug);
+    if (indexed) return { story: indexed.story, error: null };
+    // Older than the index, hidden, or never existed.
     const story = await unstable_cache(
       async () => {
         const rows = await getDb()
@@ -87,7 +106,7 @@ export async function getStory(slug: string): Promise<StoryResult> {
         return (await withCoverage(rows))[0] ?? null;
       },
       ["story", slug],
-      { revalidate: CACHE_SECONDS, tags: [STORY_CACHE_TAG] },
+      { revalidate: DATA_CACHE_SECONDS, tags: [STORY_CACHE_TAG] },
     )();
     return { story, error: null };
   } catch (error) {
@@ -96,15 +115,11 @@ export async function getStory(slug: string): Promise<StoryResult> {
 }
 
 /** Only stories with several publishers: a lone link is too thin to offer search engines. */
-export async function getStorySitemap(limit = 500): Promise<StorySitemapRow[]> {
+export async function getStorySitemap(): Promise<StorySitemapRow[]> {
   try {
-    const rows = await getDb()
-      .select({ slug: stories.slug, lastPublishedAt: stories.lastPublishedAt })
-      .from(stories)
-      .where(and(isNull(stories.hiddenAt), recentOnly(), hasCoverage, gte(stories.publisherCount, 2)))
-      .orderBy(desc(stories.lastPublishedAt))
-      .limit(limit);
-    return rows.map((row) => ({ slug: row.slug, lastPublishedAt: row.lastPublishedAt.toISOString() }));
+    return (await loadIndex())
+      .filter(({ story }) => story.publisherCount > 1)
+      .map(({ story: { slug, lastPublishedAt } }) => ({ slug, lastPublishedAt }));
   } catch (error) {
     if (shouldFailOnDatabaseError()) throw error;
     describe(error);

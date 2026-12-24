@@ -104,6 +104,18 @@ describe("curated AI public query", () => {
     expect(result.error).toBe("1 curated AI snapshot failed validation");
   });
 
+  it("counts several broken snapshots, and flags one for the admin to unpublish", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const broken = { curatedSnapshot: { broken: true } };
+    mocks.getDb.mockReturnValue(fakePublicDb([publicRow(broken), publicRow({ ...broken, itemId: 99 })]));
+    expect((await getCuratedAiCorpus()).error).toBe("2 curated AI snapshots failed validation");
+
+    const row = { ...publicRow(broken), id: 42, title: "T", url: "https://a.dev", summary: null, aiNote: null, source: "S", sourceSlug: "s", sourceWeight: 1, author: null, firstSeen: new Date(0), publishedAt: null };
+    const orderBy = vi.fn().mockResolvedValueOnce([row]).mockReturnValueOnce({ limit: async () => [] });
+    mocks.getDb.mockReturnValue({ select: () => ({ from: () => ({ where: () => ({ orderBy }) }) }) });
+    expect((await getCuratedAiAdminQueue()).items[0]).toMatchObject({ signal: null, hasCuratedState: true, curationError: expect.stringContaining("Unpublish it") });
+  });
+
   it("rejects unsupported topic filters without touching the database", async () => {
     const result = await getCuratedAiSignals({ topicSlug: "prompting" });
     expect(result).toEqual({ signals: [], error: null });

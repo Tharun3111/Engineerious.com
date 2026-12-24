@@ -19,6 +19,7 @@ vi.mock("@/lib/auth", async (importOriginal) => {
   return { ...actual, authorizeAdmin: mocks.authorizeAdmin };
 });
 vi.mock("@/lib/db", () => ({ getDb: mocks.getDb }));
+vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: vi.fn() }));
 vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
   revalidateTag: mocks.revalidateTag,
@@ -266,6 +267,33 @@ describe("curated AI admin publication", () => {
     const response = await POST(request(publishBody()));
 
     expect(response.status).toBe(409);
+    expect(mocks.revalidateTag).not.toHaveBeenCalled();
+  });
+
+  it("handles items with no optional facts, and partly cleared curation", async () => {
+    const bare = approvedItem({ summary: null, aiNote: null, author: null, publishedAt: null });
+    const publish = fakeDb({ selectRows: [[bare]], updateRows: [[{ id: 17 }]] });
+    mocks.getDb.mockReturnValue(publish.db);
+    expect((await POST(request(publishBody({ expectedSourceVersion: curatedAiSourceVersion(bare) })))).status).toBe(200);
+    expect(publish.updateSets[0].curatedSnapshot).toMatchObject({ author: null, sourcePublishedAt: null });
+
+    for (const partial of [{ curatedAt: new Date(0) }, { curatedBy: AUTHOR_NAME }]) {
+      const item = approvedItem(partial);
+      mocks.getDb.mockReturnValue(fakeDb({ selectRows: [[item]] }).db);
+      expect((await POST(request(publishBody()))).status).toBe(409); // Already curated.
+      mocks.getDb.mockReturnValue(fakeDb({ selectRows: [[item]], updateRows: [[{ id: 17 }]] }).db);
+      expect((await POST(request(unpublishBody(item)))).status).toBe(200);
+    }
+  });
+
+  it("rejects a non-JSON body, a missing item, and a removal that lost a race", async () => {
+    expect((await POST(request(publishBody({ topicSlugs: ["agents", "agents"] })))).status).toBe(400);
+    expect((await POST(new Request("http://localhost/x", { method: "POST", body: "x" }))).status).toBe(415);
+    mocks.getDb.mockReturnValue(fakeDb({ selectRows: [[]] }).db);
+    expect((await POST(request(publishBody()))).status).toBe(404);
+    const item = approvedItem({ curatedSnapshot: { a: 1 } });
+    mocks.getDb.mockReturnValue(fakeDb({ selectRows: [[item]], updateRows: [[]] }).db);
+    expect((await POST(request(unpublishBody(item)))).status).toBe(409);
     expect(mocks.revalidateTag).not.toHaveBeenCalled();
   });
 

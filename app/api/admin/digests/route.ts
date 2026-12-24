@@ -19,6 +19,7 @@ import {
   buildDailyPublishStatement,
   resolveDailyPublishTerminal,
 } from "@/lib/daily-publish";
+import { DAILY_BRIEF_CACHE_TAG } from "@/lib/daily-queries";
 import { getDb } from "@/lib/db";
 import { buildDigestPublishStatement } from "@/lib/digest-publish";
 import {
@@ -105,6 +106,7 @@ async function loadFindings(db: ReturnType<typeof getDb>, digestId: number): Pro
 }
 
 function revalidateDaily(date: string): void {
+  revalidateTag(DAILY_BRIEF_CACHE_TAG, { expire: 0 });
   revalidatePath("/");
   revalidatePath("/daily");
   revalidatePath(`/daily/${date}`);

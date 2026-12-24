@@ -7,6 +7,7 @@ import { cache } from "react";
 import { z } from "zod";
 
 import { posts as postsTable, type DiagramSpec } from "@/db/schema";
+import { cachedRead } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import {
   assertNoFabricatedExperience,
@@ -15,6 +16,7 @@ import {
   type Frontmatter,
 } from "@/lib/content/frontmatter";
 import { isHttpUrl } from "@/lib/editorial-safety";
+import { FEED_CACHE_TAG } from "@/lib/queries";
 
 /**
  * Two sources of truth, merged. Human-written posts are MDX-on-disk (source of
@@ -182,11 +184,11 @@ function describeDbPost(row: Pick<DbPostMetadataRow, "slug">): string {
 
 function rejectMalformedDbPost(
   row: Pick<DbPostMetadataRow, "slug">,
-  error: unknown,
+  error: Error,
 ): null {
   console.warn(
     `[blog] ignored malformed DB-native post ${describeDbPost(row)}:`,
-    error instanceof Error ? error.message : String(error),
+    error.message,
   );
   return null;
 }
@@ -228,7 +230,7 @@ function parseDbPostMetadata(
     }
     return { slug, frontmatter };
   } catch (error) {
-    return rejectMalformedDbPost(row, error);
+    return rejectMalformedDbPost(row, error as Error);
   }
 }
 
@@ -278,7 +280,7 @@ function mapDbPost(row: DbPostContentRow): BlogPost | null {
       );
     }
   } catch (error) {
-    return rejectMalformedDbPost(row, error);
+    return rejectMalformedDbPost(row, error as Error);
   }
 
   return {
@@ -303,11 +305,13 @@ function mapDbPost(row: DbPostContentRow): BlogPost | null {
  */
 async function loadAllDbPosts(): Promise<BlogPost[]> {
   try {
-    const rows = await getDb()
-      .select(dbPostContentSelection)
-      .from(postsTable)
-      .where(isNotNull(postsTable.body))
-      .orderBy(desc(postsTable.publishedAt));
+    const rows = await cachedRead(["posts", "all"], FEED_CACHE_TAG, () =>
+      getDb()
+        .select(dbPostContentSelection)
+        .from(postsTable)
+        .where(isNotNull(postsTable.body))
+        .orderBy(desc(postsTable.publishedAt)),
+    );
     return rows.flatMap((row) => {
       const post = mapDbPost(row);
       return post ? [post] : [];
@@ -327,11 +331,13 @@ export const getAllDbPosts = cache(loadAllDbPosts);
 
 async function loadAllDbPostNavigation(): Promise<BlogPostNavigation[]> {
   try {
-    const rows = await getDb()
-      .select(dbPostMetadataSelection)
-      .from(postsTable)
-      .where(isNotNull(postsTable.body))
-      .orderBy(desc(postsTable.publishedAt));
+    const rows = await cachedRead(["posts", "navigation"], FEED_CACHE_TAG, () =>
+      getDb()
+        .select(dbPostMetadataSelection)
+        .from(postsTable)
+        .where(isNotNull(postsTable.body))
+        .orderBy(desc(postsTable.publishedAt)),
+    );
     return rows.flatMap((row) => {
       const post = mapDbPostNavigation(row);
       return post ? [post] : [];
@@ -346,15 +352,18 @@ async function loadAllDbPostNavigation(): Promise<BlogPostNavigation[]> {
 /** Navigation never needs article bodies; keep its DB scan a narrow metadata projection. */
 const getAllDbPostNavigation = cache(loadAllDbPostNavigation);
 
+const readDbPost = (slug: string) =>
+  getDb()
+    .select(dbPostContentSelection)
+    .from(postsTable)
+    .where(and(eq(postsTable.slug, slug), isNotNull(postsTable.body)))
+    .limit(1);
+
 const getDbPostBySlug = cache(async function getDbPostBySlug(
   slug: string,
 ): Promise<BlogPost | null> {
   try {
-    const [row] = await getDb()
-      .select(dbPostContentSelection)
-      .from(postsTable)
-      .where(and(eq(postsTable.slug, slug), isNotNull(postsTable.body)))
-      .limit(1);
+    const [row] = await cachedRead(["posts", "slug", slug], FEED_CACHE_TAG, () => readDbPost(slug));
     return row ? mapDbPost(row) : null;
   } catch (error) {
     console.error(`[blog] could not load DB-native post ${slug}:`, error);
@@ -433,11 +442,21 @@ export const getPublishedWritingPosts = cache(async function getPublishedWriting
  * app/archive/[date]/page.tsx.
  */
 export const getPost = cache(async function getPost(slug: string): Promise<BlogPost | null> {
-  const mdxMatch = listMdxFiles().find((f) => f.replace(/\.mdx$/, "") === slug);
-  if (mdxMatch) return loadMdx(mdxMatch);
-
-  return getDbPostBySlug(slug);
+  return findMdxPost(slug) ?? getDbPostBySlug(slug);
 });
+
+/** getPost without the day-long cache, for code that acts on the post. Throws if the read fails. */
+export async function getStoredPost(slug: string): Promise<BlogPost | null> {
+  const mdx = findMdxPost(slug);
+  if (mdx) return mdx;
+  const [row] = await readDbPost(slug);
+  return row ? mapDbPost(row) : null;
+}
+
+function findMdxPost(slug: string): BlogPost | null {
+  const file = listMdxFiles().find((name) => name.replace(/\.mdx$/, "") === slug);
+  return file ? loadMdx(file) : null;
+}
 
 export async function getPostsByPillar(pillar: string): Promise<BlogPost[]> {
   const all = await getAllPosts();

@@ -52,3 +52,9 @@ export function computeScore(input: RankInput, now = new Date()): number {
   const decay = Math.pow(ageHours(input, now) + AGE_OFFSET_HOURS, GRAVITY);
   return effectivePoints / decay;
 }
+
+/** A story's rank right now. `rankWeight` comes from storyWeight. */
+export function storyScore(rankWeight: number, firstPublishedAt: Date, now = new Date()): number {
+  const hours = Math.max(0, (now.getTime() - firstPublishedAt.getTime()) / 3_600_000);
+  return (rankWeight - POINTS_OFFSET) / Math.pow(hours + STORY_AGE_OFFSET_HOURS, GRAVITY);
+}

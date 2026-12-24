@@ -22,10 +22,10 @@ describe("blog server read performance", () => {
     const source = readFileSync("lib/content/blog.ts", "utf8");
     const start = source.indexOf("export const getPost = cache");
     const getPost = source.slice(start, source.indexOf("export async function getPostsByPillar", start));
-    expect(getPost.indexOf("listMdxFiles()")).toBeLessThan(getPost.indexOf("getDbPostBySlug(slug)"));
+    expect(getPost.indexOf("findMdxPost(slug)")).toBeLessThan(getPost.indexOf("getDbPostBySlug(slug)"));
     expect(source).toContain("eq(postsTable.slug, slug)");
     expect(source).toContain("isNotNull(postsTable.body)");
-    expect(source).toMatch(/getDbPostBySlug[\s\S]*?\.limit\(1\)/);
+    expect(source).toMatch(/const readDbPost[\s\S]*?\.limit\(1\)/);
     expect(getPost).not.toContain("getAllDbPosts()");
   });
 
@@ -34,7 +34,7 @@ describe("blog server read performance", () => {
     const start = source.indexOf("async function loadAllDbPostNavigation");
     const navigation = source.slice(
       start,
-      source.indexOf("const getDbPostBySlug", start),
+      source.indexOf("const readDbPost", start),
     );
     const adjacentStart = source.indexOf("export const getAdjacentPosts = cache");
     const adjacent = source.slice(adjacentStart);

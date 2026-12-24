@@ -12,10 +12,10 @@ import {
   curatedAiCurationVersion,
   curatedAiSourceVersion,
 } from "@/lib/curated-ai-source-version";
+import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 
 export const CURATED_AI_CACHE_TAG = "curated-ai";
-const CURATED_AI_CACHE_SECONDS = 300;
 
 export type CuratedAiQueryResult = {
   signals: CuratedAiSignal[];
@@ -102,7 +102,7 @@ export async function getCuratedAiCorpus({
     const rows = await unstable_cache(
       () => queryCuratedRows(publicResearchEnabled),
       ["curated-ai-corpus", gate],
-      { revalidate: CURATED_AI_CACHE_SECONDS, tags: [CURATED_AI_CACHE_TAG] },
+      { revalidate: DATA_CACHE_SECONDS, tags: [CURATED_AI_CACHE_TAG] },
     )();
 
     const signals: CuratedAiSignal[] = [];

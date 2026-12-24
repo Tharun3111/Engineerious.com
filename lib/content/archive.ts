@@ -1,9 +1,10 @@
 import { desc } from "drizzle-orm";
 
 import { digests as digestsTable, type Item } from "@/db/schema";
+import { cachedRead } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { getAllDbPosts, getPublishedPosts, isVisible, type BlogPost } from "@/lib/content/blog";
-import { getActiveDates, getItemsForDate } from "@/lib/queries";
+import { FEED_CACHE_TAG, getActiveDates, getItemsForDate } from "@/lib/queries";
 
 export type ArchiveDay = { date: string; posts: BlogPost[] };
 
@@ -24,10 +25,12 @@ export type ArchiveDay = { date: string; posts: BlogPost[] };
 async function getVisiblePipelineDays(): Promise<{ date: string; post: BlogPost }[]> {
   try {
     const [rows, dbPosts] = await Promise.all([
-      getDb()
-        .select({ date: digestsTable.date, blogPostSlug: digestsTable.blogPostSlug })
-        .from(digestsTable)
-        .orderBy(desc(digestsTable.date)),
+      cachedRead(["archive", "digest-dates"], FEED_CACHE_TAG, () =>
+        getDb()
+          .select({ date: digestsTable.date, blogPostSlug: digestsTable.blogPostSlug })
+          .from(digestsTable)
+          .orderBy(desc(digestsTable.date)),
+      ),
       getAllDbPosts(),
     ]);
     const bySlug = new Map(dbPosts.map((post) => [post.slug, post]));
@@ -98,9 +101,10 @@ export async function getArchiveCalendarData(): Promise<{
   const [itemDates, index] = await Promise.all([getActiveDates(), getArchiveIndex()]);
   const activeDates = new Set(itemDates);
   const postDates = new Set<string>();
-  for (const { date, posts } of index) {
+  // Every indexed day has at least one post.
+  for (const { date } of index) {
     activeDates.add(date);
-    if (posts.length > 0) postDates.add(date);
+    postDates.add(date);
   }
   return { activeDates, postDates };
 }

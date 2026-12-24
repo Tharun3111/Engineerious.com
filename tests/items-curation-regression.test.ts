@@ -15,6 +15,7 @@ vi.mock("@/lib/db", () => ({
   getDb: mocks.getDb,
   shouldFailOnDatabaseError: vi.fn(() => false),
 }));
+vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: vi.fn() }));
 vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
   revalidateTag: mocks.revalidateTag,

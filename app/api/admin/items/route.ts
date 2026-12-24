@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { items } from "@/db/schema";
 import { authorizeAdmin } from "@/lib/auth";
 import { CURATED_AI_CACHE_TAG } from "@/lib/curated-ai-queries";
+import { expireNow } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
 import { isHttpUrl } from "@/lib/editorial-safety";
 import { FEED_CACHE_TAG } from "@/lib/queries";
@@ -25,23 +25,8 @@ const bodySchema = z.object({
   action: z.enum(["approve", "reject"]),
 }).strict();
 
-function revalidateItemSurfaces(): void {
-  revalidateTag(FEED_CACHE_TAG, { expire: 0 });
-  revalidateTag(CURATED_AI_CACHE_TAG, { expire: 0 });
-  revalidateTag(STORY_CACHE_TAG, { expire: 0 });
-  for (const path of [
-    "/",
-    "/news",
-    "/ai",
-    "/topics/rag",
-    "/topics/agents",
-    "/topics/mcp",
-    "/api/search",
-    "/sitemap.xml",
-  ]) {
-    revalidatePath(path);
-  }
-}
+const ITEM_TAGS = [FEED_CACHE_TAG, CURATED_AI_CACHE_TAG, STORY_CACHE_TAG];
+const ITEM_PATHS = ["/", "/news", "/ai", "/topics/rag", "/topics/agents", "/topics/mcp", "/api/search", "/sitemap.xml"];
 
 /** Moderate an ingested item. The route repeats proxy auth at the mutation boundary. */
 export async function POST(request: Request) {
@@ -106,8 +91,12 @@ export async function POST(request: Request) {
 
   const [{ storyId, ...item }] = updated;
   // Its publisher count, topics and rank all came from the reports it contains.
-  if (storyId !== null) await refreshStory(db, storyId);
-  revalidateItemSurfaces();
+  // The item itself has already changed, so clear the pages even if this fails.
+  try {
+    if (storyId !== null) await refreshStory(db, storyId);
+  } finally {
+    expireNow(ITEM_TAGS, ITEM_PATHS);
+  }
 
   return NextResponse.json({ ok: true, ...item });
 }

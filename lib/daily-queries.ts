@@ -2,6 +2,7 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 import { digests } from "@/db/schema";
+import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import {
   dailyDateSchema,
@@ -10,7 +11,6 @@ import {
 } from "@/lib/daily-brief";
 
 export const DAILY_BRIEF_CACHE_TAG = "daily-briefs";
-const DAILY_BRIEF_CACHE_SECONDS = 300;
 
 export type PublicDailyBrief = {
   digestId: number;
@@ -123,7 +123,7 @@ export async function getLatestDailyBrief(): Promise<DailyBriefQueryResult> {
     // Read past one malformed newest row so corruption fails closed without
     // hiding the last valid publication from readers.
     const rows = await unstable_cache(() => queryPublishedRows({ limit: 20 }), ["daily", "latest"], {
-      revalidate: DAILY_BRIEF_CACHE_SECONDS,
+      revalidate: DATA_CACHE_SECONDS,
       tags: [DAILY_BRIEF_CACHE_TAG],
     })();
     const decoded = decodeRows(rows);
@@ -144,7 +144,7 @@ export async function getDailyBriefByDate(date: string): Promise<DailyBriefQuery
     const rows = await unstable_cache(
       () => queryPublishedRows({ date, limit: 1 }),
       ["daily", "date", date],
-      { revalidate: DAILY_BRIEF_CACHE_SECONDS, tags: [DAILY_BRIEF_CACHE_TAG] },
+      { revalidate: DATA_CACHE_SECONDS, tags: [DAILY_BRIEF_CACHE_TAG] },
     )();
     const decoded = decodeRows(rows);
     return {
@@ -163,7 +163,7 @@ export async function getDailyBriefArchive(limit = 30): Promise<DailyBriefArchiv
     const rows = await unstable_cache(
       () => queryPublishedRows({ limit: safeLimit }),
       ["daily", "archive", String(safeLimit)],
-      { revalidate: DAILY_BRIEF_CACHE_SECONDS, tags: [DAILY_BRIEF_CACHE_TAG] },
+      { revalidate: DATA_CACHE_SECONDS, tags: [DAILY_BRIEF_CACHE_TAG] },
     )();
     const decoded = decodeRows(rows);
     return {

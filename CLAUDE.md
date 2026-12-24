@@ -109,6 +109,13 @@ not stylistic: Product Hunt's API is non-commercial (adapter ships disabled), an
 free tiers cannot be used in production (`lib/adapters/news-api.ts` only wires up
 Newsdata/Currents/APITube).
 
+### Public reads are cached for a day
+
+Public queries go through `cachedRead` or `unstable_cache` with `DATA_CACHE_SECONDS`
+(`lib/data-cache.ts`). Each expiry wakes the Neon database, and the free plan's compute allowance is
+small. Code that changes public data must clear the matching tag or path; an edit made directly in
+Neon shows after the next news run.
+
 ### DB driver switches on the connection string, not on environment
 
 `lib/db.ts` picks `drizzle-orm/neon-http` when `DATABASE_URL` host matches `*.neon.(tech|build)`,

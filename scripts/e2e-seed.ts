@@ -2,6 +2,8 @@
  * Fixture content for the browser tests, so no test skips for lack of data.
  * Writes only to a local database whose name ends in "_test".
  */
+import { rmSync } from "node:fs";
+
 import { drizzle } from "drizzle-orm/node-postgres";
 import { like, sql } from "drizzle-orm";
 import { Pool } from "pg";
@@ -62,6 +64,9 @@ async function seedStories(db: Database) {
   return buildStories(db, now);
 }
 
+/** Next keeps cached reads between builds; without this a rebuild shows the old rows. */
+const NEXT_DATA_CACHE = ".next/cache/fetch-cache";
+
 async function main() {
   const pool = new Pool({ connectionString: assertTestDatabase(process.env.TEST_DATABASE_URL) });
   try {
@@ -100,6 +105,7 @@ async function main() {
       .onConflictDoNothing();
     const built = await seedStories(db as unknown as Database);
     console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief and ${built.created} stories ready`);
+    rmSync(NEXT_DATA_CACHE, { recursive: true, force: true });
   } finally {
     await pool.end();
   }

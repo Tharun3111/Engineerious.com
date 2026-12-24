@@ -1,5 +1,4 @@
 import { and, eq, isNull } from "drizzle-orm";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -15,6 +14,7 @@ import {
   curatedAiCurationVersion,
   curatedAiSourceVersion,
 } from "@/lib/curated-ai-source-version";
+import { expireNow } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
 import {
   adminUnauthorizedResponse,
@@ -60,26 +60,10 @@ const bodySchema = z.discriminatedUnion("action", [
     .strict(),
 ]);
 
-function revalidateCuratedSurfaces(): void {
-  // Editorial removal must not serve a stale snapshot under SWR semantics.
-  revalidateTag(CURATED_AI_CACHE_TAG, { expire: 0 });
-  for (const path of [
-    "/",
-    "/ai",
-    "/topics/rag",
-    "/topics/agents",
-    "/topics/mcp",
-    "/api/search",
-    "/sitemap.xml",
-  ]) {
-    revalidatePath(path);
-  }
-}
+const CURATED_PATHS = ["/", "/ai", "/topics/rag", "/topics/agents", "/topics/mcp", "/api/search", "/sitemap.xml"];
 
-function iso(value: Date): string {
-  const result = value.toISOString();
-  if (Number.isNaN(new Date(result).getTime())) throw new Error("Invalid item timestamp.");
-  return result;
+function revalidateCuratedSurfaces(): void {
+  expireNow([CURATED_AI_CACHE_TAG], CURATED_PATHS);
 }
 
 /** Explicit human curation boundary. Raw ingestion fields are copied server-side. */
@@ -92,7 +76,7 @@ export async function POST(request: Request) {
   const parsed = bodySchema.safeParse(body.value);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "Invalid curation request." },
+      { error: parsed.error.issues[0].message },
       { status: 400 },
     );
   }
@@ -198,17 +182,12 @@ export async function POST(request: Request) {
       sourceSlug: item.sourceSlug,
       sourceWeight: item.sourceWeight,
       author: item.author,
-      sourcePublishedAt: item.publishedAt ? iso(item.publishedAt) : null,
-      firstSeen: iso(item.firstSeen),
+      sourcePublishedAt: item.publishedAt?.toISOString() ?? null,
+      firstSeen: item.firstSeen.toISOString(),
     });
   } catch (error) {
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? `The reviewed snapshot is invalid: ${error.message}`
-            : "The reviewed snapshot is invalid.",
-      },
+      { error: `The reviewed snapshot is invalid: ${(error as Error).message}` },
       { status: 400 },
     );
   }

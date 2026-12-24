@@ -26,11 +26,12 @@ export async function GET(request: Request) {
   let storyError: string | null = null;
   try {
     stories = await buildStories(getDb());
-    revalidateTag(STORY_CACHE_TAG, "max");
   } catch (error) {
     storyError = error instanceof Error ? error.message : String(error);
     console.error("[cron/news] grouping failed:", storyError);
   }
+  // Also after a failure: grouping saves in batches, so some stories may have changed.
+  revalidateTag(STORY_CACHE_TAG, "max");
 
   return NextResponse.json(
     { feed: "news", ...summarise(results), stories, storyError },

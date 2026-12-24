@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { stories } from "@/db/schema";
 import { authorizeAdmin } from "@/lib/auth";
+import { expireNow } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
 import { adminUnauthorizedResponse, JSON_BODY_LIMITS, readBoundedJsonMutation } from "@/lib/request-safety";
 import { STORY_CACHE_TAG } from "@/lib/story-queries";
@@ -33,8 +33,6 @@ export async function POST(request: Request) {
     .returning({ id: stories.id, slug: stories.slug });
   if (!updated) return NextResponse.json({ error: "No such story" }, { status: 404 });
 
-  // Removal must be immediate, so expire the cache instead of serving it once more.
-  revalidateTag(STORY_CACHE_TAG, { expire: 0 });
-  for (const path of ["/", "/news", `/news/${updated.slug}`, "/sitemap.xml"]) revalidatePath(path);
+  expireNow([STORY_CACHE_TAG], ["/", "/news", `/news/${updated.slug}`, "/sitemap.xml"]);
   return NextResponse.json({ ok: true, id: updated.id, hidden: action === "hide" });
 }

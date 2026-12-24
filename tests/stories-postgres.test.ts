@@ -185,6 +185,27 @@ const allStories = () => getDb().select().from(stories).orderBy(stories.id);
     expect(await find()).toHaveLength(41);
   });
 
+  it("serves every topic, order and page from one cached read", async () => {
+    await add(row("OpenAI ships GPT-6 agents", 30), row("Nvidia chips lawsuit", 2));
+    await buildStories(getDb(), NOW);
+    const { stories: [first] } = await getStories({ sort: "new" });
+    const keys = () => new Set(unstableCache.mock.calls.map(([, key]) => String(key)));
+    unstableCache.mockClear();
+    await Promise.all([getStories(), getStories({ topic: "agents", offset: 24 }), getStories({ sort: "new" }), getStorySitemap(), getStory(first.slug)]);
+    expect(keys()).toEqual(new Set(["stories,index"]));
+    await getStory("unknown-01234567");
+    expect(keys()).toEqual(new Set(["stories,index", "story,unknown-01234567"]));
+  });
+
+  it("still opens a story too old for the feed", async () => {
+    await add(row("OpenAI ships GPT-6", 5));
+    await buildStories(getDb(), NOW);
+    await getDb().update(stories).set({ lastPublishedAt: ago(24 * 40) });
+    const [old] = await allStories();
+    expect((await getStories()).stories).toEqual([]);
+    expect((await getStory(old.slug)).story?.slug).toBe(old.slug);
+  });
+
   it("skips a story whose only link is unsafe", async () => {
     await add(row("OpenAI ships GPT-6", 1));
     await buildStories(getDb(), NOW);

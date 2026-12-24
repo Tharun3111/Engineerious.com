@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { authorizeAdmin } from "@/lib/auth";
-import { getPost, isPublished } from "@/lib/content/blog";
+import { getStoredPost, isPublished } from "@/lib/content/blog";
 import { llmConfigured } from "@/lib/llm";
 import { PLATFORMS, repurpose } from "@/lib/repurpose";
 import { resolveLaunchPlatforms } from "@/lib/repurpose/launch-policy";
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
     requestedPlatforms = resolveLaunchPlatforms(parsed.data.platforms);
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Unsupported platform." },
+      { error: (error as Error).message },
       { status: 400 },
     );
   }
@@ -62,11 +62,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const post = await getPost(parsed.data.slug);
+  const post = await getStoredPost(parsed.data.slug);
   if (!post) {
     return NextResponse.json({ error: `No post named ${parsed.data.slug}` }, { status: 404 });
   }
-  // getPost() resolves any slug, draft or published, for /admin's preview use. This
+  // Read fresh: this copy is written back to the database and paid for in tokens.
+  // getStoredPost() resolves any slug, draft or published, for /admin's preview use. This
   // route spends real LLM tokens producing real distributable drafts, so it always
   // requires the true published state (isPublished, not the dev-preview isVisible) —
   // no legitimate case exists for repurposing a post a human hasn't approved yet.

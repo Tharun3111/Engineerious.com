@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   returning: vi.fn(), set: vi.fn(), select: vi.fn(), revalidateTag: vi.fn(), revalidatePath: vi.fn(),
-  runIngest: vi.fn(), buildStories: vi.fn(), refreshStory: vi.fn(), admin: true,
+  runIngest: vi.fn(), buildStories: vi.fn(), refreshStory: vi.fn(), after: vi.fn(), admin: true,
 }));
 vi.mock("next/cache", () => ({ revalidateTag: m.revalidateTag, revalidatePath: m.revalidatePath, unstable_cache: (fn: unknown) => fn }));
+vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: m.after }));
 vi.mock("@/lib/auth", async (original) => ({
   ...(await original<typeof import("@/lib/auth")>()),
   authorizeAdmin: () => m.admin,
@@ -42,6 +43,21 @@ describe("hiding a story", () => {
     expect(m.revalidatePath.mock.calls.flat()).toEqual(["/", "/news", "/news/s-01234567", "/sitemap.xml"]);
   });
 
+  it("clears again once a page that was already reading has finished", async () => {
+    vi.useFakeTimers();
+    m.returning.mockResolvedValue([{ id: 4, slug: "s-01234567" }]);
+    await moderateStory(post({ id: 4, action: "hide" }));
+    expect(m.revalidateTag).toHaveBeenCalledTimes(1);
+    const later = m.after.mock.calls[0][0]();
+    await vi.advanceTimersByTimeAsync(4_999);
+    expect(m.revalidateTag).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await later;
+    expect(m.revalidateTag).toHaveBeenCalledTimes(2);
+    expect(m.revalidatePath).toHaveBeenCalledTimes(8);
+    vi.useRealTimers();
+  });
+
   it("requires admin access, JSON, a valid body, and a real story", async () => {
     m.admin = false;
     expect((await moderateStory(post({ id: 4, action: "hide" }))).status).toBe(401);
@@ -65,6 +81,14 @@ describe("moderating an item", () => {
     expect(m.refreshStory).toHaveBeenCalledWith(expect.anything(), 8);
     expect(m.set).toHaveBeenCalledWith({ status: "rejected", curatedSnapshot: null, curatedAt: null, curatedBy: null });
     expect(m.revalidateTag).toHaveBeenCalledWith("stories", { expire: 0 });
+  });
+
+  it("takes a rejected report off the site even when its story cannot be recomputed", async () => {
+    m.returning.mockResolvedValueOnce([{ id: 1, status: "rejected", storyId: 8 }]);
+    m.refreshStory.mockRejectedValueOnce(new Error("down"));
+    await expect(moderateItem(post({ id: 1, action: "reject" }))).rejects.toThrow("down");
+    expect(m.revalidateTag).toHaveBeenCalledWith("stories", { expire: 0 });
+    expect(m.revalidatePath).toHaveBeenCalledWith("/news");
   });
 
   it("approves only a safe, unchanged link", async () => {
@@ -115,7 +139,8 @@ describe("news cron", () => {
       expect(response.status).toBe(500);
       expect(await response.json()).toMatchObject({ fetched: 1, stories: null, storyError: text });
     }
-    expect(m.revalidateTag).not.toHaveBeenCalledWith("stories", "max");
+    // Batches saved before the failure must still show.
+    expect(m.revalidateTag).toHaveBeenCalledWith("stories", "max");
   });
 
   it("refuses callers without the secret", async () => {

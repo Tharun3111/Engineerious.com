@@ -1,9 +1,11 @@
 import { eq } from "drizzle-orm";
 
 import { posts } from "@/db/schema";
+import { cachedRead } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
 import type { BlogPost } from "@/lib/content/blog";
 import { httpUrlSchema } from "@/lib/editorial-safety";
+import { FEED_CACHE_TAG } from "@/lib/queries";
 
 /**
  * Mirror MDX frontmatter into Postgres so repurpose jobs and distribution links have
@@ -40,14 +42,13 @@ export async function getPostRow(slug: string) {
   }
 }
 
+const readDistribution = (slug: string) =>
+  getDb().select({ distribution: posts.distribution }).from(posts).where(eq(posts.slug, slug)).limit(1);
+
 /** Public detail pages need only this small JSON field, never the article body. */
 export async function getPostDistribution(slug: string): Promise<unknown> {
   try {
-    const [row] = await getDb()
-      .select({ distribution: posts.distribution })
-      .from(posts)
-      .where(eq(posts.slug, slug))
-      .limit(1);
+    const [row] = await cachedRead(["posts", "distribution", slug], FEED_CACHE_TAG, () => readDistribution(slug));
     return row?.distribution ?? null;
   } catch {
     // Distribution is optional; a database outage must not take down an MDX post.
@@ -77,9 +78,11 @@ export async function setDistribution(slug: string, platform: string, url: strin
     throw new Error("Distribution URL must be an absolute HTTP(S) URL.");
   }
 
-  const existingDistribution = await getPostDistribution(slug);
+  // Read fresh: merging into a cached copy could drop a link saved since. A failed read
+  // must stop the write for the same reason.
+  const [existing] = await readDistribution(slug);
   const distribution = Object.fromEntries([
-    ...Object.entries(sanitizeDistributionLinks(existingDistribution)),
+    ...Object.entries(sanitizeDistributionLinks(existing?.distribution)),
     [platform, parsedUrl.data],
   ]);
   await getDb().update(posts).set({ distribution, updatedAt: new Date() }).where(eq(posts.slug, slug));
