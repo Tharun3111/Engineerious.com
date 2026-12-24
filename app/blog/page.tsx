@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
-import { EntryTable } from "@/components/EntryTable";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { SectionTabs } from "@/components/SectionTabs";
 import { StatTiles } from "@/components/StatTiles";
+import { WritingArchive } from "@/components/WritingArchive";
+import { toArchiveRow } from "@/lib/content/archive-filter";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 
 export const revalidate = 300;
@@ -40,8 +41,8 @@ export default async function BlogIndexPage() {
 
       <StatTiles posts={posts} />
 
-      <EntryTable
-        posts={posts}
+      <WritingArchive
+        rows={posts.map(toArchiveRow)}
         emptyMessage="No entries are published yet. Drafts stay private until their claims, sources and authorship have been reviewed."
       />
 

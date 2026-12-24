@@ -1,0 +1,33 @@
+feature,area,priority,original,clone,notes
+Home: lead story above the fold,home,must,yes,yes,featured pick or newest leads
+Home: subscribe hero with one email field,home,must,yes,yes,NewsletterCTA on home
+Home: latest analysis list with read time,home,must,yes,yes,latest writing section
+Home: daily briefing list,home,should,yes,yes,Daily Brief preview
+Home: curated best-of from the archive,home,should,yes,yes,Start here list from featured posts
+Post: title subtitle date reading time byline,post,must,yes,yes,
+Post: byline links to author/about page,post,should,yes,yes,
+Post: back link to its section,post,should,yes,yes,← Writing
+Post: table of contents from headings,post,should,yes,yes,3+ h2s; anchored by shared headingId
+Post: share to X and LinkedIn,post,must,yes,yes,ShareActions
+Post: share to Hacker News and Reddit,post,should,yes,yes,official submit URLs
+Post: subscribe CTA after the article,post,must,yes,yes,NewsletterCTA
+Post: most popular / related reading after the article,post,should,yes,partial,Read next by pillar/tags/picks; no popularity signal by design
+Post: link onward to the archive,post,could,yes,yes,All writing link in Read next
+Archive: search box on the archive page,archive,must,yes,yes,/blog search
+Archive: filter by content type,archive,must,yes,yes,pillar + format filters
+Archive: filter by year,archive,should,yes,yes,/blog year filter
+Archive: pagination for long lists,archive,could,yes,yes,20 per page; resets on filter
+Global: Cmd-K site search,global,must,yes,yes,CommandPalette
+Global: light/dark/system appearance,global,could,yes,yes,footer select; no-flash head script; dark palette 0 AA fails
+Global: RSS feed,global,must,yes,yes,/rss.xml
+About: start-here reading list,about,should,yes,yes,renders once a post is featured
+About: who writes it and why,about,must,yes,yes,/about
+Subscribe: choose between multiple newsletters,subscribe,could,yes,skip,Engineerious runs one newsletter
+Podcast and YouTube episodes,content,should,yes,skip,their media catalogue; content not a feature
+People/org wiki,content,could,yes,skip,their editorial database; content not a feature
+Paid membership,billing,could,yes,skip,not in Engineerious launch scope
+Conference/sponsor promos,content,could,yes,skip,their business deals
+Analytics consent banner,global,could,yes,skip,Engineerious uses cookieless pageview analytics; no banner needed
+No popup or subscribe modal on first visit,entrepreneur fix,must,no,yes,replica/fixes.md
+No ads or sponsor blocks in posts,entrepreneur fix,must,no,yes,replica/fixes.md
+Provenance strip on every post,entrepreneur fix,must,no,yes,replica/fixes.md

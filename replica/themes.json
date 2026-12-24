@@ -1,0 +1,18 @@
+{
+  "_about": "Themes for an AI engineering publication (newsletter, podcast, aggregator). Edited from the pack default for this category.",
+  "request_patterns": ["\\bi wish\\b", "\\bwould (love|be nice)\\b", "\\bif only\\b", "\\bneeds? (a|an|more)\\b"],
+  "themes": [
+    {"id": "popups", "label": "Popups, consent walls and signup nags", "kind": "complaint",
+     "patterns": ["\\bpopups?\\b", "\\bpop-ups?\\b", "\\bconsent\\b", "\\bgdpr\\b", "sign up for the newsletter", "\\bnag"]},
+    {"id": "upsell", "label": "Paid upsells and paywalls", "kind": "complaint",
+     "patterns": ["\\bupsell", "\\bpaywall", "\\$\\d+ ?/ ?(year|month)", "\\bsubscribe to the newsletter for\\b"]},
+    {"id": "ads", "label": "Ads and sponsor content", "kind": "complaint",
+     "patterns": ["\\bads\\b", "\\bthinly veiled\\b", "\\bsponsor", "\\badvertis"]},
+    {"id": "hype", "label": "Hype, retreads and content-mill posts", "kind": "complaint",
+     "patterns": ["\\bhype\\b", "\\bsensationalist\\b", "content mill", "\\bgrist\\b", "\\bretread\\b", "\\bclickbait\\b", "\\binfluencer\\b"]},
+    {"id": "overload", "label": "Too much to keep up with", "kind": "complaint",
+     "patterns": ["too much (happening|to process|content)", "keep up", "\\boverwhelm", "too many (newsletters|podcasts|popups)"]},
+    {"id": "credibility", "label": "Credibility and sourcing", "kind": "request",
+     "patterns": ["\\bcredib", "\\bsourced\\b", "\\bmisinformation\\b", "self favorable", "grain of salt"]}
+  ]
+}

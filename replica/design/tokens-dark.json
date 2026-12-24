@@ -1,0 +1,17 @@
+{
+  "_about": "Engineerious dark palette (own). Same roles as tokens.json; values only change.",
+  "color": {
+    "bg": "#0c111d", "surface": "#131a2b", "surface-2": "#1a2236",
+    "fg": "#e7eaf1", "muted": "#a4adc0", "rule": "#252f47", "rule-strong": "#33405e", "border-input": "#6f7c99",
+    "accent": "#7fa9ff", "accent-strong": "#aac6ff", "accent-tint": "#182849", "accent-fg": "#0c111d",
+    "alarm": "#ff8f85", "positive": "#72d6a2", "positive-tint": "#11301f", "negative": "#ffa293"
+  },
+  "pairs": [
+    ["fg", "bg"], ["fg", "surface"], ["fg", "surface-2"],
+    ["muted", "bg"], ["muted", "surface"], ["muted", "surface-2"],
+    ["accent", "bg"], ["accent", "surface"], ["accent", "surface-2"], ["accent-strong", "accent-tint"], ["accent", "accent-tint"],
+    ["accent-fg", "accent"], ["accent-fg", "accent-strong"],
+    ["alarm", "bg"], ["alarm", "surface"], ["positive", "positive-tint"], ["positive", "surface"], ["negative", "surface"],
+    ["border-input", "surface", "ui"], ["border-input", "bg", "ui"], ["accent", "surface", "ui"]
+  ]
+}

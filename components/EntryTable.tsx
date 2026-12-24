@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import type { BlogPost } from "@/lib/content/blog";
+import type { ArchiveRow } from "@/lib/content/archive-filter";
 import { getPillar } from "@/lib/pillars";
 import { isoDate } from "@/lib/time";
 
@@ -14,7 +14,7 @@ export function EntryTable({
   posts,
   emptyMessage,
 }: {
-  posts: BlogPost[];
+  posts: ArchiveRow[];
   emptyMessage: string;
 }) {
   if (posts.length === 0) {

@@ -4,8 +4,10 @@ import Link from "next/link";
 import { AiSignalList } from "@/components/AiSignalList";
 import { EvidenceRail } from "@/components/EvidenceRail";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PostList } from "@/components/PostList";
 import { ScopeBlock } from "@/components/ScopeBlock";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
+import { featuredPosts } from "@/lib/content/related";
 import { currentDesk, type CurrentDeskEntry } from "@/lib/current-desk";
 import {
   getCuratedAiSignals,
@@ -150,7 +152,11 @@ export default async function HomePage() {
     getLatestDailyBrief(),
     getCuratedAiSignals({ limit: 3 }),
   ]);
-  const latest = posts[0];
+  // An editorial pick leads when there is one; otherwise the newest entry does.
+  const picks = featuredPosts(posts);
+  const latest = picks[0] ?? posts[0];
+  const moreWriting = posts.filter((post) => post.slug !== latest?.slug).slice(0, 3);
+  const startHere = picks.filter((post) => post.slug !== latest?.slug).slice(0, 4);
   const latestPillar = latest ? getPillar(latest.pillar) : undefined;
   const deskEntries: readonly CurrentDeskEntry[] = currentDesk;
   const project = featuredProjects[0];
@@ -221,8 +227,9 @@ export default async function HomePage() {
                   ) : (
                     entry.title
                   )}
+                  {/* Inside the dd: a <dl> group may hold only dt/dd (axe definition-list). */}
+                  <span className="mt-1 block text-[12.5px] leading-5 text-muted">{entry.detail}</span>
                 </dd>
-                <p className="mt-1 text-[12.5px] leading-5 text-muted">{entry.detail}</p>
               </div>
             ))}
           </dl>
@@ -232,7 +239,7 @@ export default async function HomePage() {
       <section aria-labelledby="latest-writing-title">
         <div className="flex items-baseline justify-between gap-4 border-b border-fg pb-2.5">
           <div>
-            <p className="section-label">Latest writing</p>
+            <p className="section-label">{latest?.featured ? "Lead story" : "Latest writing"}</p>
             <h2 id="latest-writing-title" className="sr-only">Latest writing</h2>
           </div>
           <Link href="/blog" className="font-mono text-[11.5px] font-medium text-accent hover:underline">
@@ -266,6 +273,16 @@ export default async function HomePage() {
             </p>
           </div>
         )}
+
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+          <PostList id="more-writing-title" label="More writing" posts={moreWriting} />
+          <PostList
+            id="start-here-title"
+            label="Start here"
+            posts={startHere}
+            more={{ href: "/about#start-here", label: "Reading list" }}
+          />
+        </div>
       </section>
 
       <AiHomeModule result={curatedAi} />

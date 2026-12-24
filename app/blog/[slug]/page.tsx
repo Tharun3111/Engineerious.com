@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -8,11 +9,22 @@ import { Diagram } from "@/components/Diagram";
 import { JsonLd } from "@/components/JsonLd";
 import { KeyFacts } from "@/components/KeyFacts";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PostList } from "@/components/PostList";
 import { ScopeBlock } from "@/components/ScopeBlock";
 import { ShareExcerpt } from "@/components/ShareExcerpt";
 import { StockStrip } from "@/components/StockStrip";
+import { TableOfContents } from "@/components/TableOfContents";
 import { TLDR } from "@/components/TLDR";
-import { getAdjacentPosts, getAllPosts, getPost, isVisible, type BlogPost } from "@/lib/content/blog";
+import {
+  getAdjacentPosts,
+  getAllPosts,
+  getPost,
+  getPublishedWritingPosts,
+  isVisible,
+  type BlogPost,
+} from "@/lib/content/blog";
+import { relatedPosts } from "@/lib/content/related";
+import { extractToc, headingId, headingText } from "@/lib/content/toc";
 import { getPostDistribution, sanitizeDistributionLinks } from "@/lib/content/sync";
 import { env } from "@/lib/env";
 import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
@@ -21,6 +33,14 @@ import { getPillar } from "@/lib/pillars";
 import { isoDate } from "@/lib/time";
 
 export const revalidate = 300;
+
+/** Anchored h2s so the table of contents can link into the body. */
+const mdxComponents = {
+  h2: ({ children }: { children?: ReactNode }) => {
+    const id = headingId(headingText(children));
+    return <h2 id={id || undefined}>{children}</h2>;
+  },
+};
 
 export async function generateStaticParams() {
   const posts = await getAllPosts();
@@ -134,11 +154,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
   // Distribution links come from the DB and are optional — the article must render
   // fine on a machine with no DATABASE_URL.
-  const [distribution, { newer, older }, stockQuotes] = await Promise.all([
+  const [distribution, { newer, older }, stockQuotes, published] = await Promise.all([
     getPostDistribution(slug),
     getAdjacentPosts(slug),
     getStockStripQuotes(slug, post.relevantTickers ?? []),
+    getPublishedWritingPosts(),
   ]);
+  const toc = extractToc(post.body);
+  const readNext = relatedPosts(post, published);
 
   // One column system for the whole record, so no block is left dangling at its
   // own width. The shell is 860px centred; prose, TL;DR and Key facts sit at 68ch
@@ -152,6 +175,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           pinned a 68ch column to the left of a 1280px shell and left 543px of
           empty page beside it. */}
       <header className="measure">
+        <Link href="/blog" className="mb-4 inline-block font-mono text-[12px]">
+          ← Writing
+        </Link>
         <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-muted">
           {post.pillar && getPillar(post.pillar) ? `${getPillar(post.pillar)!.name} · ` : ""}
           {isoDate(post.date)}
@@ -166,7 +192,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <div className="mt-5 flex items-center gap-2.5">
           <AuthorBadge />
           <span className="text-[13px]">
-            <span className="font-semibold">{AUTHOR_NAME}</span>
+            <Link href="/about" className="font-semibold text-fg">
+              {AUTHOR_NAME}
+            </Link>
             <span className="ver ml-2 text-muted">{post.readingMinutes} min read</span>
           </span>
         </div>
@@ -205,8 +233,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <KeyFacts items={post.keyFacts} />
       <StockStrip quotes={stockQuotes} />
 
+      <TableOfContents entries={toc} />
+
       <div className="prose">
-        <MDXRemote source={post.body} options={{ parseFrontmatter: false }} />
+        <MDXRemote source={post.body} options={{ parseFrontmatter: false }} components={mdxComponents} />
       </div>
 
       {/* key={post.slug}: forces a remount on navigation between posts — belt-and-
@@ -228,6 +258,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <DistributionLinks distribution={distribution} />
 
       <NewsletterCTA />
+
+      <div className="measure">
+        <PostList
+          id="read-next-title"
+          label="Read next"
+          posts={readNext}
+          more={{ href: "/blog", label: "All writing" }}
+        />
+      </div>
 
       <nav className="flex flex-wrap justify-between gap-4 border-t border-rule pt-5 font-mono text-[12.5px]">
         {older ? <Link href={`/blog/${older.slug}`}>← {older.title}</Link> : <span />}

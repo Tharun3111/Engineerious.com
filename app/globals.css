@@ -18,6 +18,9 @@
   --muted: #4a5468;
   --rule: #e2e6ec;
   --rule-strong: #cfd5df;
+  /* Form-control boundary. rule/rule-strong are decorative separators (1.5:1);
+   * an input's edge must hit WCAG 1.4.11's 3:1 against its surface. 3.77:1. */
+  --border-input: #7a8496;
 
   --accent: #0b57d0;
   --accent-strong: #083e9e;
@@ -38,6 +41,53 @@
    * different widths. Every block on a record shares this so nothing sits on
    * its own left edge. */
   --measure: 42rem;
+  color-scheme: light;
+}
+
+/* Dark palette: same roles, own values (replica/design/tokens-dark.json, 0 AA
+ * failures via contrast.py). An explicit choice wins: data-theme="dark" forces
+ * it, data-theme="light" opts out, no attribute follows the OS. The attribute is
+ * set before first paint by the inline script in app/layout.tsx. */
+:root[data-theme="dark"] {
+  --bg: #0c111d;
+  --surface: #131a2b;
+  --surface-2: #1a2236;
+  --fg: #e7eaf1;
+  --muted: #a4adc0;
+  --rule: #252f47;
+  --rule-strong: #33405e;
+  --border-input: #6f7c99;
+  --accent: #7fa9ff;
+  --accent-strong: #aac6ff;
+  --accent-tint: #182849;
+  --accent-fg: #0c111d;
+  --alarm: #ff8f85;
+  --positive: #72d6a2;
+  --positive-tint: #11301f;
+  --negative: #ffa293;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c111d;
+    --surface: #131a2b;
+    --surface-2: #1a2236;
+    --fg: #e7eaf1;
+    --muted: #a4adc0;
+    --rule: #252f47;
+    --rule-strong: #33405e;
+    --border-input: #6f7c99;
+    --accent: #7fa9ff;
+    --accent-strong: #aac6ff;
+    --accent-tint: #182849;
+    --accent-fg: #0c111d;
+    --alarm: #ff8f85;
+    --positive: #72d6a2;
+    --positive-tint: #11301f;
+    --negative: #ffa293;
+    color-scheme: dark;
+  }
 }
 
 @theme inline {
@@ -48,6 +98,7 @@
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-rule-strong: var(--rule-strong);
+  --color-border-input: var(--border-input);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-tint: var(--accent-tint);
@@ -84,7 +135,7 @@
  */
 @layer base {
   html {
-    color-scheme: light;
+    /* color-scheme lives on :root with the palette, so it follows the theme. */
     scroll-behavior: smooth;
   }
 
@@ -196,7 +247,7 @@
   width: 100%;
   min-height: 46px;
   border-radius: 7px;
-  border: 1px solid var(--rule-strong);
+  border: 1px solid var(--border-input);
   background: var(--surface);
   padding: 0.55rem 0.8rem;
   font-size: 16px;

@@ -48,3 +48,8 @@ next-env.d.ts
 .agents/
 .claude/
 skills-lock.json
+
+# replica: reference shots of the original never enter git
+replica/screens/
+replica/clone-screens/
+replica/diffs/

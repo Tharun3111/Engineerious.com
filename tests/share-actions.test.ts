@@ -58,4 +58,19 @@ describe("ShareActions", () => {
     expect(x.searchParams.get("url")).toBe(props.url);
     expect(x.searchParams.get("text")).toContain(props.title);
   });
+
+  it("submits the permalink and title to Hacker News and Reddit", () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn() } });
+    render(React.createElement(ShareActions, props));
+
+    const hn = new URL(screen.getByRole("link", { name: /Share on Hacker News/ }).getAttribute("href")!);
+    expect(hn.origin + hn.pathname).toBe("https://news.ycombinator.com/submitlink");
+    expect(hn.searchParams.get("u")).toBe(props.url);
+    expect(hn.searchParams.get("t")).toBe(props.title);
+
+    const reddit = new URL(screen.getByRole("link", { name: /Share on Reddit/ }).getAttribute("href")!);
+    expect(reddit.origin + reddit.pathname).toBe("https://www.reddit.com/submit");
+    expect(reddit.searchParams.get("url")).toBe(props.url);
+    expect(reddit.searchParams.get("title")).toBe(props.title);
+  });
 });

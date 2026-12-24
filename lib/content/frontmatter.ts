@@ -21,6 +21,12 @@ const frontmatterSchema = z
      */
     teaches: z.array(z.string()).default([]),
     notCovered: z.array(z.string()).default([]),
+    /*
+     * Editorial pick for "Start here" / best-of lists and the home lead story.
+     * An explicit human choice instead of a popularity score this site does not
+     * measure (no likes, no tracked reads — analytics are pageview-only).
+     */
+    featured: z.boolean().default(false),
     draft: z.boolean().default(false),
     format: z.enum(["article", "model_note", "field_note"]),
     origin: z.enum(["human", "ai_assisted", "ai_generated"]),

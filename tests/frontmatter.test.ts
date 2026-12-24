@@ -31,6 +31,12 @@ describe("parseFrontmatter", () => {
     expect(parsed.notCovered).toEqual([]);
   });
 
+  it("defaults featured to false and carries an explicit pick", () => {
+    expect(parseFrontmatter(base, "plain.mdx").featured).toBe(false);
+    expect(parseFrontmatter({ ...base, featured: true }, "pick.mdx").featured).toBe(true);
+    expect(() => parseFrontmatter({ ...base, featured: "yes" }, "bad.mdx")).toThrow("bad.mdx");
+  });
+
   it("carries an entry's stated scope through unchanged", () => {
     const parsed = parseFrontmatter(
       { ...base, teaches: ["Rank metrics by separation"], notCovered: ["Choosing a framework"] },

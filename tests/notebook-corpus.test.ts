@@ -28,6 +28,7 @@ function writing(overrides: Partial<BlogPost> = {}): BlogPost {
     tags: ["rag", "retrieval"],
     teaches: ["retrieval evaluation"],
     notCovered: [],
+    featured: false,
     draft: false,
     format: "field_note",
     origin: "human",

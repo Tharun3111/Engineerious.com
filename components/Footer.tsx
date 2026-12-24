@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { AuthorBadge } from "@/components/AuthorBadge";
 import { SocialLinks } from "@/components/SocialLinks";
+import { ThemeSelect } from "@/components/ThemeSelect";
 import { env } from "@/lib/env";
 import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
 
@@ -86,6 +87,7 @@ export function Footer() {
       <div className="border-t border-rule">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 font-mono text-[10.5px] text-muted sm:px-6 lg:px-8">
           <span>© {new Date().getFullYear()} {AUTHOR_NAME}</span>
+          <ThemeSelect />
           <span>{SITE_NAME} / AI engineering field notebook</span>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { Nav } from "@/components/Nav";
 import { PrivacyAnalytics } from "@/components/PrivacyAnalytics";
 import { env } from "@/lib/env";
 import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const SITE_DESCRIPTION =
@@ -89,7 +90,12 @@ const websiteJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the head script may set data-theme before React
+    // hydrates (docs: guides/preventing-flash-before-hydration, "Themes").
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <JsonLd data={personJsonLd} />
         <JsonLd data={websiteJsonLd} />

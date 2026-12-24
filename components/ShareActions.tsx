@@ -106,6 +106,24 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
         >
           X <span aria-hidden="true">&nearr;</span>
         </a>
+        <a
+          href={`https://news.ycombinator.com/submitlink?u=${encodeURIComponent(url)}&t=${encodeURIComponent(title)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-ghost"
+          aria-label="Share on Hacker News (opens in a new tab)"
+        >
+          Hacker News <span aria-hidden="true">&nearr;</span>
+        </a>
+        <a
+          href={`https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-ghost"
+          aria-label="Share on Reddit (opens in a new tab)"
+        >
+          Reddit <span aria-hidden="true">&nearr;</span>
+        </a>
       </div>
       <p id={statusId} role="status" aria-live="polite" className="mt-2 min-h-5 font-mono text-[10.5px] text-muted">
         {status}

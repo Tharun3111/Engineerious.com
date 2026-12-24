@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 
 import { AuthorBadge } from "@/components/AuthorBadge";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PostList } from "@/components/PostList";
+import { getPublishedWritingPosts } from "@/lib/content/blog";
+import { featuredPosts } from "@/lib/content/related";
 import { env } from "@/lib/env";
 import { AUTHOR_NAME } from "@/lib/site";
 
@@ -31,7 +34,11 @@ const interestGroups = [
   },
 ] as const;
 
-export default function AboutPage() {
+export const revalidate = 300;
+
+export default async function AboutPage() {
+  const startHere = featuredPosts(await getPublishedWritingPosts());
+
   return (
     <div className="py-10 sm:py-14">
       <header className="border-b border-fg pb-10 sm:pb-12">
@@ -183,6 +190,12 @@ export default function AboutPage() {
           )}
         </aside>
       </div>
+
+      {startHere.length > 0 && (
+        <div id="start-here" className="mb-12 max-w-[42rem] scroll-mt-24">
+          <PostList id="start-here-title" label="Start here" posts={startHere} more={{ href: "/blog", label: "All writing" }} />
+        </div>
+      )}
 
       <NewsletterCTA
         heading="Follow the engineering desk"
