@@ -67,3 +67,6 @@ export function contactHref(config: ContactConfig): string | null {
   if (email) return `mailto:${email}`;
   return config.contactEmail?.trim() || socialProfiles(config).length > 0 ? "/about#connect" : null;
 }
+
+/** A page that sets its own openGraph loses the inherited image unless it repeats it. */
+export const SHARE_IMAGE = "/opengraph-image";

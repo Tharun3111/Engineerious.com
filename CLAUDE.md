@@ -58,7 +58,7 @@ QA workflow and DOM assertions the gate relies on: `gstack/README.md`.
 
 ### Launch gate — the site is deliberately smaller than the codebase
 
-`proxy.ts` always closes `/news`, `/models`, and placeholder `/resources`; it also
+`proxy.ts` always closes `/models` and placeholder `/resources`; it also
 closes `/open-source`, `/submit`, and `/pillars/*` unless
 `PUBLIC_RESEARCH_ENABLED=true`. Every closed response is a 404 with
 `X-Robots-Tag: noindex, nofollow`. Query and sitemap boundaries mirror the route gate.
@@ -88,6 +88,14 @@ in `lib/ranking.ts` and are consumed by insert-time scoring and the raw SQL swee
 Dedupe is `sha256(canonical_url)`
 (`lib/dedupe.ts`); `first_seen` is never overwritten on conflict, which is what stops a re-ingested
 item resurfacing as new.
+
+### Stories — grouped news at `/news`
+
+`/api/cron/news` ingests, then calls `buildStories` (`lib/story-build.ts`): AI-relevance filter
+(`story-relevance.ts`) → headline grouping (`story-cluster.ts`, pure functions, threshold tuned on
+live feeds) → upsert into `stories` plus `items.story_id`. Slugs are permanent: never regenerate one.
+Story rank is computed at read time in `lib/story-queries.ts` with the shared `GRAVITY`; nothing is
+stored to go stale. `items.status = 'approved'` is not required for news stories, only not rejected.
 
 ### Ingestion adapters
 

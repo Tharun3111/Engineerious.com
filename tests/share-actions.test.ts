@@ -73,4 +73,37 @@ describe("ShareActions", () => {
     expect(reddit.searchParams.get("url")).toBe(props.url);
     expect(reddit.searchParams.get("title")).toBe(props.title);
   });
+
+  it("reports a closed share sheet, and copies when the sheet itself fails", async () => {
+    const share = vi.fn().mockRejectedValueOnce(new DOMException("closed", "AbortError"));
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { share, clipboard: { writeText } });
+    render(React.createElement(ShareActions, props));
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    await screen.findByText("Share canceled.");
+    expect(writeText).not.toHaveBeenCalled();
+    for (const cause of [new DOMException("no", "NotAllowedError"), new Error("no")]) {
+      share.mockRejectedValueOnce(cause);
+      fireEvent.click(screen.getByRole("button", { name: "Share" }));
+      await screen.findByText("Link copied.");
+    }
+    expect(writeText).toHaveBeenCalledTimes(2);
+  });
+
+  it("falls back to a text selection, and says so when nothing works", async () => {
+    const execCommand = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false).mockImplementationOnce(() => { throw new Error("no"); });
+    Object.defineProperty(document, "execCommand", { value: execCommand, configurable: true });
+    render(React.createElement(ShareActions, props));
+    const copy = async (navigator: object, message: string) => {
+      vi.stubGlobal("navigator", navigator);
+      fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+      await screen.findByText(message);
+      expect(document.querySelector("textarea")).toBeNull();
+    };
+    await copy({}, "Link copied.");
+    await copy({ clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } }, "Copy failed.");
+    await copy({}, "Copy failed.");
+    expect(execCommand).toHaveBeenCalledTimes(3);
+    Reflect.deleteProperty(document, "execCommand");
+  });
 });

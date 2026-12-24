@@ -15,7 +15,7 @@ import {
   type HandbookKind,
   type PublishedHandbookEntry,
 } from "@/lib/handbook";
-import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
+import { AUTHOR_NAME, SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { isoDate } from "@/lib/time";
 
 type HandbookPageProps = {
@@ -104,6 +104,7 @@ export async function generateMetadata({ params }: HandbookPageProps): Promise<M
       title: entry.title,
       description: entry.summary,
       url: path,
+      images: SHARE_IMAGE,
       publishedTime: entry.publishedAt.toISOString(),
       modifiedTime: entry.updatedAt.toISOString(),
       authors: [AUTHOR_NAME],

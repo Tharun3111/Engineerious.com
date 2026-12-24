@@ -116,4 +116,14 @@ describe("AI signal list", () => {
     expect(partial).toContain('data-feed-state="ok"');
     expect(partial).toContain("valid reviewed items below remain public");
   });
+
+  it("keeps an item's best rank, and labels sources and dates from what is stored", () => {
+    expect(buildSignalRankIndex([{ itemId: 1 }, { itemId: 2 }, { itemId: 1 }])).toEqual({ 1: 1, 2: 2 });
+    const from = (url: string) => signalSourceRole({ sourceSlug: "other", sourceWeight: 1, url });
+    expect([from("https://www.arxiv.org/abs/1"), from("https://export.arxiv.org/abs/1"), from("https://x.dev"), from("bad")]).toEqual(["primary", "primary", null, null]);
+    const html = render([signal({ sourceSlug: "techcrunch-ai", sourcePublishedAt: null, firstSeen: "2026-08-20T12:00:00.000Z" })]);
+    expect(html).toContain("Aug 20");
+    expect(html).toContain("Secondary report");
+    expect(signalSourceRole({ sourceSlug: "google-ai-blog", sourceWeight: 5, url: "https://blog.google/x" })).toBe("primary");
+  });
 });

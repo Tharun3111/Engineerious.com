@@ -6,6 +6,7 @@ import { EvidenceRail } from "@/components/EvidenceRail";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PostList } from "@/components/PostList";
 import { ScopeBlock } from "@/components/ScopeBlock";
+import { StoryFeed } from "@/components/StoryFeed";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { featuredPosts } from "@/lib/content/related";
 import {
@@ -19,9 +20,12 @@ import {
 } from "@/lib/daily-queries";
 import { getPillar } from "@/lib/pillars";
 import { SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/site";
+import { getStories } from "@/lib/story-queries";
 import { isoDate } from "@/lib/time";
 
 export const revalidate = 300;
+
+const HOME_STORIES = 7;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -140,10 +144,11 @@ export function AiHomeModule({ result }: { result: CuratedAiQueryResult }) {
 }
 
 export default async function HomePage() {
-  const [posts, latestDaily, curatedAi] = await Promise.all([
+  const [posts, latestDaily, curatedAi, topStories] = await Promise.all([
     getPublishedWritingPosts(),
     getLatestDailyBrief(),
     getCuratedAiSignals({ limit: 3 }),
+    getStories({ limit: HOME_STORIES, keepLastGood: true }),
   ]);
   // An editorial pick leads when there is one; otherwise the newest entry does.
   const picks = featuredPosts(posts);
@@ -154,7 +159,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-12 py-10 sm:space-y-16 sm:py-14">
-      <section className="border-b border-fg pb-10 lg:pb-12">
+      <section>
         <h1 className="font-display max-w-[22ch] text-balance text-[30px] font-semibold leading-[1.22] tracking-[-0.035em] sm:text-[40px] lg:text-[44px]">
           {SITE_TAGLINE}
         </h1>
@@ -162,23 +167,32 @@ export default async function HomePage() {
           {SITE_DESCRIPTION}
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/daily" className="btn btn-primary">
-            Read the Daily Brief
+          <Link href="/news" className="btn btn-primary">
+            See all AI news
           </Link>
-          <Link href="/ai" className="btn btn-secondary">
-            Browse AI developments
+          <Link href="/daily" className="btn btn-secondary">
+            Read the Daily Brief
           </Link>
         </div>
       </section>
 
-      <EvidenceRail />
+      <section aria-labelledby="top-stories-title">
+        <h2 id="top-stories-title" className="font-display mb-5 text-[21px] font-semibold">
+          Top stories
+        </h2>
+        <StoryFeed
+          feed={topStories}
+          featureFirst
+          headingLevel="h3"
+          emptyMessage="No stories yet. New ones appear here after the next news update."
+        />
+      </section>
 
       <section
         aria-labelledby="daily-home-title"
         className="border-b border-rule pb-12"
       >
         <DailyHomeModule result={latestDaily} />
-
       </section>
 
       <section aria-labelledby="latest-writing-title">
@@ -231,6 +245,8 @@ export default async function HomePage() {
       </section>
 
       <AiHomeModule result={curatedAi} />
+
+      <EvidenceRail />
 
       <section className="grid gap-8 bg-surface p-6 sm:p-8 lg:grid-cols-[minmax(16rem,0.65fr)_minmax(0,1.35fr)] lg:gap-12">
         <div>

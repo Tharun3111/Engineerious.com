@@ -8,6 +8,7 @@ const adminMutationRoutes = [
   "app/api/admin/items/route.ts",
   "app/api/admin/newsletters/route.ts",
   "app/api/admin/repurpose/route.ts",
+  "app/api/admin/stories/route.ts",
   "app/api/admin/submissions/route.ts",
   "app/api/admin/subscribers/route.ts",
 ];

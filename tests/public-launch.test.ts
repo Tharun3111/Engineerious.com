@@ -4,6 +4,7 @@ import {
   isClosedPublicPath,
   isDeferredPublicPath,
   isInvalidDailyDatePath,
+  isInvalidStoryPath,
   isInvalidTopicPath,
   isPublicItemType,
   shouldCloseResearchPath,
@@ -20,8 +21,7 @@ describe("public launch gate", () => {
   });
 
   it("recognizes exact and nested closed paths", () => {
-    expect(isClosedPublicPath("/news")).toBe(true);
-    expect(isClosedPublicPath("/news/42")).toBe(true);
+    expect(isClosedPublicPath("/news")).toBe(false);
     expect(isClosedPublicPath("/models")).toBe(true);
     expect(isClosedPublicPath("/models/qwen")).toBe(true);
     expect(isClosedPublicPath("/resources")).toBe(true);
@@ -52,13 +52,12 @@ describe("public launch gate", () => {
 
   it("keeps closed routes shut even when the research flag is on", () => {
     // The whole point of the second tier: PUBLIC_RESEARCH_ENABLED is "true" in
-    // production today, so a flag-gated /news would still be serving 200.
-    expect(shouldCloseResearchPath("/news", "true")).toBe(true);
+    // production today, so a flag-gated /models would still be serving 200.
     expect(shouldCloseResearchPath("/models/qwen", "true")).toBe(true);
   });
 
   it("leaves the routes the site actually publishes alone", () => {
-    for (const open of ["/", "/blog", "/blog/some-post", "/about", "/archive", "/subscribe"]) {
+    for (const open of ["/", "/news", "/news/a-story-0a1b2c3d", "/blog", "/blog/some-post", "/about", "/archive", "/subscribe"]) {
       expect(shouldCloseResearchPath(open, "true")).toBe(false);
       expect(shouldCloseResearchPath(open)).toBe(false);
     }
@@ -90,6 +89,18 @@ describe("public launch gate", () => {
       "/daily/2026-8-25",
     ]) {
       expect(isInvalidDailyDatePath(invalid), invalid).toBe(true);
+    }
+  });
+
+  it("accepts only story permalinks under /news", () => {
+    for (const valid of ["/news", "/news/", "/news/story-0a1b2c3d", "/news/glm-5-4-weights-01234567/", "/newsletter", "/about"]) {
+      expect(isInvalidStoryPath(valid), valid).toBe(false);
+    }
+    for (const invalid of [
+      "/news/1", "/news/0a1b2c3d", "/news/story", "/news/story-0A1B2C3D", "/news/-x-0a1b2c3d", "/news/a--b-0a1b2c3d",
+      "/news/story-0a1b2c3d/extra", "/news//story-0a1b2c3d", "/news/%2e%2e-0a1b2c3d",
+    ]) {
+      expect(isInvalidStoryPath(invalid), invalid).toBe(true);
     }
   });
 

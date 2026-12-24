@@ -95,7 +95,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           className="btn btn-ghost"
           aria-label="Share on LinkedIn (opens in a new tab)"
         >
-          LinkedIn <span aria-hidden="true">&nearr;</span>
+          LinkedIn <span aria-hidden="true">↗</span>
         </a>
         <a
           href={`https://x.com/intent/post?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(url)}`}
@@ -104,7 +104,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           className="btn btn-ghost"
           aria-label="Share on X (opens in a new tab)"
         >
-          X <span aria-hidden="true">&nearr;</span>
+          X <span aria-hidden="true">↗</span>
         </a>
         <a
           href={`https://news.ycombinator.com/submitlink?u=${encodeURIComponent(url)}&t=${encodeURIComponent(title)}`}
@@ -113,7 +113,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           className="btn btn-ghost"
           aria-label="Share on Hacker News (opens in a new tab)"
         >
-          Hacker News <span aria-hidden="true">&nearr;</span>
+          Hacker News <span aria-hidden="true">↗</span>
         </a>
         <a
           href={`https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`}
@@ -122,7 +122,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           className="btn btn-ghost"
           aria-label="Share on Reddit (opens in a new tab)"
         >
-          Reddit <span aria-hidden="true">&nearr;</span>
+          Reddit <span aria-hidden="true">↗</span>
         </a>
       </div>
       <p id={statusId} role="status" aria-live="polite" className="mt-2 min-h-5 font-mono text-[10.5px] text-muted">

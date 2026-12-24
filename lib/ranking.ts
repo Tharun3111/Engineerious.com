@@ -21,6 +21,26 @@ export type RankInput = {
   firstSeen: Date;
 };
 
+/** Each further publisher outweighs the whole 1–5 source authority scale. */
+const COVERAGE_BOOST = 6;
+
+/**
+ * Items decay within hours; stories are read about once a day. With the item offset
+ * of 2, a lone link from this morning beat yesterday's most widely covered news.
+ */
+export const STORY_AGE_OFFSET_HOURS = 24;
+
+/**
+ * Votes alone may lift a story this far and no further. Stories publish without
+ * review, so one popular link to an unknown site must not outrank confirmed news.
+ */
+const MAX_VOTE_BOOST = 2;
+
+/** The points half of the formula, for a whole story. Breadth of coverage matters most. */
+export function storyWeight(input: { sourceWeight: number; publishers: number; points: number }): number {
+  return input.sourceWeight + COVERAGE_BOOST * (input.publishers - 1) + Math.min(MAX_VOTE_BOOST, Math.log2(1 + input.points / 10));
+}
+
 export function ageHours(input: Pick<RankInput, "publishedAt" | "firstSeen">, now = new Date()) {
   const t = (input.publishedAt ?? input.firstSeen).getTime();
   // Feeds occasionally publish a future timestamp; clamp so it cannot outrank everything.

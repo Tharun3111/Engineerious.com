@@ -31,10 +31,15 @@ export const RSS_SOURCES: FeedSource[] = [
   { slug: "google-research", name: "Google Research", type: "news", url: "https://research.google/blog/rss/", weight: 4 },
   { slug: "deepmind", name: "Google DeepMind", type: "news", url: "https://deepmind.google/blog/rss.xml", weight: 4 },
   { slug: "meta-engineering", name: "Meta Engineering", type: "news", url: "https://engineering.fb.com/category/ml-applications/feed/", weight: 4 },
+  { slug: "google-ai-blog", name: "Google", type: "news", url: "https://blog.google/technology/ai/rss/", weight: 4 },
   { slug: "hf-blog", name: "Hugging Face", type: "news", url: "https://huggingface.co/blog/feed.xml", weight: 4 },
 
   // --- Practitioner press -------------------------------------------------
+  { slug: "simon-willison", name: "Simon Willison", type: "news", url: "https://simonwillison.net/atom/everything/", weight: 3 },
+  { slug: "mit-tech-review", name: "MIT Technology Review", type: "news", url: "https://www.technologyreview.com/topic/artificial-intelligence/feed", weight: 3 },
   { slug: "marktechpost", name: "MarkTechPost", type: "news", url: "https://www.marktechpost.com/feed/", weight: 3 },
+  { slug: "techcrunch-ai", name: "TechCrunch", type: "news", url: "https://techcrunch.com/category/artificial-intelligence/feed/", weight: 2 },
+  { slug: "ars-technica-ai", name: "Ars Technica", type: "news", url: "https://arstechnica.com/ai/feed/", weight: 2 },
   { slug: "venturebeat-ai", name: "VentureBeat AI", type: "news", url: "https://venturebeat.com/category/ai/feed/", weight: 2 },
   { slug: "wired-ai", name: "WIRED AI", type: "news", url: "https://www.wired.com/feed/tag/ai/latest/rss", weight: 2 },
   { slug: "the-verge-ai", name: "The Verge AI", type: "news", url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", weight: 2 },

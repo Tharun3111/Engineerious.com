@@ -15,14 +15,19 @@ manual in both cases.
 
 The launch boundary has two tiers:
 
-- `/news`, `/models`, and `/resources` are always closed with a 404 and an
-  `X-Robots-Tag: noindex, nofollow` header. News and Models are uncurated raw-feed
-  surfaces; Resources is placeholder content. An environment flag cannot open them.
+- `/models` and `/resources` are always closed with a 404 and an
+  `X-Robots-Tag: noindex, nofollow` header. Models is an uncurated raw-feed
+  surface; Resources is placeholder content. An environment flag cannot open them.
+- `/news` publishes automatically. `/api/cron/news` ingests feeds, `lib/story-relevance.ts`
+  drops items that are not about AI, and `lib/story-build.ts` groups the rest into stories.
+  Pages show a headline, a short attributed excerpt, and links. Hide a story in `/admin` to take
+  it down at once; rejecting an item removes it from its story. Migration
+  `0011_chilly_callisto.sql` must run before this code is deployed.
 - `PUBLIC_RESEARCH_ENABLED` gates `/open-source`, `/submit`, and `/pillars/*`.
   Only the exact value `true` opens them. The default and recommended pre-review
   setting is `false`.
 
-The same policy is applied to public data reads: Archive sees no News or Model rows,
+The same policy is applied to public data reads: Archive sees no News or Model items,
 and it sees approved Open Source rows only while the research gate is open. A direct
 POST to `/api/submit` also returns 404 while the gate is closed.
 

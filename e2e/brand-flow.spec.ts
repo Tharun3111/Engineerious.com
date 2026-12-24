@@ -14,7 +14,7 @@ test("visitor-first public shell has a usable identity, primary navigation, and 
 });
 
 test("shared pages carry the brand, not the author's name", async ({ request }) => {
-  for (const path of ["/", "/daily", "/ai", "/blog", "/links", "/subscribe", "/projects", "/rss.xml"]) {
+  for (const path of ["/", "/news", "/daily", "/ai", "/blog", "/links", "/subscribe", "/projects", "/rss.xml"]) {
     const html = await (await request.get(path)).text();
     expect(html, path).not.toMatch(/tharun|chowdary|malepati/i);
   }
@@ -72,7 +72,7 @@ test("the 320px shell uses an accessible menu without horizontal overflow", asyn
   await menuButton.click();
   const mobileMenu = page.locator("#mobile-primary-menu");
   await expect(mobileMenu).toBeVisible();
-  for (const label of ["Daily", "Writing", "AI", "About", "Subscribe"]) {
+  for (const label of ["News", "Daily", "Writing", "AI", "About", "Subscribe"]) {
     await expect(mobileMenu.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 
@@ -82,7 +82,7 @@ test("the 320px shell uses an accessible menu without horizontal overflow", asyn
 });
 
 test("unfinished research surfaces stay closed and non-indexable", async ({ request }) => {
-  for (const path of ["/news", "/news/1", "/models", "/models/1", "/resources"]) {
+  for (const path of ["/news/1", "/news/not-a-story", "/models", "/models/1", "/resources"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
     expect(response.headers()["x-robots-tag"], path).toBe("noindex, nofollow");
@@ -125,22 +125,21 @@ test("deferred research routes move together behind PUBLIC_RESEARCH_ENABLED", as
 test("sitemap never advertises closed or utility routes and follows Daily visibility", async ({ request }) => {
   const response = await request.get("/sitemap.xml");
   expect(response.status()).toBe(200);
-  const sitemap = await response.text();
+  // Whole paths, not substrings: a headline may put "models" in a story address.
+  const paths = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
 
-  for (const path of ["/news", "/models", "/resources", "/submit"]) {
-    expect(sitemap, path).not.toContain(path);
-  }
+  for (const path of ["/news/1", "/models", "/resources", "/submit"]) expect(paths, path).not.toContain(path);
 
   const daily = await request.get("/daily");
   const dailyHtml = await daily.text();
   const dailyIsNoindex = /<meta[^>]+name="robots"[^>]+noindex/i.test(dailyHtml);
-  expect(sitemap.includes("/daily")).toBe(!dailyIsNoindex);
+  expect(paths.includes("/daily")).toBe(!dailyIsNoindex);
 
   const ai = await request.get("/ai");
   const aiHtml = await ai.text();
   const aiIsNoindex = /<meta[^>]+name="robots"[^>]+noindex/i.test(aiHtml);
-  expect(sitemap.includes("/ai")).toBe(!aiIsNoindex);
-  expect(sitemap).toContain("/projects/engineerious");
+  expect(paths.includes("/ai")).toBe(!aiIsNoindex);
+  expect(paths).toContain("/projects/engineerious");
 });
 
 test("public search navigates across content kinds and restores keyboard focus", async ({ page }) => {

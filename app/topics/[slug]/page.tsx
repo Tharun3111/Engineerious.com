@@ -12,6 +12,7 @@ import { env } from "@/lib/env";
 import { getPublishedHandbookEntries, type HandbookEntry } from "@/lib/handbook";
 import { buildTopicActivity, getTopic, type TopicDefinition } from "@/lib/topics";
 import { isoDate } from "@/lib/time";
+import { SHARE_IMAGE } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -95,6 +96,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
       title: `${data.topic.label} — AI engineering topic`,
       description: data.topic.description,
       url: `/topics/${data.topic.slug}`,
+      images: SHARE_IMAGE,
     },
   };
 }

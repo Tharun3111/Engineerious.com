@@ -98,6 +98,33 @@ export const sources = pgTable(
   (t) => [uniqueIndex("sources_slug_key").on(t.slug)],
 );
 
+/**
+ * One event, covered by one or more items. Built automatically by lib/story-build.ts.
+ * `slug` is a public permalink: set once, never changed, even when the title is.
+ * Rank is computed at read time from `rankWeight`, so it cannot go stale.
+ */
+export const stories = pgTable(
+  "stories",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    topics: jsonb("topics").$type<string[]>().notNull().default([]),
+    publisherCount: integer("publisher_count").notNull(),
+    rankWeight: doublePrecision("rank_weight").notNull(),
+    firstPublishedAt: timestamp("first_published_at", { withTimezone: true }).notNull(),
+    lastPublishedAt: timestamp("last_published_at", { withTimezone: true }).notNull(),
+    /** Set by an admin to take a story off the site. The builder never clears it. */
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("stories_slug_key").on(t.slug),
+    index("stories_first_published_idx").on(t.firstPublishedAt),
+    index("stories_last_published_idx").on(t.lastPublishedAt),
+  ],
+);
+
 export const items = pgTable(
   "items",
   {
@@ -128,6 +155,8 @@ export const items = pgTable(
     curatedSnapshot: jsonb("curated_snapshot"),
     curatedAt: timestamp("curated_at", { withTimezone: true }),
     curatedBy: text("curated_by"),
+    /** The story this item covers. Null until grouped, or when it is not AI news. */
+    storyId: integer("story_id").references(() => stories.id, { onDelete: "set null" }),
   },
   (t) => [
     uniqueIndex("items_url_hash_key").on(t.urlHash),
@@ -138,6 +167,7 @@ export const items = pgTable(
     // Snapshot type is the immutable publication field. Status + live score
     // supports the public filter/order even if ingestion later reclassifies row.type.
     index("items_curated_visibility_idx").on(t.status, t.score),
+    index("items_story_idx").on(t.storyId),
   ],
 );
 
@@ -436,6 +466,8 @@ export const publicMutationRateLimits = pgTable(
   ],
 );
 
+export type Story = typeof stories.$inferSelect;
+export type NewStory = typeof stories.$inferInsert;
 export type Item = typeof items.$inferSelect;
 export type NewItem = typeof items.$inferInsert;
 export type Source = typeof sources.$inferSelect;

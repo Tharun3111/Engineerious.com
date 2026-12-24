@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/JsonLd";
 import { getProject, projects } from "@/lib/projects";
-import { SITE_NAME } from "@/lib/site";
+import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
       title: `${project.title} — Project`,
       description: project.summary,
       url: `/projects/${project.slug}`,
+      images: SHARE_IMAGE,
     },
   };
 }

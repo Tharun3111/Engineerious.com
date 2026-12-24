@@ -1,0 +1,130 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { factualContentHash, myTakeContentHash } from "@/lib/daily-brief";
+import { makeDailyBrief } from "@/tests/daily-fixtures";
+
+const m = vi.hoisted(() => ({
+  digests: vi.fn(), curated: vi.fn(), post: vi.fn(), stories: vi.fn(), llm: vi.fn(), delivery: vi.fn(), parse: vi.fn(),
+  editor: vi.fn(), legacy: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/lib/queries", () => ({
+  getPendingDigests: m.digests,
+  getPendingItems: async () => ({ items: [], error: null }),
+  getRepurposeQueue: async () => ({ jobs: [], error: null }),
+  getSubmissions: async () => ({ submissions: [], error: null }),
+}));
+vi.mock("@/lib/curated-ai-queries", () => ({ getCuratedAiAdminQueue: m.curated }));
+vi.mock("@/lib/newsletter-queries", () => ({ getNewsletterQueue: async () => ({ newsletters: [], error: null }) }));
+vi.mock("@/lib/subscriber-queries", () => ({ getSubscriberDeliveryQueue: async () => ({ subscribers: [], total: 0, error: null }) }));
+vi.mock("@/lib/story-queries", () => ({ getAdminStories: m.stories }));
+vi.mock("@/lib/content/sync", () => ({ getPostRow: m.post }));
+vi.mock("@/lib/llm", () => ({ llmConfigured: m.llm }));
+vi.mock("@/lib/resend", () => ({ newsletterDeliveryConfigured: m.delivery }));
+vi.mock("@/lib/daily-brief", async (original) => {
+  const actual = await original<typeof import("@/lib/daily-brief")>();
+  return { ...actual, parseDailyBriefDraft: m.parse.mockImplementation(actual.parseDailyBriefDraft) };
+});
+vi.mock("@/components/DailyDigestEditor", () => ({ DailyDigestEditor: (props: unknown) => (m.editor(props), "[editor]") }));
+vi.mock("@/components/AdminQueue", async (original) => ({
+  ...(await original<typeof import("@/components/AdminQueue")>()),
+  DigestQueue: (props: unknown) => (m.legacy(props), "[legacy]"),
+}));
+
+import AdminPage from "@/app/admin/page";
+
+const at = new Date("2026-08-25T10:00:00Z");
+const draft = makeDailyBrief({ myTake: "A take." });
+const digest = (overrides: Record<string, unknown> = {}) => ({
+  id: 1, date: "2026-08-25", status: "pending_review", draftVersion: 2, updatedAt: at, dailyDraft: draft, blogPostSlug: null,
+  reviewReport: null, reviewedContentHash: null, reviewedAt: null,
+  myTakeConfirmedAt: null, myTakeConfirmedBy: null, myTakeConfirmedHash: null, ...overrides,
+});
+const html = async (story?: string | string[]) => renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({ story }) }));
+const record = (call = 0) => m.editor.mock.calls[call][0].record;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.digests.mockResolvedValue({ digests: [], error: null });
+  m.curated.mockResolvedValue({ items: [], error: null });
+  m.stories.mockResolvedValue({ stories: [], error: null });
+});
+
+describe("admin page", () => {
+  it("has a clear empty state and says what is not set up", async () => {
+    const page = await html();
+    expect(page).toContain("No structured Daily Briefs awaiting review.");
+    expect(page).toContain("llm: not configured");
+    expect(page).toContain("newsletter delivery: not configured");
+    expect(page).not.toContain('role="alert"');
+    expect(page).not.toContain("Legacy digest recovery");
+  });
+
+  it("offers a hide button for each published story", async () => {
+    m.llm.mockReturnValueOnce(true);
+    m.delivery.mockReturnValueOnce(true);
+    m.stories.mockResolvedValue({
+      stories: [{ id: 3, slug: "s-01234567", title: "Shown story", publisherCount: 2, hidden: false }], error: null,
+    });
+    const page = await html();
+    expect(page).toContain("Shown story");
+    expect(page).toMatch(/<button[^>]*>Hide/);
+    expect(page).toContain("llm: configured");
+    expect(page).toContain("newsletter delivery: configured");
+  });
+
+  it("trusts a review or a take only while it matches the current draft", async () => {
+    const report = { groundingViolations: [], voiceViolations: [], overallVerdict: "Clean", readsAsGenericAiContent: false };
+    m.digests.mockResolvedValue({
+      digests: [
+        digest({
+          reviewReport: report, reviewedContentHash: factualContentHash(draft), reviewedAt: at,
+          myTakeConfirmedAt: at, myTakeConfirmedBy: "Reviewer", myTakeConfirmedHash: myTakeContentHash(draft.myTake),
+        }),
+        digest({ id: 2, reviewReport: { broken: true }, reviewedContentHash: "old", myTakeConfirmedAt: at, myTakeConfirmedBy: "Reviewer", myTakeConfirmedHash: "old" }),
+        digest({ id: 3, myTakeConfirmedAt: at }),
+        digest({ id: 4 }),
+      ],
+      error: null,
+    });
+    await html();
+    expect(record(0)).toMatchObject({ reviewReport: report, reviewCurrent: true, myTakeConfirmed: true, reviewedAt: at.toISOString(), myTakeConfirmedAt: at.toISOString() });
+    expect(record(1)).toMatchObject({ reviewReport: null, reviewCurrent: false, myTakeConfirmed: false, reviewedAt: null });
+    expect(record(2).myTakeConfirmed).toBe(false);
+    expect(record(3)).toMatchObject({ myTakeConfirmed: false, myTakeConfirmedAt: null });
+  });
+
+  it("names a broken draft instead of failing the page", async () => {
+    m.digests.mockResolvedValue({ digests: [digest({ id: 9, dailyDraft: { nope: true } })], error: null });
+    expect(await html()).toContain("Digest #9 has an invalid structured draft");
+    m.parse.mockImplementationOnce(() => { throw "odd"; });
+    expect(await html()).toContain("invalid structured draft: odd");
+    expect(m.editor).not.toHaveBeenCalled();
+  });
+
+  it("pairs older digests with their post, when they have one", async () => {
+    m.post.mockResolvedValue({ slug: "p" });
+    m.digests.mockResolvedValue({
+      digests: [digest({ dailyDraft: null, blogPostSlug: "p" }), digest({ id: 2, dailyDraft: null })], error: null,
+    });
+    expect(await html()).toContain("Legacy digest recovery");
+    expect(m.legacy.mock.calls[0][0].rows.map((row: { post: unknown }) => row.post)).toEqual([{ slug: "p" }, null]);
+    expect(m.post).toHaveBeenCalledTimes(1);
+  });
+
+  it("searches stories, and says when none match", async () => {
+    expect(await html()).toContain("No stories in the last 30 days.");
+    const page = await html("quokka");
+    expect(m.stories).toHaveBeenLastCalledWith("quokka");
+    expect(page).toContain('value="quokka"');
+    expect(page).toContain("No story matches that search.");
+    await html(["a", "b"]);
+    expect(m.stories).toHaveBeenLastCalledWith("");
+  });
+
+  it("shows the first load error", async () => {
+    m.stories.mockResolvedValue({ stories: [], error: "stories down" });
+    expect(await html()).toMatch(/role="alert"[^>]*>stories down/);
+  });
+});

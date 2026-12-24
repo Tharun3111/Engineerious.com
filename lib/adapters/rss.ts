@@ -3,10 +3,25 @@ import Parser from "rss-parser";
 import type { FeedSource } from "@/lib/sources";
 import type { IngestAdapter, RawItem } from "@/lib/adapters/types";
 
-const parser = new Parser({
-  timeout: 15_000,
-  headers: { "user-agent": "Engineerious/1.0 (+https://engineerious.com)" },
-});
+const parser = new Parser();
+const FETCH_TIMEOUT_MS = 15_000;
+
+/**
+ * Downloads with fetch, not parser.parseURL: DeepMind always sends a gzipped body,
+ * which rss-parser's own downloader hands to the XML parser still compressed.
+ */
+async function loadFeed(url: string) {
+  const response = await fetch(url, {
+    headers: {
+      "user-agent": "Engineerious/1.0 (+https://engineerious.com)",
+      accept: "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`Status code ${response.status}`);
+  return parser.parseString(await response.text());
+}
 
 /**
  * Some feeds serve their whole archive — OpenAI's is over 1,100 entries and Hugging
@@ -48,8 +63,8 @@ export function createRssAdapter(source: FeedSource): IngestAdapter {
     type: source.type,
     enabled: () => source.enabled !== false,
     async fetch(): Promise<RawItem[]> {
-      const feed = await parser.parseURL(source.url);
-      return (feed.items ?? [])
+      const feed = await loadFeed(source.url);
+      return feed.items
         .filter((entry) => Boolean(entry.link && entry.title))
         // Do not trust feed ordering — sort by date before truncating.
         .sort(

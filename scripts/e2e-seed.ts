@@ -3,10 +3,14 @@
  * Writes only to a local database whose name ends in "_test".
  */
 import { drizzle } from "drizzle-orm/node-postgres";
+import { like, sql } from "drizzle-orm";
 import { Pool } from "pg";
 
-import { digests, posts } from "@/db/schema";
+import { digests, items, posts, stories } from "@/db/schema";
 import { parsePublishedDailyBrief } from "@/lib/daily-brief";
+import { buildStories } from "@/lib/story-build";
+import { urlHash } from "@/lib/dedupe";
+import type { Database } from "@/lib/db";
 import { assertTestDatabase } from "@/lib/test-database";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
 
@@ -19,6 +23,44 @@ const body = [
   "## Second section\n\n```ts\nconst answer: number = 42;\n```",
   "## Third section\n\n- One\n- Two",
 ].join("\n\n");
+
+const HOUR_MS = 3_600_000;
+/** hoursAgo, publisher, weight, headline. The first three are one story. */
+const REPORTS: [number, string, number, string][] = [
+  [9, "Fixture Lab", 5, "Fixture Lab releases Quokka 7, an open model for robots"],
+  [7, "Fixture Times", 2, "Quokka 7 from Fixture Lab brings open model to robots"],
+  [3, "Fixture Wire", 2, "Fixture Lab's Quokka 7 open model for robots, explained"],
+  // Enough single-source stories for a second page of 24.
+  ...Array.from({ length: 27 }, (_, i): [number, string, number, string] => [
+    12 + i, "Fixture Post", 2, `AI ${["maple", "cobalt", "harbor"][i % 3]}${i} experiment number${i} finishes`,
+  ]),
+];
+
+/** Fixture items are dated relative to now, so replace them on every run. */
+async function seedStories(db: Database) {
+  const fixtures = like(items.url, "https://fixture-%.example/%");
+  await db.delete(stories).where(sql`${stories.id} in (select ${items.storyId} from ${items} where ${fixtures})`);
+  await db.delete(items).where(fixtures);
+  const now = new Date();
+  await db.insert(items).values(
+    REPORTS.map(([hoursAgo, source, sourceWeight, title], index) => {
+      const url = `https://${source.toLowerCase().replace(" ", "-")}.example/${index}`;
+      return {
+        type: "news" as const,
+        title,
+        url,
+        urlHash: urlHash(url),
+        summary: `Placeholder summary ${index}, used only by browser tests.`,
+        source,
+        sourceSlug: "fixture",
+        sourceWeight,
+        firstSeen: now,
+        publishedAt: new Date(now.getTime() - hoursAgo * HOUR_MS),
+      };
+    }),
+  );
+  return buildStories(db, now);
+}
 
 async function main() {
   const pool = new Pool({ connectionString: assertTestDatabase(process.env.TEST_DATABASE_URL) });
@@ -56,7 +98,8 @@ async function main() {
         dailyPublished: parsePublishedDailyBrief(brief),
       })
       .onConflictDoNothing();
-    console.log(`[e2e-seed] ${POST_COUNT} articles and 1 Daily Brief ready`);
+    const built = await seedStories(db as unknown as Database);
+    console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief and ${built.created} stories ready`);
   } finally {
     await pool.end();
   }

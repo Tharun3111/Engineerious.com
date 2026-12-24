@@ -1,0 +1,64 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import type { AdminStory } from "@/lib/story-queries";
+
+/** News publishes without review, so this is the way to take a story down. */
+export function StoryQueue({ stories, emptyMessage }: { stories: AdminStory[]; emptyMessage: string }) {
+  const router = useRouter();
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function change(story: AdminStory) {
+    setBusyId(story.id);
+    setError(null);
+    try {
+      const response = await fetch("/api/admin/stories", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: story.id, action: story.hidden ? "restore" : "hide" }),
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error ?? `${response.status} ${response.statusText}`);
+      }
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  if (stories.length === 0) return <p className="text-[13.5px] text-muted">{emptyMessage}</p>;
+
+  return (
+    <div>
+      {error && <p role="alert" className="mb-2 text-[13px] text-alarm">{error}</p>}
+      <ul className="divide-y divide-rule">
+        {stories.map((story) => (
+          <li key={story.id} className="flex items-start gap-3 py-2">
+            <div className="min-w-0 flex-1">
+              <p className={`text-[14.5px] ${story.hidden ? "text-muted line-through" : ""}`}>{story.title}</p>
+              <p className="font-mono text-[12px] text-muted">
+                {story.publisherCount} {story.publisherCount === 1 ? "publisher" : "publishers"}
+                {story.hidden && " · hidden"}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={busyId !== null}
+              onClick={() => change(story)}
+              aria-label={`${story.hidden ? "Restore" : "Hide"} ${story.title}`}
+              className="btn btn-secondary btn-sm disabled:opacity-60"
+            >
+              {story.hidden ? "Restore" : "Hide"}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

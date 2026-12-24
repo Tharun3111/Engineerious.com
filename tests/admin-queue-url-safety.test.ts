@@ -45,6 +45,7 @@ function item(url: string): Item {
     curatedSnapshot: null,
     curatedAt: null,
     curatedBy: null,
+    storyId: null,
   };
 }
 

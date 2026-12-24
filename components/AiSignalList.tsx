@@ -2,6 +2,7 @@ import type { CuratedAiSignal } from "@/lib/curated-ai";
 
 const PRIMARY_SOURCE_SLUGS = new Set([
   "openai-news",
+  "google-ai-blog",
   "google-research",
   "deepmind",
   "meta-engineering",
@@ -18,6 +19,10 @@ const SECONDARY_SOURCE_SLUGS = new Set([
   "venturebeat-ai",
   "wired-ai",
   "the-verge-ai",
+  "techcrunch-ai",
+  "ars-technica-ai",
+  "mit-tech-review",
+  "simon-willison",
   "producthunt",
 ]);
 
@@ -208,7 +213,7 @@ export function AiSignalList({
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center font-medium text-accent hover:underline"
                     >
-                      View source <span aria-hidden="true">&nbsp;&nearr;</span>
+                      View source <span aria-hidden="true">&nbsp;↗</span>
                     </a>
                   </p>
                 </div>

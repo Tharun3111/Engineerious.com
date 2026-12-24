@@ -20,8 +20,9 @@ const ROUTES = [
   // PUBLIC_RESEARCH_ENABLED, so these must 404 in every environment. They served 200
   // under promises their own first ten rows broke ("the tests worth running before
   // you switch" above two copies of the Hub quickstart).
-  { path: "/news", expect: 404 },
+  { path: "/news", contains: "AI news", feed: true },
   { path: "/models", expect: 404 },
+  // Retired numeric item URLs and guesses; real permalinks end in an 8-character id.
   { path: "/news/1", expect: 404 },
   { path: "/models/anything", expect: 404 },
   // Placeholder library: unlike the deferred routes below, this stays shut even
@@ -57,12 +58,14 @@ const ROUTES = [
   {
     path: "/sitemap.xml",
     contains: "<urlset",
-    excludes: ["/news", "/models", "/resources", "/submit"],
+    // Exact pages: a headline may put "models" in a story address.
+    excludes: /<loc>https?:\/\/[^/<]+\/(?:news\/1|models|resources|submit)[/<]/,
   },
   { path: "/robots.txt", contains: "Sitemap:" },
   { path: "/admin", expectOneOf: [401, 503] },
   { path: "/api/admin/digests", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/curated-ai", method: "POST", body: {}, expectOneOf: [401, 503] },
+  { path: "/api/admin/stories", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/newsletters", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/subscribers", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/cron/news", expect: 401 },
@@ -116,7 +119,7 @@ for (const route of ROUTES) {
   }
 
   if (route.excludes) {
-    const leaked = route.excludes.find((value) => html.includes(value));
+    const leaked = html.match(route.excludes)?.[0];
     if (leaked) {
       failures.push(`${route.path} — unexpectedly contains closed path: ${leaked}`);
       continue;

@@ -8,6 +8,7 @@ import {
   SubmissionsQueue,
 } from "@/components/AdminQueue";
 import { DailyDigestEditor } from "@/components/DailyDigestEditor";
+import { StoryQueue } from "@/components/StoryQueue";
 import {
   NewsletterQueue,
   SubscriberDeliveryQueue,
@@ -24,6 +25,7 @@ import { llmConfigured } from "@/lib/llm";
 import { getNewsletterQueue } from "@/lib/newsletter-queries";
 import { newsletterDeliveryConfigured } from "@/lib/resend";
 import { reviewSchema } from "@/lib/review";
+import { getAdminStories } from "@/lib/story-queries";
 import { getSubscriberDeliveryQueue } from "@/lib/subscriber-queries";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +36,11 @@ export const metadata: Metadata = {
 };
 
 /** Gated by HTTP Basic in proxy.ts. Nothing here is reachable unauthenticated. */
-export default async function AdminPage() {
+type Props = { searchParams: Promise<{ story?: string | string[] }> };
+
+export default async function AdminPage({ searchParams }: Props) {
+  const { story } = await searchParams;
+  const storySearch = typeof story === "string" ? story : "";
   const [
     pending,
     queue,
@@ -43,6 +49,7 @@ export default async function AdminPage() {
     curatedAi,
     newsletterQueue,
     subscriberDelivery,
+    adminStories,
   ] = await Promise.all([
     getPendingItems(),
     getRepurposeQueue(),
@@ -51,6 +58,7 @@ export default async function AdminPage() {
     getCuratedAiAdminQueue(),
     getNewsletterQueue(),
     getSubscriberDeliveryQueue(),
+    getAdminStories(storySearch),
   ]);
 
   const legacyDigests = pendingDigests.digests.filter((digest) => !digest.dailyDraft);
@@ -100,6 +108,7 @@ export default async function AdminPage() {
     subs.error,
     pendingDigests.error,
     curatedAi.error,
+    adminStories.error,
     ...dailyErrors,
   ].filter(Boolean);
 
@@ -219,6 +228,33 @@ export default async function AdminPage() {
         </p>
         <div className="mt-4">
           <AiCurationQueue items={curatedAi.items} />
+        </div>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="text-[15px] font-semibold">Published stories</h2>
+        <p className="mt-1 max-w-3xl text-[13px] leading-5 text-muted">
+          Headlines publish automatically. Hide a story to take it off the site at once. This list shows
+          hidden stories and the top of the feed; search to reach any other story.
+        </p>
+        <form action="/admin" className="mt-3 flex flex-wrap gap-2">
+          <input
+            type="search"
+            name="story"
+            defaultValue={storySearch}
+            aria-label="Find a story by headline or link"
+            placeholder="Headline or story link"
+            className="field min-w-0 flex-1"
+          />
+          <button type="submit" className="btn btn-secondary">
+            Find story
+          </button>
+        </form>
+        <div className="mt-3">
+          <StoryQueue
+            stories={adminStories.stories}
+            emptyMessage={storySearch ? "No story matches that search." : "No stories in the last 30 days."}
+          />
         </div>
       </section>
 

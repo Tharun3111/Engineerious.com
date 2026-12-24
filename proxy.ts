@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import {
   isInvalidDailyDatePath,
+  isInvalidStoryPath,
   isInvalidTopicPath,
   shouldCloseResearchPath,
 } from "@/lib/public-launch";
@@ -37,6 +38,7 @@ function unauthorized() {
 export function proxy(request: NextRequest) {
   if (
     isInvalidDailyDatePath(request.nextUrl.pathname) ||
+    isInvalidStoryPath(request.nextUrl.pathname) ||
     isInvalidTopicPath(request.nextUrl.pathname)
   ) {
     return new NextResponse("Not found.", {

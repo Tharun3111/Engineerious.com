@@ -9,6 +9,8 @@ import { CURATED_AI_CACHE_TAG } from "@/lib/curated-ai-queries";
 import { getDb } from "@/lib/db";
 import { isHttpUrl } from "@/lib/editorial-safety";
 import { FEED_CACHE_TAG } from "@/lib/queries";
+import { refreshStory } from "@/lib/story-build";
+import { STORY_CACHE_TAG } from "@/lib/story-queries";
 import {
   adminUnauthorizedResponse,
   JSON_BODY_LIMITS,
@@ -26,8 +28,10 @@ const bodySchema = z.object({
 function revalidateItemSurfaces(): void {
   revalidateTag(FEED_CACHE_TAG, { expire: 0 });
   revalidateTag(CURATED_AI_CACHE_TAG, { expire: 0 });
+  revalidateTag(STORY_CACHE_TAG, { expire: 0 });
   for (const path of [
     "/",
+    "/news",
     "/ai",
     "/topics/rag",
     "/topics/agents",
@@ -91,7 +95,7 @@ export async function POST(request: Request) {
         ? eq(items.id, id)
         : and(eq(items.id, id), eq(items.url, reviewedUrl)),
     )
-    .returning({ id: items.id, status: items.status });
+    .returning({ id: items.id, status: items.status, storyId: items.storyId });
 
   if (updated.length === 0) {
     return NextResponse.json(
@@ -100,7 +104,10 @@ export async function POST(request: Request) {
     );
   }
 
+  const [{ storyId, ...item }] = updated;
+  // Its publisher count, topics and rank all came from the reports it contains.
+  if (storyId !== null) await refreshStory(db, storyId);
   revalidateItemSurfaces();
 
-  return NextResponse.json({ ok: true, ...updated[0] });
+  return NextResponse.json({ ok: true, ...item });
 }

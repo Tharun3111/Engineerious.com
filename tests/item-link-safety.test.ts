@@ -30,6 +30,7 @@ function item(overrides: Partial<Item> = {}): Item {
     curatedSnapshot: null,
     curatedAt: null,
     curatedBy: null,
+    storyId: null,
     ...overrides,
   };
 }

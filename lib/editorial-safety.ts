@@ -36,7 +36,7 @@ const PRIMARY_SOURCE_HOSTS = [
   "x.ai",
 ] as const;
 
-function isPrimarySourceUrl(raw: string): boolean {
+export function isPrimarySourceUrl(raw: string): boolean {
   try {
     const host = new URL(raw).hostname.toLowerCase().replace(/^www\./, "");
     return PRIMARY_SOURCE_HOSTS.some(

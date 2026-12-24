@@ -6,6 +6,7 @@ import { env } from "@/lib/env";
 import { contactHref, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 const EXPLORE = [
+  { href: "/news", label: "News" },
   { href: "/daily", label: "Daily" },
   { href: "/blog", label: "Writing" },
   { href: "/ai", label: "AI" },

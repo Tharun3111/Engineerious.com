@@ -14,6 +14,7 @@ import {
   type HandbookEntry,
 } from "@/lib/handbook";
 import { projects } from "@/lib/projects";
+import { getStorySitemap } from "@/lib/story-queries";
 import {
   getActiveTopics,
   hasUsefulAiContent,
@@ -113,12 +114,13 @@ function loadHandbookSitemapSafely(): HandbookEntry[] {
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = env.siteUrl.replace(/\/$/, "");
-  const [posts, archiveDays, dailyArchive, curatedResult, handbook] = await Promise.all([
+  const [posts, archiveDays, dailyArchive, curatedResult, handbook, stories] = await Promise.all([
     getPublishedWritingPosts(),
     getArchiveIndex(),
     getDailyBriefArchive(100),
     getCuratedAiCorpus(),
     Promise.resolve().then(loadHandbookSitemapSafely),
+    getStorySitemap(),
   ]);
   const dailyEntries = buildDailySitemapEntries(site, dailyArchive.briefs);
   const aiEntries = buildAiSitemapEntries(site, posts, curatedResult.signals, handbook);
@@ -160,6 +162,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "monthly" as const,
         priority: 0.8,
       })),
+    // Listed once real stories exist; each permalink here has several publishers.
+    ...(stories[0]
+      ? [{ url: `${site}/news`, lastModified: new Date(stories[0].lastPublishedAt), changeFrequency: "hourly" as const, priority: 0.9 }]
+      : []),
+    ...stories.map((story) => ({
+      url: `${site}/news/${story.slug}`,
+      lastModified: new Date(story.lastPublishedAt),
+      changeFrequency: "daily" as const,
+      priority: 0.6,
+    })),
     ...dailyEntries,
     ...aiEntries,
     { url: `${site}/projects`, changeFrequency: "monthly" as const, priority: 0.8 },

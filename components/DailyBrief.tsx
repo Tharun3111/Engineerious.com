@@ -37,7 +37,7 @@ function SourceLinks({ urls }: { urls: string[] }) {
             rel="noreferrer"
             className="inline-flex min-h-11 items-center font-mono text-[10.5px] font-medium text-accent hover:underline"
           >
-            {sourceName(url)} <span aria-hidden="true">&nearr;</span>
+            {sourceName(url)} <span aria-hidden="true">↗</span>
             <span className="sr-only"> (opens in a new tab)</span>
           </Link>
         </li>

@@ -6,6 +6,8 @@ import {
   extractQueryRows,
   isDigestPublishable,
   isDigestWriteRetryable,
+  isHttpUrl,
+  isPrimarySourceUrl,
 } from "@/lib/editorial-safety";
 import { reviewBlockingIssues } from "@/lib/review";
 
@@ -118,5 +120,13 @@ describe("editorial state safety", () => {
     expect(extractQueryRows<{ id: number }>({ rows: [{ id: 1 }] })).toEqual([{ id: 1 }]);
     expect(extractQueryRows<{ id: number }>([{ id: 2 }])).toEqual([{ id: 2 }]);
     expect(extractQueryRows<{ id: number }>({})).toEqual([]);
+    expect(extractQueryRows({ rows: "none" })).toEqual([]);
+  });
+
+  it("treats an unreadable address as neither safe nor first-party", () => {
+    for (const url of ["not a url", ""]) expect([isHttpUrl(url), isPrimarySourceUrl(url)]).toEqual([false, false]);
+    expect(isHttpUrl("javascript:alert(1)")).toBe(false);
+    expect(isPrimarySourceUrl("https://www.anthropic.com/news")).toBe(true);
+    expect(isPrimarySourceUrl("https://notanthropic.com/news")).toBe(false);
   });
 });

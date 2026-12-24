@@ -9,6 +9,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import { SITE_NAME } from "@/lib/site";
 
 const LINKS = [
+  { href: "/news", label: "News" },
   { href: "/daily", label: "Daily" },
   { href: "/blog", label: "Writing" },
   { href: "/ai", label: "AI" },
