@@ -109,7 +109,7 @@ export default async function AdminPage() {
         <p className="eyebrow">Internal</p>
         <h1 className="text-[24px] font-bold tracking-tight">Admin</h1>
         <p className="font-mono text-[12px] text-muted">
-          distribution: manual LinkedIn/Instagram copy · llm: {llmConfigured() ? "configured" : "not configured"}
+          distribution: manual LinkedIn/X/Instagram copy · llm: {llmConfigured() ? "configured" : "not configured"}
           {" · "}newsletter delivery: {newsletterDeliveryConfigured() ? "configured" : "not configured"}
         </p>
       </header>

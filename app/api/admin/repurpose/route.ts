@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   const text = draft ?? job.draft;
   if (!isCopyReadyPlatform(job.platform)) {
     return NextResponse.json(
-      { error: `Only ${LAUNCH_PLATFORMS.join(" and ")} copy is enabled for the launch.` },
+      { error: `Only ${LAUNCH_PLATFORMS.join(", ")} copy is enabled for the launch.` },
       { status: 409 },
     );
   }

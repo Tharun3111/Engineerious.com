@@ -28,6 +28,10 @@ npm run db:generate            # drizzle-kit generate — after editing db/schem
 npm run db:migrate
 npm run cron:all               # trigger every ingestion route against BASE_URL (default localhost:3000)
 npm run qa:smoke               # dependency-free deploy gate; run before gstack /qa or e2e
+
+npm run post:new -- "Title" --pillar mcp --format article   # scaffold human draft in content/blog
+npm run post:check -- <slug>   # provenance + voice-guide lint; omit slug for all posts
+npm run post:ship -- <slug> --by "Name"   # human-only: draft:false + verified + reviewer
 ```
 
 **Coverage gate**: `vitest.config.mts` enforces **100% statements/branches/functions/lines**, but
@@ -103,7 +107,7 @@ on a topic.
 
 ### Repurposing — human approval is the only path to a network
 
-`lib/repurpose/launch-policy.ts` currently restricts repurposing to LinkedIn and Instagram
+`lib/repurpose/launch-policy.ts` currently restricts repurposing to LinkedIn, X, and Instagram
 (`LAUNCH_PLATFORMS`); `resolveLaunchPlatforms` throws on any other platform. One flagship post fans
 out to a draft via `lib/repurpose/`, using per-platform prompt templates in `content/prompts/*.md`
 in the "Pragmatic Practitioner" voice defined in `lib/llm.ts`. Every draft lands `pending_review`.

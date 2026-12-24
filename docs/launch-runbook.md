@@ -121,9 +121,9 @@ absent.
   fragments, drops `/admin`, and rejects custom events. Search text and newsletter addresses are
   never analytics properties. Keep `/privacy` accurate before adding any new measurement tool.
 
-## Distribution (LinkedIn + Instagram)
+## Distribution (LinkedIn + X + Instagram)
 
-Generate LinkedIn or Instagram copy from a verified post, approve it in the admin queue, then publish it manually. Approval marks content copy-ready; it does not schedule or publish anything.
+Generate LinkedIn, X, or Instagram copy from a verified post, approve it in the admin queue, then publish it manually. Approval marks content copy-ready; it does not schedule or publish anything.
 
 ## Deployment verification
 
