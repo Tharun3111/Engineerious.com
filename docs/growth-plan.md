@@ -9,8 +9,9 @@ AI desk, newsletter outbox, rate-limited subscribe, RSS, sitemap, topic maps, an
 and **zero published posts** in `content/blog/`. Topic hubs stay dark until verified Writing
 exists. Reach comes from shipped writing plus distribution, not more features.
 
-Rule for the next 90 days: **no new features unless a post or a distribution step is blocked by
-one.** Bug fixes and friction cuts only.
+Superseded 2026-12-24: the earlier "no new features" rule is lifted. Engineerious is being widened
+into one place to understand AI for engineers, leads, managers, and curious readers, shipped in
+tested phases. The writing cadence and distribution advice below still apply.
 
 ## Positioning
 
@@ -26,7 +27,7 @@ primary sources, tested status, named reviewer. Say that on every post, not just
 | Slot | Output | Time | Tool |
 | --- | --- | --- | --- |
 | Weekly (Tue) | 1 flagship `article` or `field_note` from real work | 3–4 h | `npm run post:new` → write → `post:check` → `post:ship` |
-| Weekdays | Daily Brief, only on days with real signal | 20 min | Daily pipeline → `/admin` review → Tharun's Take → Publish |
+| Weekdays | Daily Brief, only on days with real signal | 20 min | Daily pipeline → `/admin` review → Editor's take → Publish |
 | Same day as flagship | LinkedIn post + X thread | 30 min | `/admin` → Repurpose → edit → post by hand |
 | Weekly (Fri) | Newsletter from best Daily + flagship | 20 min | `/admin` newsletter outbox |
 | Ad hoc | `model_note` within 24 h of a major model/tool release | 1 h | `post:new --format model_note` |

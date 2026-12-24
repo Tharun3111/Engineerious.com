@@ -12,12 +12,12 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Writing",
   description:
-    "What I've learned building AI systems that work past the demo — evaluation, agents, retrieval, and model infrastructure.",
+    "Engineering notes on AI systems that work past the demo: evaluation, agents, retrieval, and model infrastructure.",
   alternates: { canonical: "/blog" },
 };
 
 /**
- * Every entry Tharun has published, oldest to newest reversed. The one place
+ * Every published entry, oldest to newest reversed. The one place
  * on the site that gets a little warmth — title, dek, pillar, read time.
  * Everything else is a row.
  */

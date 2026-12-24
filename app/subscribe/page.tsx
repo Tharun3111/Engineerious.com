@@ -6,7 +6,7 @@ import { env } from "@/lib/env";
 export const metadata: Metadata = {
   title: "Subscribe",
   description:
-    "Get source-checked AI engineering analysis from Tharun Chowdary.",
+    "Get source-checked AI analysis from Engineerious.",
   alternates: { canonical: "/subscribe" },
 };
 

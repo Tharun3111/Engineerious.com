@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   getStaticParams: vi.fn(),
 }));
 
+vi.mock("next-mdx-remote/rsc", () => ({ MDXRemote: ({ source }: { source: string }) => source }));
 vi.mock("@/lib/handbook", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/handbook")>();
   return {
@@ -108,6 +109,24 @@ describe("handbook route contract", () => {
         params: Promise.resolve({ kind: "concepts", slug: "private-entry" }),
       }),
     ).rejects.toThrow();
+  });
+
+  it("renders a signed entry, and omits empty topics and tags", async () => {
+    const render = async (entry: PublishedHandbookEntry) => {
+      mocks.getEntry.mockReturnValue(entry);
+      const params = Promise.resolve({ kind: "models", slug: entry.slug });
+      return renderToStaticMarkup(await HandbookEntryPage({ params }));
+    };
+    const full = await render(publishedEntry());
+    expect(full).toContain("A signed personal judgment.");
+    expect(full).toContain('href="/topics/agents"');
+    expect(full).toContain("#model-reference");
+
+    const bare = { ...publishedEntry(), tags: [], topicSlugs: [] };
+    const html = await render(bare);
+    expect(html).not.toContain('aria-label="Topics"');
+    expect(html).not.toContain("#model-reference");
+    expect(handbookArticleJsonLd(bare).keywords).toBeUndefined();
   });
 
   it("keeps the route RSC-first with no nested main landmark", () => {

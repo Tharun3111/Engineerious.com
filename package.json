@@ -26,6 +26,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:seed": "tsx scripts/e2e-seed.ts",
     "test:e2e:production": "npm run build && PLAYWRIGHT_PRODUCTION=true playwright test",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",

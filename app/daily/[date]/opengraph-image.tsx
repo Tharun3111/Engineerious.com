@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { dailyDateSchema } from "@/lib/daily-brief";
 import { getDailyBriefByDate } from "@/lib/daily-queries";
-import { AUTHOR_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const alt = "Engineerious reviewed Daily AI Brief";
@@ -88,8 +88,8 @@ export default async function Image({ params }: { params: Promise<{ date: string
             fontSize: 19,
           }}
         >
-          <div style={{ display: "flex" }}>Source-linked · Reviewed snapshot · Tharun&rsquo;s Take</div>
-          <div style={{ display: "flex", color: "#0b57d0", fontWeight: 700 }}>{AUTHOR_NAME}</div>
+          <div style={{ display: "flex" }}>Source-linked · Reviewed snapshot · Editor&rsquo;s take</div>
+          <div style={{ display: "flex", color: "#0b57d0", fontWeight: 700 }}>{SITE_NAME}</div>
         </div>
       </div>
     ),

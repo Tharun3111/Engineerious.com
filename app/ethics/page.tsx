@@ -28,9 +28,9 @@ export default function EthicsPage() {
 
         <h2>Conflicts of interest</h2>
         <p>
-          Tharun Chowdary Malepati builds AI engineering tools, including Doctor Bot
-          and Observo. When a post discusses a product or project he has a stake in —
-          his own or someone else&rsquo;s — that stake is disclosed in the post, not
+          The <Link href="/about">editor</Link> builds AI engineering tools, including Doctor
+          Bot and Observo. When a post discusses a product or project the editor has a
+          stake in, that stake is disclosed in the post, not
           left for the reader to discover elsewhere.
         </p>
 

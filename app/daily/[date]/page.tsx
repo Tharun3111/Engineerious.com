@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { dailyDateSchema } from "@/lib/daily-brief";
 import { getDailyBriefByDate, type PublicDailyBrief } from "@/lib/daily-queries";
 import { env } from "@/lib/env";
-import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
+import { organizationJsonLd, SITE_NAME } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -27,12 +27,8 @@ export function dailyArticleJsonLd(entry: PublicDailyBrief) {
     dateModified: publishedAt,
     image: `${url}/opengraph-image`,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    author: { "@type": "Person", name: AUTHOR_NAME, url: `${site}/about` },
-    publisher: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      logo: { "@type": "ImageObject", url: `${site}/icon.svg` },
-    },
+    author: organizationJsonLd(site),
+    publisher: organizationJsonLd(site),
     isAccessibleForFree: true,
     inLanguage: "en-US",
   };
@@ -69,14 +65,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: brief.brief.title,
     description: brief.brief.summary,
     alternates: { canonical: `/daily/${brief.date}` },
-    authors: [{ name: AUTHOR_NAME }],
+    authors: [{ name: SITE_NAME }],
     openGraph: {
       type: "article",
       title: brief.brief.title,
       description: brief.brief.summary,
       publishedTime: brief.publishedAt.toISOString(),
       url: `/daily/${brief.date}`,
-      authors: [AUTHOR_NAME],
+      authors: [SITE_NAME],
       images: [
         {
           url: `/daily/${brief.date}/opengraph-image`,

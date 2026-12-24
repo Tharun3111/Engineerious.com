@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { AuthorBadge } from "@/components/AuthorBadge";
+import { BrandMark } from "@/components/BrandMark";
 import { CommandPalette } from "@/components/CommandPalette";
+import { SITE_NAME } from "@/lib/site";
 
 const LINKS = [
   { href: "/daily", label: "Daily" },
   { href: "/blog", label: "Writing" },
   { href: "/ai", label: "AI" },
-  { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
 ] as const;
 
@@ -61,17 +61,9 @@ export function Nav() {
             aria-label="Engineerious home"
             onClick={() => setMenuOpen(false)}
           >
-            <AuthorBadge />
-            <span className="min-w-0 leading-tight">
-              <span className="font-display block whitespace-nowrap text-[12px] font-semibold tracking-[-0.035em] text-fg sm:text-[13px]">
-                <span className="min-[360px]:hidden">Tharun M.</span>
-                <span className="hidden min-[360px]:inline sm:hidden">Tharun C. Malepati</span>
-                <span className="hidden sm:inline">Tharun Chowdary Malepati</span>
-              </span>
-              <span className="font-mono block whitespace-nowrap text-[8.5px] uppercase tracking-[0.07em] text-muted sm:text-[9px]">
-                <span className="min-[360px]:hidden">AI engineering desk</span>
-                <span className="hidden min-[360px]:inline">engineerious / AI engineering desk</span>
-              </span>
+            <BrandMark />
+            <span className="font-display whitespace-nowrap text-[15px] font-semibold tracking-[-0.035em] text-fg">
+              {SITE_NAME}
             </span>
           </Link>
 

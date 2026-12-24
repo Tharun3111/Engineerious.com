@@ -5,7 +5,7 @@ const signals = [
   },
   {
     label: "Tested",
-    detail: "Only shown when Tharun ran it.",
+    detail: "Only shown when we ran it.",
   },
   {
     label: "Opinion",

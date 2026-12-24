@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/JsonLd";
 import { getProject, projects } from "@/lib/projects";
-import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -48,7 +48,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           "@type": "CreativeWork",
           name: project.title,
           description: project.summary,
-          author: { "@type": "Person", name: AUTHOR_NAME },
+          author: { "@type": "Organization", name: SITE_NAME },
           isPartOf: { "@type": "WebSite", name: SITE_NAME },
         }}
       />

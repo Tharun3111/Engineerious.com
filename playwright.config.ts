@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const testDatabase = process.env.TEST_DATABASE_URL;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -23,5 +25,7 @@ export default defineConfig({
         url: "http://127.0.0.1:3000",
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
+        // Seed it first: npm run test:e2e:seed
+        env: testDatabase ? { DATABASE_URL: testDatabase } : {},
       },
 });

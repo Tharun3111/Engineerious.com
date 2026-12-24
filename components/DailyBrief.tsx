@@ -196,7 +196,7 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
       <section aria-labelledby="my-take-title" className="my-10 border-l-2 border-accent pl-5 sm:pl-7">
         <p className="eyebrow">Human perspective</p>
         <h2 id="my-take-title" className="font-display mt-2 text-[21px] font-semibold">
-          Tharun&rsquo;s Take
+          Editor&rsquo;s take
         </h2>
         <p className="mt-3 max-w-[68ch] text-[16px] leading-8 text-fg">{brief.myTake}</p>
       </section>

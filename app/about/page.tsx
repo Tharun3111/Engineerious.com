@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { AuthorBadge } from "@/components/AuthorBadge";
+import { BrandMark } from "@/components/BrandMark";
+import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PostList } from "@/components/PostList";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { featuredPosts } from "@/lib/content/related";
 import { env } from "@/lib/env";
-import { AUTHOR_NAME } from "@/lib/site";
+import { AUTHOR_NAME, organizationJsonLd, socialProfiles } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `About ${AUTHOR_NAME}`,
@@ -36,14 +38,29 @@ const interestGroups = [
 
 export const revalidate = 300;
 
+export function personJsonLd() {
+  const site = env.siteUrl.replace(/\/$/, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: AUTHOR_NAME,
+    jobTitle: "AI / Machine Learning Engineer",
+    url: `${site}/about`,
+    worksFor: organizationJsonLd(site),
+    sameAs: socialProfiles(env).map((profile) => profile.href),
+  };
+}
+
 export default async function AboutPage() {
   const startHere = featuredPosts(await getPublishedWritingPosts());
+  const profiles = socialProfiles(env);
 
   return (
     <div className="py-10 sm:py-14">
+      <JsonLd data={personJsonLd()} />
       <header className="border-b border-fg pb-10 sm:pb-12">
         <div className="flex items-center gap-3">
-          <AuthorBadge size="lg" />
+          <BrandMark size="lg" />
           <p className="eyebrow">About</p>
         </div>
         <h1 className="font-display mt-5 max-w-[24ch] text-balance text-[28px] font-semibold leading-[1.2] tracking-[-0.03em] sm:text-[38px]">
@@ -126,7 +143,10 @@ export default async function AboutPage() {
             <ul>
               <li>Reviewed writing about AI engineering and system design.</li>
               <li>Daily intelligence and curated developments as they are approved.</li>
-              <li>Project case studies centered on architecture and decisions.</li>
+              <li>
+                <Link href="/projects">Project case studies</Link> centered on architecture and
+                decisions.
+              </li>
               <li>Practical notes on concepts, models, and frameworks when the material is ready.</li>
             </ul>
           </section>
@@ -159,31 +179,22 @@ export default async function AboutPage() {
           <div className="mt-5 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap lg:flex-col">
             {env.contactEmail && (
               <a href={`mailto:${env.contactEmail}`} className="btn btn-primary btn-sm">
-                Email Tharun
+                Email me
               </a>
             )}
-            {env.githubUrl && (
+            {profiles.map((profile) => (
               <a
-                href={env.githubUrl}
+                key={profile.label}
+                href={profile.href}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-sm"
               >
-                GitHub <span aria-hidden>↗</span>
+                {profile.label} <span aria-hidden>↗</span>
               </a>
-            )}
-            {env.linkedinUrl && (
-              <a
-                href={env.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary btn-sm"
-              >
-                LinkedIn <span aria-hidden>↗</span>
-              </a>
-            )}
+            ))}
           </div>
-          {!env.contactEmail && !env.linkedinUrl && !env.githubUrl && (
+          {!env.contactEmail && profiles.length === 0 && (
             <p className="mt-5 rounded-md bg-surface-2 p-4 text-[14px] leading-6 text-muted">
               Contact links have not been configured yet.
             </p>

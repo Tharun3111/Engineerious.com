@@ -200,7 +200,7 @@ export function renderNewsletterEmail(input: {
 </td></tr>
 <tr><td style="padding:0 30px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${storyRows}${supportingRows}
 <tr><td style="padding:22px 0;border-top:1px solid #d9dfeb;">
-  <p style="margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;color:#1262e8;font-weight:700;">Tharun's take</p>
+  <p style="margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;color:#1262e8;font-weight:700;">Editor's take</p>
   <p style="margin:0;font-size:15px;line-height:1.7;color:#101a2e;">${escapeHtml(brief.myTake)}</p>
 </td></tr>
 </table></td></tr>

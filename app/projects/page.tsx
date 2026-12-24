@@ -6,7 +6,7 @@ import { featuredProjects } from "@/lib/projects";
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Selected AI engineering projects by Tharun Chowdary Malepati, documented through architecture, constraints, and decisions.",
+    "Selected AI engineering projects, documented through architecture, constraints, and decisions.",
   alternates: { canonical: "/projects" },
 };
 

@@ -1,7 +1,7 @@
 # Engineerious
 
 A text-first AI engineering desk: reviewed intelligence, technical writing, and a
-semi-automated research pipeline under Tharun Chowdary Malepati's byline.
+semi-automated research pipeline under the Engineerious brand.
 
 Public content surfaces:
 
@@ -174,7 +174,7 @@ Daily is a separate, structured publication type; it is not an automatically gen
 1. `/api/cron/daily-digest` gathers and stores source evidence.
 2. `/api/cron/daily-write` writes a private `daily_draft`, validates every citation against the
    gathered URLs, and runs an adversarial factual/voice review.
-3. `/admin` lets the human editor revise facts, inspect the stored evidence, write Tharun's Take,
+3. `/admin` lets the human editor revise facts, inspect the stored evidence, write the Editor's take,
    rerun review, and explicitly confirm the exact saved Take.
 4. `Publish Daily` atomically freezes that reviewed revision into `daily_published`.
 5. Public routes read `daily_published` only. Drafts never become a fallback when data is missing

@@ -60,7 +60,7 @@ export const env = {
 
   /**
    * Social links. Each is undefined until supplied — the icon simply does not
-   * render (see components/SocialLinks.tsx) rather than pointing at a dead or
+   * render (see app/about/page.tsx) rather than pointing at a dead or
    * placeholder profile.
    */
   twitterUrl: process.env.NEXT_PUBLIC_TWITTER_URL,

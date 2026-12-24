@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { env } from "@/lib/env";
+import { publicContactEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Corrections Policy",
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default function CorrectionsPage() {
+  const contactEmail = publicContactEmail(env.contactEmail);
+
   return (
     <div className="py-14 sm:py-20">
       <header className="max-w-2xl border-b border-rule pb-10">
@@ -24,10 +27,10 @@ export default function CorrectionsPage() {
         <p>
           If a post states something factually wrong — a misquoted number, a
           misattributed source, a claim that doesn&rsquo;t hold up — email{" "}
-          {env.contactEmail ? (
-            <a href={`mailto:${env.contactEmail}`}>{env.contactEmail}</a>
+          {contactEmail ? (
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           ) : (
-            "the contact address on the About page"
+            <Link href="/about#connect">the address on the About page</Link>
           )}{" "}
           with the post URL and what&rsquo;s wrong. Every report gets a reply.
         </p>

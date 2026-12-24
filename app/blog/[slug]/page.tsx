@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 
-import { AuthorBadge } from "@/components/AuthorBadge";
+import { BrandMark } from "@/components/BrandMark";
 import { Diagram } from "@/components/Diagram";
 import { JsonLd } from "@/components/JsonLd";
 import { KeyFacts } from "@/components/KeyFacts";
@@ -27,7 +27,7 @@ import { relatedPosts } from "@/lib/content/related";
 import { extractToc, headingId, headingText } from "@/lib/content/toc";
 import { getPostDistribution, sanitizeDistributionLinks } from "@/lib/content/sync";
 import { env } from "@/lib/env";
-import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
+import { bylineFor, organizationJsonLd } from "@/lib/site";
 import { getStockStripQuotes } from "@/lib/stocks";
 import { getPillar } from "@/lib/pillars";
 import { isoDate } from "@/lib/time";
@@ -65,14 +65,14 @@ export async function generateMetadata({
     title: post.title,
     description: post.dek,
     alternates: { canonical: canonicalUrl },
-    authors: [{ name: AUTHOR_NAME }],
+    authors: [{ name: bylineFor(post.origin).name }],
     openGraph: {
       type: "article",
       title: post.title,
       description: post.dek,
       url: canonicalUrl,
       publishedTime: post.date.toISOString(),
-      authors: [AUTHOR_NAME],
+      authors: [bylineFor(post.origin).name],
       tags: post.tags,
       images: [{ url: image, width: 1200, height: 630, alt: post.title }],
     },
@@ -98,6 +98,7 @@ function blogPostingJsonLd(post: BlogPost) {
   // tracking exists past that, so dateModified names the same moment rather
   // than implying an edit that isn't tracked anywhere.
   const publishedAt = post.date.toISOString();
+  const byline = bylineFor(post.origin);
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -108,12 +109,8 @@ function blogPostingJsonLd(post: BlogPost) {
     image: `${permalink}/opengraph-image`,
     keywords: post.tags.length > 0 ? post.tags.join(", ") : undefined,
     mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
-    author: { "@type": "Person", name: AUTHOR_NAME, url: `${site}/about` },
-    publisher: {
-      "@type": "Organization",
-      name: SITE_NAME,
-      logo: { "@type": "ImageObject", url: `${site}/icon.svg` },
-    },
+    author: { "@type": byline.type, name: byline.name, url: `${site}/about` },
+    publisher: organizationJsonLd(site),
   };
 }
 
@@ -187,13 +184,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         </h1>
         <p className="mt-4 text-[16.5px] leading-[1.6] text-muted">{post.dek}</p>
 
-        {/* A visible byline — before this redesign AUTHOR_NAME appeared only in
-            metadata and JSON-LD, never rendered on the page itself. */}
+        {/* Human work is signed by a person; machine drafts by the publication. */}
         <div className="mt-5 flex items-center gap-2.5">
-          <AuthorBadge />
+          <BrandMark />
           <span className="text-[13px]">
             <Link href="/about" className="font-semibold text-fg">
-              {AUTHOR_NAME}
+              {bylineFor(post.origin).name}
             </Link>
             <span className="ver ml-2 text-muted">{post.readingMinutes} min read</span>
           </span>

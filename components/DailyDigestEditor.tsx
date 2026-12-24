@@ -21,6 +21,8 @@ const CATEGORY_OPTIONS: Array<{ value: DailyStoryCategory; label: string }> = [
   { value: "developer_tools", label: "Developer tools" },
 ];
 
+type ModuleKey = "oneThingToLearn" | "modelToKnow" | "toolOfTheDay" | "paperWorthKnowing";
+
 type EditorRecord = {
   id: number;
   date: string;
@@ -360,7 +362,6 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
     body: Record<string, unknown>,
     successMessage: string,
   ): Promise<MutationResult | null> {
-    if (busyAction) return null;
     setBusyAction(action);
     setError(null);
     setMessage(null);
@@ -420,6 +421,11 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
     } finally {
       setEvidenceBusy(false);
     }
+  }
+
+  /** Merge fields into an optional module. Only rendered while that module exists. */
+  function patchModule<K extends ModuleKey>(key: K, patch: Partial<NonNullable<DailyBriefDraft[K]>>) {
+    setDraft((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
   }
 
   function updateStory(index: number, story: DailyStory) {
@@ -543,12 +549,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="Title"
                 value={draft.oneThingToLearn.title}
                 onChange={(title) =>
-                  setDraft((current) => ({
-                    ...current,
-                    oneThingToLearn: current.oneThingToLearn
-                      ? { ...current.oneThingToLearn, title }
-                      : null,
-                  }))
+                  patchModule("oneThingToLearn", { title })
                 }
               />
               <LabeledTextarea
@@ -556,24 +557,14 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="Explanation"
                 value={draft.oneThingToLearn.explanation}
                 onChange={(explanation) =>
-                  setDraft((current) => ({
-                    ...current,
-                    oneThingToLearn: current.oneThingToLearn
-                      ? { ...current.oneThingToLearn, explanation }
-                      : null,
-                  }))
+                  patchModule("oneThingToLearn", { explanation })
                 }
               />
               <SourceUrlsField
                 id={`digest-${record.id}-learn-sources`}
                 value={draft.oneThingToLearn.sourceUrls}
                 onChange={(sourceUrls) =>
-                  setDraft((current) => ({
-                    ...current,
-                    oneThingToLearn: current.oneThingToLearn
-                      ? { ...current.oneThingToLearn, sourceUrls }
-                      : null,
-                  }))
+                  patchModule("oneThingToLearn", { sourceUrls })
                 }
               />
               <button
@@ -608,10 +599,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                   label="Model name"
                   value={draft.modelToKnow.name}
                   onChange={(name) =>
-                    setDraft((current) => ({
-                      ...current,
-                      modelToKnow: current.modelToKnow ? { ...current.modelToKnow, name } : null,
-                    }))
+                    patchModule("modelToKnow", { name })
                   }
                 />
                 {(["modelSize", "contextWindow", "license"] as const).map((field) => (
@@ -627,12 +615,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                     }
                     value={draft.modelToKnow?.[field] ?? ""}
                     onChange={(value) =>
-                      setDraft((current) => ({
-                        ...current,
-                        modelToKnow: current.modelToKnow
-                          ? { ...current.modelToKnow, [field]: value.trim().length ? value : null }
-                          : null,
-                      }))
+                      patchModule("modelToKnow", { [field]: value.trim().length ? value : null })
                     }
                     helper="Leave blank when the source does not specify it."
                   />
@@ -643,12 +626,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="What it does"
                 value={draft.modelToKnow.whatItDoes}
                 onChange={(whatItDoes) =>
-                  setDraft((current) => ({
-                    ...current,
-                    modelToKnow: current.modelToKnow
-                      ? { ...current.modelToKnow, whatItDoes }
-                      : null,
-                  }))
+                  patchModule("modelToKnow", { whatItDoes })
                 }
               />
               <LabeledTextarea
@@ -656,24 +634,14 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="Why it is interesting"
                 value={draft.modelToKnow.whyInteresting}
                 onChange={(whyInteresting) =>
-                  setDraft((current) => ({
-                    ...current,
-                    modelToKnow: current.modelToKnow
-                      ? { ...current.modelToKnow, whyInteresting }
-                      : null,
-                  }))
+                  patchModule("modelToKnow", { whyInteresting })
                 }
               />
               <SourceUrlsField
                 id={`digest-${record.id}-model-sources`}
                 value={draft.modelToKnow.sourceUrls}
                 onChange={(sourceUrls) =>
-                  setDraft((current) => ({
-                    ...current,
-                    modelToKnow: current.modelToKnow
-                      ? { ...current.modelToKnow, sourceUrls }
-                      : null,
-                  }))
+                  patchModule("modelToKnow", { sourceUrls })
                 }
               />
               <button
@@ -715,10 +683,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="Name"
                 value={draft.toolOfTheDay.name}
                 onChange={(name) =>
-                  setDraft((current) => ({
-                    ...current,
-                    toolOfTheDay: current.toolOfTheDay ? { ...current.toolOfTheDay, name } : null,
-                  }))
+                  patchModule("toolOfTheDay", { name })
                 }
               />
               <LabeledTextarea
@@ -726,12 +691,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="What it is"
                 value={draft.toolOfTheDay.whatItIs}
                 onChange={(whatItIs) =>
-                  setDraft((current) => ({
-                    ...current,
-                    toolOfTheDay: current.toolOfTheDay
-                      ? { ...current.toolOfTheDay, whatItIs }
-                      : null,
-                  }))
+                  patchModule("toolOfTheDay", { whatItIs })
                 }
               />
               <LabeledTextarea
@@ -739,24 +699,14 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="When to use it"
                 value={draft.toolOfTheDay.whenToUse}
                 onChange={(whenToUse) =>
-                  setDraft((current) => ({
-                    ...current,
-                    toolOfTheDay: current.toolOfTheDay
-                      ? { ...current.toolOfTheDay, whenToUse }
-                      : null,
-                  }))
+                  patchModule("toolOfTheDay", { whenToUse })
                 }
               />
               <SourceUrlsField
                 id={`digest-${record.id}-tool-sources`}
                 value={draft.toolOfTheDay.sourceUrls}
                 onChange={(sourceUrls) =>
-                  setDraft((current) => ({
-                    ...current,
-                    toolOfTheDay: current.toolOfTheDay
-                      ? { ...current.toolOfTheDay, sourceUrls }
-                      : null,
-                  }))
+                  patchModule("toolOfTheDay", { sourceUrls })
                 }
               />
               <button
@@ -790,12 +740,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="Title"
                 value={draft.paperWorthKnowing.title}
                 onChange={(title) =>
-                  setDraft((current) => ({
-                    ...current,
-                    paperWorthKnowing: current.paperWorthKnowing
-                      ? { ...current.paperWorthKnowing, title }
-                      : null,
-                  }))
+                  patchModule("paperWorthKnowing", { title })
                 }
               />
               <LabeledTextarea
@@ -803,24 +748,14 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 label="Takeaway"
                 value={draft.paperWorthKnowing.takeaway}
                 onChange={(takeaway) =>
-                  setDraft((current) => ({
-                    ...current,
-                    paperWorthKnowing: current.paperWorthKnowing
-                      ? { ...current.paperWorthKnowing, takeaway }
-                      : null,
-                  }))
+                  patchModule("paperWorthKnowing", { takeaway })
                 }
               />
               <SourceUrlsField
                 id={`digest-${record.id}-paper-sources`}
                 value={draft.paperWorthKnowing.sourceUrls}
                 onChange={(sourceUrls) =>
-                  setDraft((current) => ({
-                    ...current,
-                    paperWorthKnowing: current.paperWorthKnowing
-                      ? { ...current.paperWorthKnowing, sourceUrls }
-                      : null,
-                  }))
+                  patchModule("paperWorthKnowing", { sourceUrls })
                 }
               />
               <button
@@ -849,7 +784,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
 
         <section aria-labelledby={`brief-${record.id}-take`} className="rounded-md border-2 border-accent p-4">
           <h4 id={`brief-${record.id}-take`} className="section-label text-accent-strong">
-            Tharun&apos;s take · human-only
+            Editor&apos;s take · human-only
           </h4>
           <LabeledTextarea
             id={`digest-${record.id}-take-text`}

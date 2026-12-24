@@ -6,9 +6,10 @@ import { expect, test, type Page } from "@playwright/test";
  * share or subscribe. Every screen fails on uncaught page errors, browser-side
  * console errors, 5xx responses, and WCAG A/AA violations.
  *
- * Content-dependent steps skip when content/blog has no published entry — the
- * repo ships no fabricated sample posts (see content/blog/README.md).
+ * Local and CI runs use seeded fixtures (scripts/e2e-seed.ts), so nothing skips.
+ * Against a deployed BASE_URL, steps that need articles skip when none are public.
  */
+const deployed = Boolean(process.env.BASE_URL);
 
 function guard(page: Page) {
   const problems: string[] = [];
@@ -30,9 +31,11 @@ async function expectAccessible(page: Page) {
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
 }
 
-test("home, archive, about and subscribe load clean and pass axe", async ({ page }) => {
+test("public reading pages have a main heading, load clean, and pass axe", async ({ page }) => {
   const problems = guard(page);
-  for (const path of ["/", "/blog", "/about", "/subscribe"]) {
+  for (const path of ["/", "/blog", "/daily", "/daily/2026-08-25", "/about", "/links", "/subscribe"].filter(
+    (path) => !deployed || path !== "/daily/2026-08-25",
+  )) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -44,7 +47,7 @@ test("home, archive, about and subscribe load clean and pass axe", async ({ page
 test("archive search narrows the list and clears back", async ({ page }) => {
   await page.goto("/blog");
   const search = page.getByRole("searchbox", { name: "Search writing" });
-  test.skip((await search.count()) === 0, "no published writing yet");
+  test.skip(deployed && (await search.count()) === 0, "no published writing yet");
 
   const status = page.getByRole("search", { name: "Search writing" }).locator("xpath=following-sibling::div[1]").getByRole("status");
   const total = (await status.textContent())!.match(/of (\d+)/)![1];
@@ -59,7 +62,7 @@ test("a post has a working table of contents, onward links and share targets", a
   const problems = guard(page);
   await page.goto("/blog");
   const first = page.locator(".entry-table tbody a").first();
-  test.skip((await first.count()) === 0, "no published writing yet");
+  test.skip(deployed && (await first.count()) === 0, "no published writing yet");
 
   await first.click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -106,7 +109,7 @@ test("appearance switches to dark, survives reload, passes axe, and returns to s
 test("archive pages through long lists", async ({ page }) => {
   await page.goto("/blog");
   const pager = page.getByRole("navigation", { name: "Archive pages" });
-  test.skip((await pager.count()) === 0, "fewer than 21 published entries");
+  test.skip(deployed && (await pager.count()) === 0, "fewer than 21 published entries");
 
   await expect(pager).toContainText("Page 1 of");
   await pager.getByRole("button", { name: "Older →" }).click();

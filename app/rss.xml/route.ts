@@ -33,7 +33,7 @@ export function buildRssXml(site: string, sourceEntries: readonly RssEntry[]): s
   <channel>
     <title>Engineerious</title>
     <link>${escapeXml(site)}</link>
-    <description>Reviewed AI engineering signal, field notes, and practical production details from Tharun Chowdary Malepati.</description>
+    <description>Reviewed AI engineering signal, field notes, and practical production details from Engineerious.</description>
     <language>en-US</language>${lastBuildDate ? `
     <lastBuildDate>${lastBuildDate}</lastBuildDate>` : ""}
     <atom:link href="${escapeXml(`${site}/rss.xml`)}" rel="self" type="application/rss+xml" />
@@ -75,7 +75,7 @@ export async function GET() {
     ...dailyResult.briefs.map((entry) => ({
       title: entry.brief.title,
       link: `${site}/daily/${entry.date}`,
-      description: `${entry.brief.summary} Tharun's Take: ${entry.brief.myTake}`,
+      description: `${entry.brief.summary} Editor's take: ${entry.brief.myTake}`,
       date: entry.publishedAt,
       category: "Daily" as const,
     })),

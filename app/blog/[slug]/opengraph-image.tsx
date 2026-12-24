@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 
 import { getAllPosts, getPost, isVisible } from "@/lib/content/blog";
-import { AUTHOR_NAME } from "@/lib/site";
+import { bylineFor } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const revalidate = 300;
@@ -83,7 +83,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 20, color: "#4a5468" }}>
           <div style={{ display: "flex" }}>AI engineering field notes</div>
-          <div style={{ display: "flex", color: "#0b57d0", fontWeight: 700 }}>{AUTHOR_NAME}</div>
+          <div style={{ display: "flex", color: "#0b57d0", fontWeight: 700 }}>{bylineFor(post.origin).name}</div>
         </div>
       </div>
     ),

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 
-import { AuthorBadge } from "@/components/AuthorBadge";
+import { BrandMark } from "@/components/BrandMark";
 import { HandbookProvenance } from "@/components/HandbookProvenance";
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
@@ -154,7 +154,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <AuthorBadge />
+          <BrandMark />
           <p className="text-[13px] font-semibold">{AUTHOR_NAME}</p>
           <span aria-hidden="true" className="text-rule-strong">·</span>
           <p className="font-mono text-[10.5px] text-muted">

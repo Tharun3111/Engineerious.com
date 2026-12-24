@@ -21,9 +21,9 @@ export default function EditorialStandardsPage() {
       <section className="prose max-w-2xl py-10">
         <h2>Who publishes here</h2>
         <p>
-          Engineerious is a single-operator site. Tharun Chowdary Malepati is the sole
-          editor, and no piece goes live — automated or hand-written — without his
-          direct approval. There is no separate editorial staff and no outside
+          Engineerious is a single-operator site. One <Link href="/about">editor</Link> runs
+          it, and no piece goes live — automated or hand-written — without that
+          editor&rsquo;s direct approval. There is no separate editorial staff and no outside
           reviewer; this section exists so readers know exactly what that means in
           practice.
         </p>
@@ -72,7 +72,7 @@ export default function EditorialStandardsPage() {
           That review pass is a check, not a gate — it flags problems for a human to
           see, it does not approve anything itself.{" "}
           <strong>
-            No pipeline output — post or newsletter — goes live without Tharun
+            No pipeline output — post or newsletter — goes live without the editor
             personally reviewing and approving it.
           </strong>{" "}
           The pipeline cannot set a post to published or mark it verified; only a

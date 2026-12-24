@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { brief } = await getLatestDailyBrief();
   const description =
     brief?.brief.summary ??
-    "A human-reviewed daily AI engineering brief: what changed, why it matters, source links, and Tharun's take.";
+    "A human-reviewed daily AI engineering brief: what changed, why it matters, source links, and the editor's take.";
   return {
     title: "Daily AI Brief",
     description,

@@ -30,14 +30,14 @@ const engineerious = {
   summary:
     "A text-first AI engineering desk that combines reviewed intelligence, technical writing, and a human-controlled research pipeline.",
   status: "In development",
-  role: "Personal AI engineering project",
+  role: "Independent AI publication",
   featured: true,
   problem: [
     "Important AI developments arrive through lab announcements, research papers, repositories, engineering blogs, and media. A fast feed can report what changed without helping an engineer decide what deserves attention.",
     "The product therefore has two jobs: preserve useful collection and ranking infrastructure, then add the context, technical significance, and human judgment that a generic aggregator cannot provide.",
   ],
   whyItExists: [
-    "Tharun is building Engineerious as his personal AI engineering desk: one place for practical writing, reviewed AI intelligence, project notes, and the questions he is working through.",
+    "Engineerious brings practical writing, reviewed AI intelligence, and project notes into one place.",
     "The editorial goal is straightforward. A useful entry should explain what happened, why it matters, what changed technically, and what an engineer should learn from it. Volume is not the measure of success.",
   ],
   architecture: [
@@ -112,7 +112,7 @@ const engineerious = {
     "Playwright",
   ],
   currentWork: [
-    "Strengthening the personal publishing surface around Tharun's writing, projects, and engineering point of view.",
+    "Strengthening the publishing surface for writing, projects, and engineering analysis.",
     "Turning the daily research workflow into a concise, reviewable intelligence experience instead of another long automated post.",
     "Opening curated topic and handbook surfaces only when they contain reviewed material worth publishing.",
   ],
@@ -121,7 +121,7 @@ const engineerious = {
 /**
  * Projects are an editorial collection, not sample portfolio data. Add an entry
  * only when its ownership, status, and claims can be supported by this repository
- * or by material Tharun has supplied directly.
+ * or by material the editor has supplied directly.
  */
 export const projects = [engineerious] as const satisfies readonly Project[];
 

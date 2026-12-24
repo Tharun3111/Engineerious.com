@@ -52,6 +52,11 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage
-      - run: npm run build
+      - name: Seed browser-test content
+        run: npm run test:e2e:seed
+      - name: Build against the seeded database
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+        run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: PLAYWRIGHT_PRODUCTION=true npm run test:e2e

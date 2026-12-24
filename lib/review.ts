@@ -133,7 +133,7 @@ Check specifically:
 - GENERIC CADENCE: say whether the machine-authored brief reads like interchangeable AI-news copy.
 
 The human-only "My Take" field is deliberately absent from the review material. Do not flag its
-absence and do not infer or evaluate Tharun's opinion. A separate explicit confirmation gate owns
+absence and do not infer or evaluate the editor's opinion. A separate explicit confirmation gate owns
 that field.
 
 Output ONLY valid JSON matching this shape, nothing else, no markdown fences:

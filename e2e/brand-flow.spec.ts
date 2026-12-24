@@ -5,13 +5,19 @@ test("visitor-first public shell has a usable identity, primary navigation, and 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Engineerious home" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("I build AI systems");
-  await expect(page.getByText("Tharun Chowdary Malepati · AI / ML Engineer")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI, explained for the work you do");
   await expect(page.getByRole("region", { name: "Engineerious evidence standard" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore the Daily Brief" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Read the Daily Brief", exact: true })).toBeVisible();
 
   await page.goto("/about");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tharun Chowdary Malepati");
+});
+
+test("shared pages carry the brand, not the author's name", async ({ request }) => {
+  for (const path of ["/", "/daily", "/ai", "/blog", "/links", "/subscribe", "/projects", "/rss.xml"]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toMatch(/tharun|chowdary|malepati/i);
+  }
 });
 
 test("primary destinations are honest and linked", async ({ page, request }) => {
@@ -66,7 +72,7 @@ test("the 320px shell uses an accessible menu without horizontal overflow", asyn
   await menuButton.click();
   const mobileMenu = page.locator("#mobile-primary-menu");
   await expect(mobileMenu).toBeVisible();
-  for (const label of ["Daily", "Writing", "AI", "Projects", "About", "Subscribe"]) {
+  for (const label of ["Daily", "Writing", "AI", "About", "Subscribe"]) {
     await expect(mobileMenu.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 

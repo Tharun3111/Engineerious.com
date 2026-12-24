@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 
-import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export const runtime = "nodejs";
-export const alt = "Engineerious — the AI engineering desk of Tharun Chowdary Malepati";
+export const alt = `${SITE_NAME}: ${SITE_TAGLINE}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -62,24 +62,21 @@ export default function Image() {
                 {SITE_NAME}
               </div>
               <div style={{ display: "flex", marginTop: 4, fontFamily: "monospace", fontSize: 13, letterSpacing: 1.4, color: "#4a5468" }}>
-                AI ENGINEERING DESK
+                AI NEWS / MODELS / RESEARCH
               </div>
             </div>
           </div>
           <div style={{ display: "flex", fontFamily: "monospace", fontSize: 14, color: "#4a5468" }}>
-            FIELD NOTES / REVIEWED SIGNAL
+            ORIGINAL SOURCES LINKED
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ display: "flex", fontFamily: "monospace", fontSize: 15, letterSpacing: 1.5, color: "#0b57d0" }}>
-            THARUN&rsquo;S AI ENGINEERING NOTEBOOK
-          </div>
           <div style={{ display: "flex", fontFamily: "monospace", fontSize: 51, fontWeight: 700, lineHeight: 1.13, letterSpacing: -2.1, maxWidth: 1050 }}>
-            {AUTHOR_NAME}
+            {SITE_TAGLINE}
           </div>
           <div style={{ display: "flex", fontSize: 25, lineHeight: 1.45, color: "#4a5468", maxWidth: 920 }}>
-            AI engineer exploring how LLMs, agents, retrieval, evaluation, and production infrastructure work in practice.
+            {SITE_DESCRIPTION}
           </div>
         </div>
 
@@ -94,7 +91,7 @@ export default function Image() {
             fontSize: 15,
           }}
         >
-          <div style={{ display: "flex", color: "#0f1729" }}>BUILD / TEST / EXPLAIN</div>
+          <div style={{ display: "flex", color: "#0f1729" }}>READ / COMPARE / DECIDE</div>
           <div style={{ display: "flex", color: "#0b57d0" }}>engineerious.com</div>
         </div>
       </div>

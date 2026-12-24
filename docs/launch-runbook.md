@@ -1,4 +1,15 @@
-# Creator-first launch runbook
+# Launch runbook
+
+## Brand
+
+Shared surfaces (navigation, footer, home, metadata, share images, RSS, email) carry the
+Engineerious name only. The author's name appears on `/about` and on work they personally sign or
+review. `tests/site-identity.test.tsx` and `e2e/brand-flow.spec.ts` enforce this.
+
+Decided 2026-12-24: AI summaries and role explanations will publish automatically with a clear
+AI label. That starts with the story and explanation release, not before; until it ships, every
+rule below still applies. Newsletter sending, social posting, and marking anything "verified" stay
+manual in both cases.
 
 ## Public release boundary
 
@@ -30,7 +41,7 @@ POST to `/api/submit` also returns 404 while the gate is closed.
    factual field that needs correction. Source URLs must exactly match gathered HTTP(S) evidence.
 3. Save the revision and run factual review again after any factual edit. A review with grounding,
    voice, or generic-content flags is not publishable.
-4. Write Tharun's Take yourself, save it, then explicitly confirm that exact saved text. Editing
+4. Write the Editor's take yourself, save it, then explicitly confirm that exact saved text. Editing
    it later invalidates the confirmation.
 5. Select `Publish Daily`. Publication locks the digest and atomically copies the reviewed draft
    into the immutable `daily_published` snapshot. A stale editor, rejected digest, changed review

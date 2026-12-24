@@ -1,16 +1,14 @@
 import Link from "next/link";
 
-import { AuthorBadge } from "@/components/AuthorBadge";
-import { SocialLinks } from "@/components/SocialLinks";
+import { BrandMark } from "@/components/BrandMark";
 import { ThemeSelect } from "@/components/ThemeSelect";
 import { env } from "@/lib/env";
-import { AUTHOR_NAME, SITE_NAME } from "@/lib/site";
+import { contactHref, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 const EXPLORE = [
   { href: "/daily", label: "Daily" },
   { href: "/blog", label: "Writing" },
   { href: "/ai", label: "AI" },
-  { href: "/projects", label: "Projects" },
   { href: "/about", label: "About" },
 ] as const;
 
@@ -22,27 +20,21 @@ const LEGAL = [
 ] as const;
 
 export function Footer() {
+  const contact = contactHref(env);
+
   return (
     <footer className="mt-20 border-t border-fg bg-surface">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr] lg:px-8">
         <div className="max-w-md">
           <Link href="/" aria-label="Engineerious home" className="inline-flex items-center gap-3">
-            <AuthorBadge size="lg" />
-            <span className="leading-tight">
-              <span className="font-display block text-[14px] font-semibold tracking-[-0.03em] text-fg">
-                {SITE_NAME}
-              </span>
-              <span className="font-mono block text-[10px] uppercase tracking-[0.06em] text-muted">
-                {AUTHOR_NAME}
-              </span>
+            <BrandMark size="lg" />
+            <span className="font-display text-[15px] font-semibold tracking-[-0.03em] text-fg">
+              {SITE_NAME}
             </span>
           </Link>
           <p className="mt-4 text-[14.5px] leading-6 text-muted">
-            An AI engineering desk for field notes, reviewed signal, and the production details that matter after the demo.
+            {SITE_DESCRIPTION}
           </p>
-          <div className="mt-3">
-            <SocialLinks />
-          </div>
         </div>
 
         <nav aria-label="Explore Engineerious">
@@ -73,10 +65,10 @@ export function Footer() {
                 RSS feed
               </Link>
             </li>
-            {env.contactEmail && (
+            {contact && (
               <li>
-                <a href={`mailto:${env.contactEmail}`} className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
-                  Email Tharun
+                <a href={contact} className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+                  Contact
                 </a>
               </li>
             )}
@@ -86,9 +78,9 @@ export function Footer() {
 
       <div className="border-t border-rule">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 font-mono text-[10.5px] text-muted sm:px-6 lg:px-8">
-          <span>© {new Date().getFullYear()} {AUTHOR_NAME}</span>
+          <span>© {new Date().getFullYear()} {SITE_NAME}</span>
           <ThemeSelect />
-          <span>{SITE_NAME} / AI engineering field notebook</span>
+          <span>{SITE_TAGLINE}</span>
         </div>
       </div>
     </footer>

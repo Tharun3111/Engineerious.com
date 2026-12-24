@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { env } from "@/lib/env";
+import { contactHref, publicContactEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -9,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPage() {
+  const contactEmail = publicContactEmail(env.contactEmail);
+
   return (
     <article className="mx-auto max-w-[860px] py-10 sm:py-14">
       <header className="measure border-b border-fg pb-8">
@@ -60,8 +64,10 @@ export default function PrivacyPage() {
           <h2 id="privacy-choices" className="font-display text-[20px] font-semibold">Your choices</h2>
           <p className="mt-3 text-[15.5px] leading-7 text-muted">
             You can use the public site without an account, decline the newsletter, unsubscribe from an issue, or block analytics with your browser or content blocker.
-            {env.contactEmail ? (
-              <> For a privacy question, email <a className="text-accent underline underline-offset-2" href={`mailto:${env.contactEmail}`}>{env.contactEmail}</a>.</>
+            {contactEmail ? (
+              <> For a privacy question, email <a className="text-accent underline underline-offset-2" href={`mailto:${contactEmail}`}>{contactEmail}</a>.</>
+            ) : contactHref(env) ? (
+              <> For a privacy question, use the <Link className="text-accent underline underline-offset-2" href="/about#connect">contact details on the About page</Link>.</>
             ) : null}
           </p>
         </section>

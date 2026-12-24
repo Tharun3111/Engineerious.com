@@ -5,9 +5,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 Engineerious: a Next.js 16 (App Router) site that ranks AI news/model/open-source items with the
-Hacker News formula and publishes Tharun Chowdary's engineering writing, backed by Postgres
+Hacker News formula and publishes engineering writing, backed by Postgres
 (Neon in prod, node-postgres locally) via Drizzle, deployed on Vercel. The UI uses
 Instrument Sans with restrained Martian Mono display/utility text and a blue/navy palette.
+
+**Brand rule**: shared surfaces carry the Engineerious name only. The author's name appears on
+`/about` and on work they personally sign or review (`AUTHOR_NAME` / `bylineFor` in `lib/site.ts`).
+
+**Publishing decision (2026-12-24)**: AI summaries and role explanations will publish automatically
+with a clear AI label once that release ships. They are never marked "verified" and never written
+in the author's voice. Until then the human-review rules below apply unchanged. Newsletter sending,
+social posting, and marking anything verified stay manual.
 
 ## Commands
 
@@ -24,6 +32,8 @@ npm run test:e2e               # playwright (e2e/*.spec.ts), starts its own dev 
 npx playwright test e2e/brand-flow.spec.ts # single e2e file
 BASE_URL=https://preview.vercel.app npm run test:e2e  # against a deployed URL, no local server
 
+npm run test:e2e:seed          # fixtures for e2e; needs TEST_DATABASE_URL (local, name ends in _test)
+
 npm run db:generate            # drizzle-kit generate — after editing db/schema.ts
 npm run db:migrate
 npm run cron:all               # trigger every ingestion route against BASE_URL (default localhost:3000)
@@ -34,10 +44,12 @@ npm run post:check -- <slug>   # provenance + voice-guide lint; omit slug for al
 npm run post:ship -- <slug> --by "Name"   # human-only: draft:false + verified + reviewer
 ```
 
-**Coverage gate**: `vitest.config.mts` enforces **100% statements/branches/functions/lines**, but
-only on three files: `lib/content/frontmatter.ts`, `lib/public-launch.ts`,
-`lib/repurpose/launch-policy.ts`. Any change to those three needs a matching test change or
-`test:coverage` fails. Other files are untracked by the coverage gate.
+**Coverage gate**: `vitest.config.mts` enforces **100% statements/branches/functions/lines** on the
+files in its `coverage.include` list. Add every file you create or edit to that list; do not use
+ignore comments to reach the number. Other files are not tracked yet.
+
+**E2E data**: seed, then build with `DATABASE_URL` set to the same database, or tests that need
+articles fail.
 
 **Browser automation**: use gstack `/browse` for all of it — do not add Puppeteer/other drivers.
 QA workflow and DOM assertions the gate relies on: `gstack/README.md`.

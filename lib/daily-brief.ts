@@ -114,7 +114,7 @@ export const dailyBriefDraftSchema = z
   .superRefine(requireUniqueStoryIds);
 
 /**
- * The model is never allowed to impersonate Tharun. Generation must leave this
+ * The model is never allowed to impersonate the editor. Generation must leave this
  * field exactly empty; only the human editor can add a personal take later.
  */
 export const generatedDailyBriefSchema = z
@@ -154,9 +154,6 @@ export function parsePublishedDailyBrief(value: unknown): PublishedDailyBrief {
 }
 
 function stableJson(value: unknown): string {
-  if (value === undefined) {
-    throw new Error("Cannot hash undefined values; persist explicit nulls instead");
-  }
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
 
@@ -295,7 +292,7 @@ export function deriveDailyQuickSheet(brief: PublishedDailyBrief): DailyQuickShe
         }
       : null,
     myTake: {
-      label: "Tharun's take",
+      label: "Editor's take",
       title: "What I think this changes",
       detail: parsed.myTake,
       sourceUrl: null,
