@@ -130,6 +130,7 @@ unconfigured and is skipped.
 | `/api/cron/rank` | 08:45 UTC daily |
 | `/api/cron/daily-digest` | 09:00 UTC daily |
 | `/api/cron/daily-write` | 09:20 UTC daily |
+| `/api/cron/edition` | 10:00 UTC daily |
 
 Confirm the number of configured jobs against the limits of the Vercel plan used for
 the project. The same routes can also be driven by an external scheduler with
@@ -236,14 +237,14 @@ assertions: **[gstack/README.md](gstack/README.md)**.
 ```
 app/
   page.tsx                    personal desk + latest reviewed Daily/writing/AI/project
-  daily/[date]/               structured, human-reviewed Daily Brief snapshots
+  daily/[date]/               one issue per date: a reviewed brief, or the automatic edition
   ai/                         immutable reviewed AI signal desk
   topics/[slug]/              evidence-threshold topic maps
   news|models|open-source/    section feeds + item detail routes
   blog/[slug]/                MDX article
   pillars/[pillar]/           pillar hubs
   admin/                      approval console (HTTP Basic via proxy.ts)
-  api/cron/{news,models,oss,rank,daily-digest,daily-write}/
+  api/cron/{news,models,oss,rank,daily-digest,daily-write,edition}/
   api/{search,repurpose,subscribe,submit}/
   api/admin/{curated-ai,digests,items,newsletters,repurpose,subscribers,submissions}/
 components/                   public desk, Daily Brief, feed, navigation, forms, and admin editors

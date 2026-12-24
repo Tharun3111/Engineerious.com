@@ -4,6 +4,14 @@
  * configured. Callers use `requireEnv` at the point of use instead.
  */
 
+const DEFAULT_DAILY_BUDGET_USD = 0.5;
+
+/** A typo must not remove the cap, so anything unreadable falls back to the default. */
+export function dailyBudget(value: string | undefined): number {
+  const amount = value?.trim() ? Number(value) : Number.NaN;
+  return Number.isFinite(amount) && amount >= 0 ? amount : DEFAULT_DAILY_BUDGET_USD;
+}
+
 export const env = {
   databaseUrl: process.env.DATABASE_URL,
   cronSecret: process.env.CRON_SECRET,
@@ -54,6 +62,11 @@ export const env = {
    * Override via LLM_MODEL_PREMIUM if quality ever demands the top tier back.
    */
   llmModelPremium: process.env.LLM_MODEL_PREMIUM ?? "claude-sonnet-5",
+
+  /** Writes the explanations on news stories. See lib/explain.ts. */
+  explainModel: process.env.EXPLAIN_MODEL ?? "claude-sonnet-5-6",
+  /** The most explanations may cost per UTC day, in dollars. 0 turns them off. */
+  explainDailyBudgetUsd: dailyBudget(process.env.EXPLAIN_DAILY_BUDGET_USD),
 
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://engineerious.com",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL,

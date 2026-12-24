@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Editorial Standards",
   description:
-    "How Engineerious sources, labels, and reviews content — including the automated daily research pipeline and its human approval gate.",
+    "How Engineerious sources and labels its work, what AI publishes automatically, and what waits for a person.",
   alternates: { canonical: "/editorial-standards" },
 };
 
@@ -22,13 +22,40 @@ export default function EditorialStandardsPage() {
         <h2>Who publishes here</h2>
         <p>
           Engineerious is a single-operator site. One <Link href="/about">editor</Link> runs
-          it, and no piece goes live — automated or hand-written — without that
-          editor&rsquo;s direct approval. There is no separate editorial staff and no outside
-          reviewer; this section exists so readers know exactly what that means in
-          practice.
+          it, with no separate editorial staff and no outside reviewer. Two kinds of work
+          appear here. Articles and newsletters wait for that editor&rsquo;s approval. News
+          stories, their explanations, and the daily edition publish automatically, with no
+          person checking them first.
         </p>
 
-        <h2>Every piece carries a provenance label</h2>
+        <h2 id="ai-explanations">AI explanations and the daily edition</h2>
+        <p>
+          Software groups news reports about the same event into one story. An AI model then
+          reads the headline and the short text each publisher puts in its public feed, and
+          writes what happened, why it matters, and what it means for engineers, leaders, and
+          everyone else. It does not read the full article. Every explanation is labelled
+          AI-generated and names the reports it used.
+        </p>
+        <p>Before an explanation appears, a program discards it if:</p>
+        <ul>
+          <li>it contains a number or a quotation that is not in the reports it names;</li>
+          <li>it copies a long passage from a report;</li>
+          <li>it is written as if a person here wrote it, or claims to be checked.</li>
+        </ul>
+        <p>
+          When the reports say too little, the story shows its headline and links only. These
+          checks catch some mistakes, not all: an explanation can still misread a report or
+          miss context. Open the sources before you rely on it. Each story has a
+          &ldquo;Report a problem&rdquo; form, and the editor can take an explanation down at
+          once or turn all of them off.
+        </p>
+        <p>
+          The daily edition lists the top stories of the last day and a half, ranked by the
+          formula below. When the editor publishes a reviewed brief for a date, it replaces
+          the automatic edition.
+        </p>
+
+        <h2>Every article carries a provenance label</h2>
         <p>
           Every post on this site declares, in machine-checked metadata, four things:
         </p>
@@ -61,8 +88,8 @@ export default function EditorialStandardsPage() {
 
         <h2>The automated research pipeline</h2>
         <p>
-          Engineerious runs a nightly pipeline that gathers AI news, research, and
-          relevant market data, then drafts one long-form post a day. It has four
+          Separately, a nightly pipeline gathers AI news, research, and
+          relevant market data, then drafts one reviewed brief a day. It has four
           stages: gather sources, synthesize findings with citations, write a draft in
           a fixed voice, and run an adversarial review pass that checks the draft
           against its own source findings and flags anything unsupported, hedgy, or
@@ -72,7 +99,7 @@ export default function EditorialStandardsPage() {
           That review pass is a check, not a gate — it flags problems for a human to
           see, it does not approve anything itself.{" "}
           <strong>
-            No pipeline output — post or newsletter — goes live without the editor
+            No draft from this pipeline, and no newsletter, goes live without the editor
             personally reviewing and approving it.
           </strong>{" "}
           The pipeline cannot set a post to published or mark it verified; only a
@@ -84,14 +111,16 @@ export default function EditorialStandardsPage() {
           The news, model, and open-source feeds are ranked with a variant of Hacker
           News&rsquo;s ranking formula, weighted by source authority so a primary
           announcement from a lab can outrank a rewrite of it before either has a
-          single vote. Feed items are links to the original source, not rewrites —
-          Engineerious does not republish other outlets&rsquo; reporting as its own.
+          single vote. Stories show headlines, a short credited excerpt or an AI explanation,
+          and links to each original. Engineerious does not republish other outlets&rsquo;
+          articles.
         </p>
 
         <h2>Disclosure of AI assistance</h2>
         <p>
           Where AI tools are used to draft or research a piece, that is disclosed in
-          the post&rsquo;s provenance label, not buried in a footer. Human-written
+          the post&rsquo;s provenance label, not buried in a footer. News explanations carry
+          their label next to the text. Human-written
           analysis and AI-assisted or AI-generated drafts are never presented under
           the same label.
         </p>

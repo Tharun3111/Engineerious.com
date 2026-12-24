@@ -6,10 +6,22 @@ Shared surfaces (navigation, footer, home, metadata, share images, RSS, email) c
 Engineerious name only. The author's name appears on `/about` and on work they personally sign or
 review. `tests/site-identity.test.tsx` and `e2e/brand-flow.spec.ts` enforce this.
 
-Decided 2026-12-24: AI summaries and role explanations will publish automatically with a clear
-AI label. That starts with the story and explanation release, not before; until it ships, every
-rule below still applies. Newsletter sending, social posting, and marking anything "verified" stay
-manual in both cases.
+Decided 2026-12-24: AI explanations on news stories and the automatic daily edition publish without
+review, always with an AI label. Articles, reviewed Daily Briefs, newsletter sending, social posting,
+and marking anything "verified" stay manual.
+
+## AI explanations and the automatic edition
+
+1. Run migration `0012_gifted_inhumans.sql` before deploying this code.
+2. Set `ANTHROPIC_API_KEY` in Vercel. Without it, stories and editions show headlines only.
+3. `/api/cron/edition` runs at 10:00 UTC, after the news cron. Vercel's free plan may start a job up
+   to an hour late, so keep two hours between them. Its response says how many explanations were
+   written, rejected, or left waiting, and why. A 502 means the key, credit, or model name is wrong.
+4. `EXPLAIN_DAILY_BUDGET_USD` caps spending per UTC day (default 0.50). `0` turns explanations off.
+5. In `/admin`: hide the AI text on one story, turn all AI text off, and close readers' reports.
+   Hiding a story also removes it from past editions. All of these take effect at once.
+6. Reports need `MUTATION_RATE_LIMIT_SECRET`. Without it the form fails closed and points readers
+   to `/corrections`.
 
 ## Public release boundary
 
@@ -52,9 +64,9 @@ POST to `/api/submit` also returns 404 while the gate is closed.
    into the immutable `daily_published` snapshot. A stale editor, rejected digest, changed review
    hash, or changed Take hash fails closed.
 
-Public `/daily` routes and the sitemap read only valid published snapshots. Before the first valid
-snapshot exists, `/daily` remains useful but `noindex`; dated drafts return 404. Publishing does not
-send a newsletter.
+A published brief replaces the automatic edition for its date. Drafts are never public. Editions with
+fewer than three explained stories are `noindex`, and so is `/daily` until something is indexable.
+Publishing does not send a newsletter.
 
 ## Publishing a curated AI signal
 
@@ -127,10 +139,10 @@ absent.
 - Share controls always use a permanent public URL. The rolling `/daily` page shares its immutable
   `/daily/YYYY-MM-DD` edition; native Web Share falls back to copying that URL, while email,
   LinkedIn, and X remain user-initiated links.
-- Dated Daily metadata, Article/Breadcrumb structured data, and its social image are generated only
-  after the same validated `daily_published` lookup as the page. An unpublished or malformed date
-  returns 404 instead of exposing draft text through a preview image.
-- `/rss.xml` contains verified Writing plus immutable Daily snapshots only. Publication revalidates
+- Dated Daily metadata, structured data, and its social image use the same `getIssue` lookup as the
+  page. An unpublished or malformed date returns 404 instead of exposing draft text through a
+  preview image.
+- `/rss.xml` contains verified Writing plus one Daily issue per date; automatic editions say so. Publication revalidates
   the feed. Sitemap `lastmod` values come from real publication or curation instants; static pages
   omit the field rather than claiming the deployment time is a content edit.
 - Base Vercel Web Analytics accepts pageviews only. The client boundary strips query strings and

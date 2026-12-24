@@ -5,6 +5,7 @@ vi.mock("@/lib/env", async (original) => ({ env: Object.assign(m.env, { ...(awai
 vi.mock("@/lib/content/blog", () => ({ getPublishedWritingPosts: m.posts }));
 vi.mock("@/lib/content/archive", () => ({ getArchiveIndex: m.days }));
 vi.mock("@/lib/daily-queries", () => ({ getDailyBriefArchive: m.daily }));
+vi.mock("@/lib/explanation-queries", () => ({ getEditionList: async () => ({ editions: [], error: null }) }));
 vi.mock("@/lib/curated-ai-queries", () => ({ getCuratedAiCorpus: m.curated }));
 vi.mock("@/lib/story-queries", () => ({ getStorySitemap: m.stories }));
 vi.mock("@/lib/handbook", async (original) => ({ ...(await original<typeof import("@/lib/handbook")>()), getPublishedHandbookEntries: m.handbook }));

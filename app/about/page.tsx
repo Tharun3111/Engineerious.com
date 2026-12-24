@@ -142,7 +142,7 @@ export default async function AboutPage() {
             <h2 id="what-you-will-find">What you&rsquo;ll find here</h2>
             <ul>
               <li>Reviewed writing about AI engineering and system design.</li>
-              <li>Daily intelligence and curated developments as they are approved.</li>
+              <li>AI news grouped by story and explained for different readers, with a daily edition.</li>
               <li>
                 <Link href="/projects">Project case studies</Link> centered on architecture and
                 decisions.
@@ -154,7 +154,7 @@ export default async function AboutPage() {
           <section aria-labelledby="publishing-standard">
             <h2 id="publishing-standard">Publishing standard</h2>
             <ul>
-              <li>AI-generated work stays unpublished until a named human reviews it.</li>
+              <li>News explanations are written by AI and labelled. Articles wait for a named human reviewer.</li>
               <li>Reported, tested, and opinionated claims remain distinct.</li>
               <li>Primary sources and reproducible details are preferred.</li>
               <li>Unconfirmed projects and personal experience do not become placeholder copy.</li>

@@ -2,27 +2,33 @@ import { describe, expect, it } from "vitest";
 
 import { buildDailySitemapEntries } from "@/app/sitemap";
 import { parsePublishedDailyBrief } from "@/lib/daily-brief";
-import type { PublicDailyBrief } from "@/lib/daily-queries";
+import { describeIssue, type IssueSummary } from "@/lib/daily-issues";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
+import { makeEdition, makeEntry } from "@/tests/explanation-fixtures";
 
-function publicBrief(date: string, publishedAt: string): PublicDailyBrief {
+function publicBrief(date: string, publishedAt: string): IssueSummary {
   const brief = parsePublishedDailyBrief(
     makeDailyBrief({
       date,
       title: `Reviewed Daily ${date}`,
     }),
   );
-  return {
-    digestId: Number(date.slice(-2)),
-    date,
-    publishedAt: new Date(publishedAt),
-    brief,
-  };
+  return describeIssue({ kind: "reviewed", date, entry: { digestId: Number(date.slice(-2)), date, publishedAt: new Date(publishedAt), brief } });
 }
 
 describe("Daily sitemap entries", () => {
   it("omits the thin Daily landing page when no validated snapshot exists", () => {
     expect(buildDailySitemapEntries("https://engineerious.com", [])).toEqual([]);
+  });
+
+  it("lists automatic editions only when enough stories are explained", () => {
+    const issue = (date: string, explained: number) => describeIssue({
+      kind: "automatic", date, edition: makeEdition({ date, stories: [1, 2, 3].map((id) => makeEntry(id, id <= explained)) }),
+    });
+    expect(buildDailySitemapEntries("https://x.dev", [issue("2026-12-24", 2), issue("2026-12-23", 3)]).map((entry) => entry.url)).toEqual([
+      "https://x.dev/daily", "https://x.dev/daily/2026-12-23",
+    ]);
+    expect(buildDailySitemapEntries("https://x.dev", [issue("2026-12-24", 2)])).toEqual([]);
   });
 
   it("includes the landing page and published dates with their real publication timestamps", () => {

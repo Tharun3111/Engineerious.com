@@ -12,10 +12,10 @@ Instrument Sans with restrained Martian Mono display/utility text and a blue/nav
 **Brand rule**: shared surfaces carry the Engineerious name only. The author's name appears on
 `/about` and on work they personally sign or review (`AUTHOR_NAME` / `bylineFor` in `lib/site.ts`).
 
-**Publishing decision (2026-12-24)**: AI summaries and role explanations will publish automatically
-with a clear AI label once that release ships. They are never marked "verified" and never written
-in the author's voice. Until then the human-review rules below apply unchanged. Newsletter sending,
-social posting, and marking anything verified stay manual.
+**Publishing decision (2026-12-24)**: AI explanations on news stories and the automatic daily
+edition publish without review, always with an AI label. They are never marked "verified" and never
+written in the author's voice. Articles, reviewed Daily Briefs, newsletter sending, social posting,
+and marking anything verified still need a person.
 
 ## Commands
 
@@ -96,6 +96,19 @@ item resurfacing as new.
 live feeds) → upsert into `stories` plus `items.story_id`. Slugs are permanent: never regenerate one.
 Story rank is computed at read time in `lib/story-queries.ts` with the shared `GRAVITY`; nothing is
 stored to go stale. `items.status = 'approved'` is not required for news stories, only not rejected.
+
+### Explanations and the daily edition: published without review
+
+`/api/cron/edition` runs `explainStories` (`lib/explain.ts`) and then `buildEdition`
+(`lib/edition-build.ts`). Nobody reads the output first, so these rules are load-bearing:
+
+- Feed text is untrusted data. The model only sees it as JSON and has no tools.
+- `checkDraft` (`lib/explain-rules.ts`) rejects unsupported numbers and quotes, copied passages,
+  first person, and claims of being checked. A story with no accepted draft shows its headline.
+- `ai_spend` reserves the worst-case cost before each call, so `EXPLAIN_DAILY_BUDGET_USD` is a cap.
+- Pages read explanations only through `lib/explanation-queries.ts`, which drops hidden ones, those
+  citing a removed report, and all of them when the admin switch is off.
+- `daily_editions` stores story ids only. A reviewed brief for the same date wins (`lib/daily-issues.ts`).
 
 ### Ingestion adapters
 

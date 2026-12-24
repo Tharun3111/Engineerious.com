@@ -66,6 +66,8 @@ const ROUTES = [
   { path: "/api/admin/digests", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/curated-ai", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/stories", method: "POST", body: {}, expectOneOf: [401, 503] },
+  { path: "/api/admin/explanations", method: "POST", body: {}, expectOneOf: [401, 503] },
+  { path: "/api/report", method: "POST", body: {}, expect: 400 },
   { path: "/api/admin/newsletters", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/subscribers", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/cron/news", expect: 401 },
@@ -74,6 +76,7 @@ const ROUTES = [
   { path: "/api/cron/rank", expect: 401 },
   { path: "/api/cron/daily-digest", expect: 401 },
   { path: "/api/cron/daily-write", expect: 401 },
+  { path: "/api/cron/edition", expect: 401 },
 ];
 
 const failures = [];

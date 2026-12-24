@@ -5,7 +5,7 @@ import { factualContentHash, myTakeContentHash } from "@/lib/daily-brief";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
 
 const m = vi.hoisted(() => ({
-  digests: vi.fn(), curated: vi.fn(), post: vi.fn(), stories: vi.fn(), llm: vi.fn(), delivery: vi.fn(), parse: vi.fn(),
+  digests: vi.fn(), curated: vi.fn(), reports: vi.fn(), post: vi.fn(), stories: vi.fn(), llm: vi.fn(), delivery: vi.fn(), parse: vi.fn(),
   editor: vi.fn(), legacy: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -19,6 +19,7 @@ vi.mock("@/lib/curated-ai-queries", () => ({ getCuratedAiAdminQueue: m.curated }
 vi.mock("@/lib/newsletter-queries", () => ({ getNewsletterQueue: async () => ({ newsletters: [], error: null }) }));
 vi.mock("@/lib/subscriber-queries", () => ({ getSubscriberDeliveryQueue: async () => ({ subscribers: [], total: 0, error: null }) }));
 vi.mock("@/lib/story-queries", () => ({ getAdminStories: m.stories }));
+vi.mock("@/lib/explanation-queries", () => ({ getOpenReports: m.reports }));
 vi.mock("@/lib/content/sync", () => ({ getPostRow: m.post }));
 vi.mock("@/lib/llm", () => ({ llmConfigured: m.llm }));
 vi.mock("@/lib/resend", () => ({ newsletterDeliveryConfigured: m.delivery }));
@@ -49,6 +50,7 @@ beforeEach(() => {
   m.digests.mockResolvedValue({ digests: [], error: null });
   m.curated.mockResolvedValue({ items: [], error: null });
   m.stories.mockResolvedValue({ stories: [], error: null });
+  m.reports.mockResolvedValue({ reports: [], enabled: true, error: null });
 });
 
 describe("admin page", () => {
@@ -65,7 +67,7 @@ describe("admin page", () => {
     m.llm.mockReturnValueOnce(true);
     m.delivery.mockReturnValueOnce(true);
     m.stories.mockResolvedValue({
-      stories: [{ id: 3, slug: "s-01234567", title: "Shown story", publisherCount: 2, hidden: false }], error: null,
+      stories: [{ id: 3, slug: "s-01234567", title: "Shown story", publisherCount: 2, hidden: false, explanation: null }], error: null,
     });
     const page = await html();
     expect(page).toContain("Shown story");
@@ -121,6 +123,14 @@ describe("admin page", () => {
     expect(page).toContain("No story matches that search.");
     await html(["a", "b"]);
     expect(m.stories).toHaveBeenLastCalledWith("");
+  });
+
+  it("shows the AI text switch only when its true state is known", async () => {
+    expect(await html()).toContain("Turn off everywhere");
+    m.reports.mockResolvedValue({ reports: [], enabled: false, error: "reports down" });
+    const page = await html();
+    expect(page).toContain("reports down");
+    expect(page).not.toMatch(/Turn (on|off)/);
   });
 
   it("shows the first load error", async () => {

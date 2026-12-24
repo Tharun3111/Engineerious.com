@@ -6,7 +6,7 @@ import { contactHref, publicContactEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "How Engineerious handles page analytics, newsletter addresses, and sharing controls.",
+  description: "How Engineerious handles page analytics, newsletter addresses, problem reports, and sharing controls.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           Engineerious measures which public pages are useful and keeps the private editorial desk out of analytics. It does not run advertising or behavior-tracking profiles.
         </p>
         <p className="mt-5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted">
-          Effective <time dateTime="2026-08-25">August 25, 2026</time>
+          Effective <time dateTime="2026-12-24">December 24, 2026</time>
         </p>
       </header>
 
@@ -50,6 +50,13 @@ export default function PrivacyPage() {
           <h2 id="privacy-newsletter" className="font-display text-[20px] font-semibold">Newsletter</h2>
           <p className="mt-3 text-[15.5px] leading-7 text-muted">
             If you subscribe, Engineerious uses the email address you submit to manage and deliver the newsletter through its email service provider. It is not added to page analytics. Every delivered issue includes an unsubscribe route; unsubscribing stops future sends.
+          </p>
+        </section>
+
+        <section aria-labelledby="privacy-reports" className="py-7">
+          <h2 id="privacy-reports" className="font-display text-[20px] font-semibold">Problem reports</h2>
+          <p className="mt-3 text-[15.5px] leading-7 text-muted">
+            &ldquo;Report a problem&rdquo; saves the story, the reason you chose, and any note you write. It does not ask who you are. To limit abuse, a scrambled form of your network address that cannot be read back is counted for a short time and is not linked to the report.
           </p>
         </section>
 

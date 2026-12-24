@@ -43,6 +43,33 @@ describe("RSS adapter", () => {
     expect([b.summary, c.summary, c.author]).toEqual([null, null, null]);
   });
 
+  it("reads the name out of a structured author, as Google's feed sends", async () => {
+    const author = (inner: string) => `<author xmlns:author="http://www.w3.org/2005/Atom">${inner}</author>`;
+    serve(feed([
+      entry("named", undefined, author("<name>Ann Lee</name><title>Engineer</title>")), entry("nameless", undefined, author("<title>Engineer</title>")),
+      entry("blank", undefined, author("<name></name>")), entry("plain", undefined, "<author>ann@s.dev</author>"),
+    ].join("")));
+    expect((await createRssAdapter(source).fetch()).map((item) => item.author)).toEqual(["Ann Lee", null, null, "ann@s.dev"]);
+  });
+
+  it("skips an entry whose title is not text instead of losing the whole feed", async () => {
+    serve(feed(`${entry("good")}<item><title a="1"><b>x</b></title><link>https://s.dev/x</link></item>`));
+    expect((await createRssAdapter(source).fetch()).map((item) => item.title)).toEqual(["good"]);
+  });
+
+  it("keeps a longer private copy of the feed text for explanations", async () => {
+    const long = "word ".repeat(400);
+    serve(feed([
+      entry("full", undefined, `<description>Short.</description><content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/">&lt;p&gt;${long}&lt;/p&gt;</content:encoded>`),
+      entry("short", undefined, "<description>Only this.</description>"), entry("none"),
+    ].join("")));
+    const texts = (await createRssAdapter(source).fetch()).map((item) => (item.raw as { feedText: string | null }).feedText);
+    expect(texts[0]).toMatch(/^word word/);
+    expect(texts[0]!.length).toBeGreaterThan(1_400);
+    expect(texts[0]!.length).toBeLessThanOrEqual(1_500);
+    expect(texts.slice(1)).toEqual(["Only this.", null]);
+  });
+
   it("treats an Atom summary holding only markup as no summary", async () => {
     serve(`<feed xmlns="http://www.w3.org/2005/Atom"><title>t</title><entry><title>a</title><link href="https://s.dev/a"/><summary>&lt;br/&gt;</summary></entry></feed>`);
     expect(await createRssAdapter(source).fetch()).toMatchObject([{ title: "a", summary: null }]);

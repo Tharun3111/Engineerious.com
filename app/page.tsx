@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AiSignalList } from "@/components/AiSignalList";
+import { readingTime } from "@/components/DailyEdition";
 import { EvidenceRail } from "@/components/EvidenceRail";
+import { AiLabel } from "@/components/Explanation";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PostList } from "@/components/PostList";
 import { ScopeBlock } from "@/components/ScopeBlock";
@@ -14,10 +16,7 @@ import {
   type CuratedAiQueryResult,
 } from "@/lib/curated-ai-queries";
 import { deriveDailyQuickSheet } from "@/lib/daily-brief";
-import {
-  getLatestDailyBrief,
-  type DailyBriefQueryResult,
-} from "@/lib/daily-queries";
+import { describeIssue, getLatestIssue, type IssueResult } from "@/lib/daily-issues";
 import { getPillar } from "@/lib/pillars";
 import { SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/site";
 import { getStories } from "@/lib/story-queries";
@@ -31,42 +30,48 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export function DailyHomeModule({ result }: { result: DailyBriefQueryResult }) {
-  const latest = result.brief;
+const DAILY_HEADING = "font-display mt-2 max-w-[30ch] text-balance text-[24px] font-semibold leading-[1.3] tracking-[-0.025em] sm:text-[29px]";
 
-  if (!latest) {
-    const unavailable = Boolean(result.error);
+export function DailyHomeModule({ result: { issue, error } }: { result: IssueResult }) {
+  if (!issue) {
     return (
-      <div data-feed-state={unavailable ? "unavailable" : "empty"}>
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <p className="eyebrow">Daily intelligence</p>
-            <h2
-              id="daily-home-title"
-              className="font-display mt-2 max-w-[30ch] text-balance text-[24px] font-semibold leading-[1.3] tracking-[-0.025em] sm:text-[29px]"
-            >
-              {unavailable
-                ? "The reviewed Daily Brief is temporarily unavailable."
-                : "The first reviewed brief is still on the editorial desk."}
-            </h2>
-          </div>
-          <span className="pill">No filler</span>
-        </div>
+      <div data-feed-state={error ? "unavailable" : "empty"}>
+        <h2 id="daily-home-title" className={DAILY_HEADING}>
+          {error ? "The Daily could not load." : "The first daily edition is not out yet."}
+        </h2>
         <p className="mt-4 max-w-[62ch] text-[15px] leading-7 text-muted">
-          {unavailable
-            ? "Private drafts are never used as a fallback. The public preview will return when its validated snapshot is available."
-            : "This slot will hold the day’s important developments, why they matter, one useful concept, and the editor’s take. It stays empty until the structured brief and its sources have passed human review."}
+          {error ? "Refresh the page in a few minutes." : "It is built each morning from the top stories, with links to every source."}
         </p>
-        <Link
-          href="/daily"
-          className="mt-5 inline-flex min-h-11 items-center font-mono text-[12.5px] font-medium text-accent hover:underline"
-        >
-          See how the Daily Brief works <span aria-hidden="true">&nbsp;&rarr;</span>
-        </Link>
       </div>
     );
   }
 
+  if (issue.kind === "automatic") {
+    const first = issue.edition.stories.find(({ explanation }) => explanation);
+    return (
+      <article data-feed-state="published">
+        <h2 id="daily-home-title" className={DAILY_HEADING}>
+          <Link href={`/daily/${issue.date}`} className="hover:text-accent">
+            {describeIssue(issue).title}
+          </Link>
+        </h2>
+        <p className="mt-3 flex flex-wrap items-center gap-3 text-[15px] leading-7 text-muted">
+          {readingTime(issue.edition)} {first && <AiLabel />}
+        </p>
+        {first?.explanation && (
+          <p className="mt-4 max-w-[62ch] text-[16px] leading-7">
+            <strong className="font-semibold">{first.story.title}. </strong>
+            {first.explanation.whyItMatters}
+          </p>
+        )}
+        <Link href={`/daily/${issue.date}`} className="btn btn-secondary mt-5">
+          Read this edition
+        </Link>
+      </article>
+    );
+  }
+
+  const latest = issue.entry;
   const quickSheet = deriveDailyQuickSheet(latest.brief);
   return (
     <article data-feed-state="published">
@@ -146,7 +151,7 @@ export function AiHomeModule({ result }: { result: CuratedAiQueryResult }) {
 export default async function HomePage() {
   const [posts, latestDaily, curatedAi, topStories] = await Promise.all([
     getPublishedWritingPosts(),
-    getLatestDailyBrief(),
+    getLatestIssue(),
     getCuratedAiSignals({ limit: 3 }),
     getStories({ limit: HOME_STORIES, keepLastGood: true }),
   ]);
@@ -258,7 +263,7 @@ export default async function HomePage() {
         <NewsletterCTA
           variant="compact"
           hideHeading
-          blurb="Get reviewed AI engineering notes and future briefs. No automatic daily send, and no made-up cadence."
+          blurb="Get AI engineering notes when they are ready. A person reviews every email, and there is no automatic daily send."
         />
       </section>
     </div>

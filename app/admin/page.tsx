@@ -8,6 +8,7 @@ import {
   SubmissionsQueue,
 } from "@/components/AdminQueue";
 import { DailyDigestEditor } from "@/components/DailyDigestEditor";
+import { ExplanationControls } from "@/components/ExplanationControls";
 import { StoryQueue } from "@/components/StoryQueue";
 import {
   NewsletterQueue,
@@ -20,6 +21,7 @@ import {
 } from "@/lib/daily-brief";
 import { getPostRow } from "@/lib/content/sync";
 import { getCuratedAiAdminQueue } from "@/lib/curated-ai-queries";
+import { getOpenReports } from "@/lib/explanation-queries";
 import { getPendingDigests, getPendingItems, getRepurposeQueue, getSubmissions } from "@/lib/queries";
 import { llmConfigured } from "@/lib/llm";
 import { getNewsletterQueue } from "@/lib/newsletter-queries";
@@ -50,6 +52,7 @@ export default async function AdminPage({ searchParams }: Props) {
     newsletterQueue,
     subscriberDelivery,
     adminStories,
+    openReports,
   ] = await Promise.all([
     getPendingItems(),
     getRepurposeQueue(),
@@ -59,6 +62,7 @@ export default async function AdminPage({ searchParams }: Props) {
     getNewsletterQueue(),
     getSubscriberDeliveryQueue(),
     getAdminStories(storySearch),
+    getOpenReports(),
   ]);
 
   const legacyDigests = pendingDigests.digests.filter((digest) => !digest.dailyDraft);
@@ -109,6 +113,7 @@ export default async function AdminPage({ searchParams }: Props) {
     pendingDigests.error,
     curatedAi.error,
     adminStories.error,
+    openReports.error,
     ...dailyErrors,
   ].filter(Boolean);
 
@@ -229,6 +234,14 @@ export default async function AdminPage({ searchParams }: Props) {
         <div className="mt-4">
           <AiCurationQueue items={curatedAi.items} />
         </div>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="text-[15px] font-semibold">AI explanations</h2>
+        <p className="mb-3 mt-1 max-w-3xl text-[13px] leading-5 text-muted">
+          Explanations publish automatically with an AI label. Turning them off removes them from every page and stops new ones.
+        </p>
+        {!openReports.error && <ExplanationControls enabled={openReports.enabled} reports={openReports.reports} />}
       </section>
 
       <section className="card p-5">

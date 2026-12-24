@@ -4,11 +4,14 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { CoverageTimeline } from "@/components/CoverageTimeline";
+import { Explanation } from "@/components/Explanation";
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { ReportProblem } from "@/components/ReportProblem";
 import { ShareActions } from "@/components/ShareActions";
 import { StoryFeed } from "@/components/StoryFeed";
 import { env } from "@/lib/env";
+import { getExplanation } from "@/lib/explanation-queries";
 import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { getStories, getStory } from "@/lib/story-queries";
 import { isStoryTopic, storyTopicLabel } from "@/lib/story-topics";
@@ -70,7 +73,7 @@ export default async function StoryPage({ params }: Props) {
   if (!story) notFound();
 
   const topic = story.topics.find(isStoryTopic);
-  const more = await getStories({ topic, limit: RELATED + 1 });
+  const [more, explanation] = await Promise.all([getStories({ topic, limit: RELATED + 1 }), getExplanation(story)]);
   const related = more.stories.filter((other) => other.id !== story.id).slice(0, RELATED);
   const several = story.coverage.length > 1;
 
@@ -87,7 +90,8 @@ export default async function StoryPage({ params }: Props) {
         <h1 className="font-display mt-2 text-balance text-[27px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[38px]">
           {story.title}
         </h1>
-        {story.excerpt && (
+        {/* The explanation covers the same ground, from every report. */}
+        {story.excerpt && !explanation && (
           <figure className="mt-6">
             <blockquote cite={story.lead.url} className="text-[17px] leading-8">
               {story.excerpt}
@@ -111,6 +115,8 @@ export default async function StoryPage({ params }: Props) {
         )}
       </header>
 
+      {explanation && <Explanation explanation={explanation} />}
+
       <section aria-labelledby="coverage-title" className="mt-12 max-w-[46rem]">
         <h2 id="coverage-title" className="font-display text-[20px] font-semibold">
           {several ? "Who reported it, in order" : "Source"}
@@ -126,6 +132,10 @@ export default async function StoryPage({ params }: Props) {
       <section aria-label="Share" className="mt-12 max-w-[46rem]">
         <ShareActions title={story.title} text={describe(story)} url={`${env.siteUrl.replace(/\/$/, "")}/news/${story.slug}`} />
       </section>
+
+      <div className="mt-10 max-w-[46rem]">
+        <ReportProblem storyId={story.id} />
+      </div>
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="mt-14">

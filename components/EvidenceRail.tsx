@@ -12,8 +12,8 @@ const signals = [
     detail: "Personal judgment is clearly marked.",
   },
   {
-    label: "Reviewed",
-    detail: "Machine drafts never publish themselves.",
+    label: "AI-generated",
+    detail: "Always labelled, never called verified.",
   },
 ] as const;
 

@@ -1,5 +1,5 @@
 import { getPublishedWritingPosts } from "@/lib/content/blog";
-import { getDailyBriefArchive } from "@/lib/daily-queries";
+import { getIssueArchive } from "@/lib/daily-issues";
 import { env } from "@/lib/env";
 
 export const runtime = "nodejs";
@@ -33,7 +33,7 @@ export function buildRssXml(site: string, sourceEntries: readonly RssEntry[]): s
   <channel>
     <title>Engineerious</title>
     <link>${escapeXml(site)}</link>
-    <description>Reviewed AI engineering signal, field notes, and practical production details from Engineerious.</description>
+    <description>The day in AI, explained, plus engineering field notes from Engineerious. Automatic editions are labelled.</description>
     <language>en-US</language>${lastBuildDate ? `
     <lastBuildDate>${lastBuildDate}</lastBuildDate>` : ""}
     <atom:link href="${escapeXml(`${site}/rss.xml`)}" rel="self" type="application/rss+xml" />
@@ -54,14 +54,14 @@ ${entries
 }
 
 /**
- * One honest subscription surface: verified Writing and immutable, validated
- * Daily snapshots. Discovery items and editorial drafts never enter this feed.
+ * Verified Writing and one Daily issue per date. Automatic editions say so; drafts
+ * never enter this feed.
  */
 export async function GET() {
   const site = env.siteUrl.replace(/\/$/, "");
-  const [posts, dailyResult] = await Promise.all([
+  const [posts, daily] = await Promise.all([
     getPublishedWritingPosts(),
-    getDailyBriefArchive(100),
+    getIssueArchive(),
   ]);
 
   const entries: RssEntry[] = [
@@ -72,11 +72,14 @@ export async function GET() {
       date: post.date,
       category: "Writing" as const,
     })),
-    ...dailyResult.briefs.map((entry) => ({
-      title: entry.brief.title,
-      link: `${site}/daily/${entry.date}`,
-      description: `${entry.brief.summary} Editor's take: ${entry.brief.myTake}`,
-      date: entry.publishedAt,
+    ...daily.issues.map((issue) => ({
+      title: issue.title,
+      link: `${site}/daily/${issue.date}`,
+      description:
+        issue.kind === "reviewed"
+          ? `${issue.description} Editor's take: ${issue.brief.myTake}`
+          : `Automatic edition. Top stories: ${issue.description}`,
+      date: issue.publishedAt,
       category: "Daily" as const,
     })),
   ];

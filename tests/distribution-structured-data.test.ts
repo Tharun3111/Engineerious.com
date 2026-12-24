@@ -52,7 +52,7 @@ describe("distribution structured data", () => {
       join(process.cwd(), "app/daily/[date]/opengraph-image.tsx"),
       "utf8",
     );
-    expect(dailyOg).toContain("getDailyBriefByDate");
+    expect(dailyOg).toContain("getIssue(date)");
     expect(dailyOg).not.toContain("dailyDraft");
 
     const sitemap = readFileSync(join(process.cwd(), "app/sitemap.ts"), "utf8");

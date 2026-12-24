@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   date,
@@ -465,6 +466,69 @@ export const publicMutationRateLimits = pgTable(
     ),
   ],
 );
+
+/** What the model wrote about one story, after every check in lib/explain-rules.ts passed. */
+export type StoryExplanationContent = {
+  whatHappened: string;
+  whyItMatters: string;
+  engineers: string;
+  leaders: string;
+  everyone: string;
+  tryThis: string | null;
+  /** Items the text relies on. If one is later rejected, the text stops showing. */
+  sourceIds: number[];
+};
+
+/**
+ * AI-written explanations. They publish without review, so they are always labelled.
+ * `content` is null when no draft passed the checks: the story then shows its headline only.
+ */
+export const storyExplanations = pgTable("story_explanations", {
+  storyId: integer("story_id").primaryKey().references(() => stories.id, { onDelete: "cascade" }),
+  content: jsonb("content").$type<StoryExplanationContent>(),
+  /** Hash of the reports last sent to the model, so new coverage triggers a rewrite. */
+  inputHash: text("input_hash").notNull(),
+  model: text("model").notNull(),
+  attempts: integer("attempts").notNull().default(1),
+  error: text("error"),
+  /** Set by an admin. A rewrite never clears it. */
+  hiddenAt: timestamp("hidden_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Money spent on explanations per UTC day, in millionths of a dollar. Reserved before each call. */
+export const aiSpend = pgTable("ai_spend", {
+  day: date("day").primaryKey(),
+  microUsd: bigint("micro_usd", { mode: "number" }).notNull(),
+});
+
+/** The automatic daily edition: which stories, in order. Their text is read live, so hiding one works here too. */
+export const dailyEditions = pgTable("daily_editions", {
+  date: date("date").primaryKey(),
+  storyIds: jsonb("story_ids").$type<number[]>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** "Report a problem" from readers. No personal details are asked for or kept. */
+export const storyReports = pgTable(
+  "story_reports",
+  {
+    id: serial("id").primaryKey(),
+    storyId: integer("story_id").notNull().references(() => stories.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  },
+  (t) => [index("story_reports_open_idx").on(t.createdAt).where(sql`${t.resolvedAt} is null`)],
+);
+
+/** Switches an admin can flip without a deploy. */
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  enabled: boolean("enabled").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export type Story = typeof stories.$inferSelect;
 export type NewStory = typeof stories.$inferInsert;

@@ -3,10 +3,7 @@ import type { MetadataRoute } from "next";
 import { getArchiveIndex } from "@/lib/content/archive";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { getCuratedAiCorpus } from "@/lib/curated-ai-queries";
-import {
-  getDailyBriefArchive,
-  type PublicDailyBrief,
-} from "@/lib/daily-queries";
+import { getIssueArchive, type IssueSummary } from "@/lib/daily-issues";
 import { env } from "@/lib/env";
 import {
   getPublishedHandbookEntries,
@@ -25,9 +22,10 @@ import {
 
 export function buildDailySitemapEntries(
   site: string,
-  briefs: PublicDailyBrief[],
+  issues: Pick<IssueSummary, "date" | "publishedAt" | "indexable">[],
 ): MetadataRoute.Sitemap {
-  const latest = briefs[0];
+  const listed = issues.filter((issue) => issue.indexable);
+  const latest = listed[0];
   if (!latest) return [];
 
   return [
@@ -37,7 +35,7 @@ export function buildDailySitemapEntries(
       changeFrequency: "daily",
       priority: 0.9,
     },
-    ...briefs.map((entry) => ({
+    ...listed.map((entry) => ({
       url: `${site}/daily/${entry.date}`,
       lastModified: entry.publishedAt,
       changeFrequency: "never" as const,
@@ -117,12 +115,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, archiveDays, dailyArchive, curatedResult, handbook, stories] = await Promise.all([
     getPublishedWritingPosts(),
     getArchiveIndex(),
-    getDailyBriefArchive(100),
+    getIssueArchive(),
     getCuratedAiCorpus(),
     Promise.resolve().then(loadHandbookSitemapSafely),
     getStorySitemap(),
   ]);
-  const dailyEntries = buildDailySitemapEntries(site, dailyArchive.briefs);
+  const dailyEntries = buildDailySitemapEntries(site, dailyArchive.issues);
   const aiEntries = buildAiSitemapEntries(site, posts, curatedResult.signals, handbook);
 
   const gated: MetadataRoute.Sitemap = env.publicResearchEnabled

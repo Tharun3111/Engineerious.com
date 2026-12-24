@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, ilike, inArray, isNotNull, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
-import { items, stories } from "@/db/schema";
+import { items, stories, storyExplanations } from "@/db/schema";
 import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { GRAVITY, POINTS_OFFSET, STORY_AGE_OFFSET_HOURS, storyScore } from "@/lib/ranking";
@@ -20,7 +20,7 @@ export type StoryQuery = { topic?: StoryTopic; sort?: StorySort; limit?: number;
 export type StoryFeed = { stories: StoryView[]; hasMore: boolean; error: string | null };
 export type StoryResult = { story: StoryView | null; error: string | null };
 export type StorySitemapRow = { slug: string; lastPublishedAt: string };
-export type AdminStory = { id: number; slug: string; title: string; publisherCount: number; hidden: boolean };
+export type AdminStory = { id: number; slug: string; title: string; publisherCount: number; hidden: boolean; explanation: "shown" | "hidden" | null };
 
 /** storyScore in SQL, for the admin list. */
 const hotScore = sql`(${stories.rankWeight} - ${POINTS_OFFSET}) / power(greatest(0, extract(epoch from (now() - ${stories.firstPublishedAt})) / 3600) + ${STORY_AGE_OFFSET_HOURS}, ${GRAVITY})`;
@@ -41,6 +41,17 @@ async function withCoverage(rows: { id: number; slug: string; topics: string[] }
     .from(items)
     .where(and(inArray(items.storyId, rows.map((row) => row.id)), ne(items.status, "rejected")));
   return rows.flatMap((row) => toStoryView(row, members.filter((member) => member.storyId === row.id)) ?? []);
+}
+
+/** Named stories in the order given, without any that are hidden or have no reports left. */
+export async function readStoriesById(ids: number[]): Promise<StoryView[]> {
+  if (ids.length === 0) return [];
+  const rows = await getDb()
+    .select({ id: stories.id, slug: stories.slug, topics: stories.topics })
+    .from(stories)
+    .where(and(inArray(stories.id, ids), isNull(stories.hiddenAt)));
+  const views = await withCoverage(rows);
+  return ids.flatMap((id) => views.find((story) => story.id === id) ?? []);
 }
 
 type IndexedStory = { story: StoryView; rankWeight: number };
@@ -140,8 +151,12 @@ export async function getAdminStories(search = ""): Promise<{ stories: AdminStor
   const matches = term ? or(ilike(stories.title, pattern), ilike(stories.slug, pattern)) : undefined;
   const list = (where: SQL | undefined, limit: number) =>
     getDb()
-      .select({ id: stories.id, slug: stories.slug, title: stories.title, publisherCount: stories.publisherCount, hiddenAt: stories.hiddenAt })
+      .select({
+        id: stories.id, slug: stories.slug, title: stories.title, publisherCount: stories.publisherCount, hiddenAt: stories.hiddenAt,
+        content: storyExplanations.content, explanationHiddenAt: storyExplanations.hiddenAt,
+      })
       .from(stories)
+      .leftJoin(storyExplanations, eq(storyExplanations.storyId, stories.id))
       .where(and(matches, where))
       .orderBy(desc(hotScore), desc(stories.id))
       .limit(limit);
@@ -150,7 +165,12 @@ export async function getAdminStories(search = ""): Promise<{ stories: AdminStor
       list(isNotNull(stories.hiddenAt), ADMIN_HIDDEN_LIMIT),
       list(and(isNull(stories.hiddenAt), term ? undefined : recentOnly()), ADMIN_LIMIT),
     ]);
-    return { stories: [...hidden, ...visible].map(({ hiddenAt, ...row }) => ({ ...row, hidden: hiddenAt !== null })), error: null };
+    const toAdminStory = ({ hiddenAt, content, explanationHiddenAt, ...row }: (typeof hidden)[number]): AdminStory => ({
+      ...row,
+      hidden: hiddenAt !== null,
+      explanation: content ? (explanationHiddenAt ? "hidden" : "shown") : null,
+    });
+    return { stories: [...hidden, ...visible].map(toAdminStory), error: null };
   } catch (error) {
     return { stories: [], error: describe(error) };
   }

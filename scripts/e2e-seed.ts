@@ -5,10 +5,10 @@
 import { rmSync } from "node:fs";
 
 import { drizzle } from "drizzle-orm/node-postgres";
-import { like, sql } from "drizzle-orm";
+import { asc, eq, like, sql } from "drizzle-orm";
 import { Pool } from "pg";
 
-import { digests, items, posts, stories } from "@/db/schema";
+import { dailyEditions, digests, items, posts, stories, storyExplanations } from "@/db/schema";
 import { parsePublishedDailyBrief } from "@/lib/daily-brief";
 import { buildStories } from "@/lib/story-build";
 import { urlHash } from "@/lib/dedupe";
@@ -61,7 +61,29 @@ async function seedStories(db: Database) {
       };
     }),
   );
-  return buildStories(db, now);
+  const built = await buildStories(db, now);
+  await seedEdition(db, now);
+  return built;
+}
+
+/** An explanation on the lead story, and an automatic edition that also holds unexplained ones. */
+async function seedEdition(db: Database, now: Date) {
+  const reports = await db.select({ id: items.id, storyId: items.storyId }).from(items).where(like(items.url, "https://fixture-%.example/%")).orderBy(asc(items.id));
+  const [lead] = reports;
+  const content = {
+    whatHappened: "Fixture explanation: Fixture Lab says it released an open model for robots.",
+    whyItMatters: "Placeholder reason, used only by browser tests to fill this space.",
+    engineers: "Placeholder note for engineers, used only by browser tests.",
+    leaders: "Placeholder note for leaders, used only by browser tests.",
+    everyone: "Placeholder note in plain words, used only by browser tests.",
+    tryThis: "Placeholder suggestion, used only by browser tests.",
+    sourceIds: reports.filter((report) => report.storyId === lead.storyId).map((report) => report.id),
+  };
+  await db.insert(storyExplanations).values({ storyId: lead.storyId!, content, inputHash: "fixture", model: "fixture" });
+  const date = now.toISOString().slice(0, 10);
+  const storyIds = [...new Set(reports.map((report) => report.storyId!))].slice(0, 4);
+  await db.delete(dailyEditions).where(eq(dailyEditions.date, date));
+  await db.insert(dailyEditions).values({ date, storyIds });
 }
 
 /** Next keeps cached reads between builds; without this a rebuild shows the old rows. */

@@ -6,6 +6,7 @@ import type { BlogPost } from "@/lib/content/blog";
 import { parsePublishedDailyBrief } from "@/lib/daily-brief";
 import type { PublicDailyBrief } from "@/lib/daily-queries";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
+import { makeEdition, makeEntry } from "@/tests/explanation-fixtures";
 
 const m = vi.hoisted(() => ({
   posts: [] as unknown[],
@@ -14,6 +15,9 @@ const m = vi.hoisted(() => ({
   latest: { brief: null as unknown, error: null as string | null },
   byDate: { brief: null as unknown, error: null as string | null },
   archive: { briefs: [] as unknown[], error: null as string | null },
+  editions: [] as unknown[],
+  edition: null as unknown,
+  editionError: null as string | null,
   signals: { signals: [] as unknown[], error: null as string | null },
 }));
 class NotFound extends Error {}
@@ -53,6 +57,10 @@ vi.mock("@/lib/daily-queries", async (original) => ({
   getLatestDailyBrief: async () => m.latest,
   getDailyBriefByDate: async () => m.byDate,
   getDailyBriefArchive: async () => m.archive,
+}));
+vi.mock("@/lib/explanation-queries", () => ({
+  getEditionList: async () => ({ editions: m.editions, error: m.editionError }),
+  getEdition: async () => ({ edition: m.edition, error: m.editionError }),
 }));
 vi.mock("@/lib/curated-ai-queries", async (original) => ({
   ...(await original<typeof import("@/lib/curated-ai-queries")>()),
@@ -122,6 +130,9 @@ beforeEach(() => {
   m.latest = { brief: null, error: null };
   m.byDate = { brief: null, error: null };
   m.archive = { briefs: [], error: null };
+  m.editions = [];
+  m.edition = null;
+  m.editionError = null;
   m.signals = { signals: [], error: null };
 });
 
@@ -250,7 +261,7 @@ describe("daily", () => {
     expect(html).not.toMatch(AUTHOR_WORDS);
     expect((await dailyMetadata()).openGraph).toMatchObject({ url: "/daily" });
     m.archive = { briefs: [brief()], error: null };
-    expect(renderToStaticMarkup(await DailyPage())).not.toContain("Earlier reviewed briefs");
+    expect(renderToStaticMarkup(await DailyPage())).not.toContain("Earlier editions");
   });
 
   it("renders every optional module, and none when absent", async () => {
@@ -277,6 +288,41 @@ describe("daily", () => {
     await expectPng(await DailyOg(day("2026-08-25")));
   });
 
+  const summary = (date: string, explainedCount = 3) => ({
+    date, createdAt: `${date}T10:00:00.000Z`, storyCount: 3, explainedCount, headlines: [`Top ${date}`, "Second", "Third"],
+  });
+
+  it("shows the newest automatic edition, with reviewed days marked in the archive", async () => {
+    m.latest = { brief: brief("2026-12-22"), error: null };
+    m.archive = { briefs: [brief("2026-12-22")], error: null };
+    m.editions = [summary("2026-12-24"), summary("2026-12-23"), summary("2026-12-22")];
+    m.edition = makeEdition();
+    const html = renderToStaticMarkup(await DailyPage());
+    expect(html).toContain("AI news for December 24, 2026");
+    expect(html).toContain("Top 2026-12-23");
+    expect(html).not.toContain("Top 2026-12-22");
+    expect(html).toContain("Reviewed by an editor");
+    expect(await dailyMetadata()).toMatchObject({ robots: { index: true }, openGraph: { title: "AI news for December 24, 2026" }, description: "Story 1 · Story 2 · Story 3" });
+  });
+
+  it("keeps thin automatic editions out of search", async () => {
+    m.editions = [summary("2026-12-24", 1)];
+    m.edition = makeEdition({ stories: [makeEntry(1), makeEntry(2, false), makeEntry(3, false)] });
+    expect((await dailyMetadata()).robots).toEqual({ index: false, follow: true });
+    expect((await dateMetadata(day("2026-12-24"))).robots).toEqual({ index: false, follow: true });
+  });
+
+  it("gives an automatic edition its own page, list data and share image", async () => {
+    m.edition = makeEdition();
+    const html = renderToStaticMarkup(await DailyDatePage(day("2026-12-24")));
+    expect(html).toContain('"@type":"CollectionPage"');
+    expect(html).toContain('"url":"https://engineerious.com/news/story-2-01234567"');
+    expect(html).not.toContain('"@type":"Article"');
+    expect(html).not.toMatch(/Human approved|Reviewed Daily Brief/);
+    expect(await dateMetadata(day("2026-12-24"))).toMatchObject({ robots: { index: true }, alternates: { canonical: "/daily/2026-12-24" } });
+    await expectPng(await DailyOg(day("2026-12-24")));
+  });
+
   it("404s bad and missing dates, and fails loudly when the database is down", async () => {
     for (const load of [DailyDatePage, dateMetadata, DailyOg]) {
       await expect(load(day("nope"))).rejects.toThrow("NEXT_NOT_FOUND");
@@ -296,6 +342,11 @@ describe("projects and feed", () => {
     expect((await project.generateMetadata(slug("engineerious"))).title).toContain("Engineerious");
     expect((await project.generateMetadata(slug("nope"))).robots).toMatchObject({ index: false });
     await expect(ProjectPage(slug("nope"))).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("says so when a feed entry is an automatic edition", async () => {
+    m.editions = [{ date: "2026-12-24", createdAt: "2026-12-24T10:00:00.000Z", storyCount: 3, explainedCount: 3, headlines: ["A & B", "C"] }];
+    expect(await (await rss()).text()).toContain("<description>Automatic edition. Top stories: A &amp; B · C</description>");
   });
 
   it("serves writing and daily issues in one brand-only feed", async () => {

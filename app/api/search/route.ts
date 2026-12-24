@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { getCuratedAiCorpus } from "@/lib/curated-ai-queries";
-import { getDailyBriefArchive } from "@/lib/daily-queries";
+import type { PublishedDailyBrief } from "@/lib/daily-brief";
+import { getIssueArchive } from "@/lib/daily-issues";
 import {
   getPublishedHandbookEntries,
   type HandbookKind,
@@ -50,6 +51,19 @@ function formatDailyDate(date: string): string {
   }).format(new Date(`${date}T00:00:00.000Z`));
 }
 
+function briefKeywords(brief: PublishedDailyBrief): string[] {
+  return [
+    ...brief.stories.flatMap((story) => [
+      story.headline, story.category, story.sourceLabel, story.whatHappened, story.whyItMatters, story.forEngineers,
+    ]),
+    brief.oneThingToLearn?.title ?? "",
+    brief.modelToKnow?.name ?? "",
+    brief.toolOfTheDay?.name ?? "",
+    brief.paperWorthKnowing?.title ?? "",
+    brief.myTake,
+  ];
+}
+
 /**
  * One public-only index for the command palette. Each loader owns its own
  * visibility boundary; a failed source contributes no results rather than
@@ -60,8 +74,8 @@ export async function GET() {
     settle("Writing", () => getPublishedWritingPosts(), []),
     settle(
       "Daily",
-      () => getDailyBriefArchive(100),
-      { briefs: [], error: null },
+      () => getIssueArchive(),
+      { issues: [], error: null },
     ),
     settle(
       "AI signals",
@@ -87,26 +101,12 @@ export async function GET() {
       label: getPillar(post.pillar)?.name ?? post.pillar,
       keywords: [post.pillar, post.format, ...post.tags, ...post.teaches],
     })),
-    daily: dailyResult.briefs.map(({ date, brief }) => ({
-      date,
-      title: brief.title,
-      description: brief.summary,
-      label: formatDailyDate(date),
-      keywords: [
-        ...brief.stories.flatMap((story) => [
-          story.headline,
-          story.category,
-          story.sourceLabel,
-          story.whatHappened,
-          story.whyItMatters,
-          story.forEngineers,
-        ]),
-        brief.oneThingToLearn?.title ?? "",
-        brief.modelToKnow?.name ?? "",
-        brief.toolOfTheDay?.name ?? "",
-        brief.paperWorthKnowing?.title ?? "",
-        brief.myTake,
-      ],
+    daily: dailyResult.issues.map((issue) => ({
+      date: issue.date,
+      title: issue.title,
+      description: issue.description,
+      label: formatDailyDate(issue.date),
+      keywords: issue.kind === "automatic" ? issue.headlines : briefKeywords(issue.brief),
     })),
     signals: targetableSignals.map((signal) => ({
       itemId: signal.itemId,

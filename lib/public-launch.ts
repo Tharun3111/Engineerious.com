@@ -51,7 +51,7 @@ export function isInvalidDailyDatePath(pathname: string): boolean {
   if (pathname === "/daily" || pathname === "/daily/") return false;
   if (!pathname.startsWith("/daily/")) return false;
 
-  const match = /^\/daily\/(\d{4}-\d{2}-\d{2})\/?$/.exec(pathname);
+  const match = /^\/daily\/(\d{4}-\d{2}-\d{2})(?:\/|\/opengraph-image)?$/.exec(pathname);
   if (!match) return true;
 
   const value = match[1];

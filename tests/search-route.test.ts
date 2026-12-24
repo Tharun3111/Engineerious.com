@@ -6,6 +6,7 @@ import { makeDailyBrief } from "@/tests/daily-fixtures";
 const mocks = vi.hoisted(() => ({
   getPublishedWritingPosts: vi.fn(),
   getDailyBriefArchive: vi.fn(),
+  getEditionList: vi.fn(async (): Promise<unknown> => ({ editions: [], error: null })),
   getCuratedAiCorpus: vi.fn(),
   getPublishedHandbookEntries: vi.fn(),
 }));
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/lib/content/blog", () => ({
   getPublishedWritingPosts: mocks.getPublishedWritingPosts,
 }));
+vi.mock("@/lib/explanation-queries", () => ({ getEditionList: mocks.getEditionList }));
 vi.mock("@/lib/daily-queries", () => ({
   getDailyBriefArchive: mocks.getDailyBriefArchive,
 }));
@@ -108,6 +110,14 @@ beforeEach(() => {
 });
 
 describe("GET /api/search", () => {
+  it("finds an automatic edition by its headlines", async () => {
+    mocks.getEditionList.mockResolvedValueOnce({
+      editions: [{ date: "2026-12-24", createdAt: "2026-12-24T10:00:00.000Z", storyCount: 4, explainedCount: 4, headlines: ["Quokka 7 is out"] }], error: null,
+    });
+    const index = await (await GET()).json();
+    expect(index).toContainEqual(expect.objectContaining({ href: "/daily/2026-12-24", title: "AI news for December 24, 2026", keywords: ["Quokka 7 is out"] }));
+  });
+
   it("orchestrates only public loaders and returns the normalized cross-content index", async () => {
     const response = await GET();
     const index = await response.json();
@@ -168,6 +178,29 @@ describe("GET /api/search", () => {
     expect(index.some((entry: { href: string }) => entry.href.includes("#signal-"))).toBe(false);
     expect(errorSpy).toHaveBeenCalledTimes(4);
     errorSpy.mockRestore();
+  });
+
+  it("copes with sparse entries, and logs a source that is only partly readable", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const [writing] = await mocks.getPublishedWritingPosts();
+    mocks.getPublishedWritingPosts.mockResolvedValue([{ ...writing, pillar: "retired" }]);
+    const { signals } = await mocks.getCuratedAiCorpus();
+    mocks.getCuratedAiCorpus.mockResolvedValue({ signals: [{ ...signals[0], author: "Ada" }], error: "one bad signal" });
+    const brief = parsePublishedDailyBrief(makeDailyBrief({
+      oneThingToLearn: null, modelToKnow: null, paperWorthKnowing: null,
+      toolOfTheDay: { name: "Tool", whatItIs: "A tool.", whenToUse: "Often.", sourceUrls: ["https://example.com/tool"] },
+    }));
+    mocks.getDailyBriefArchive.mockResolvedValue({ briefs: [{ digestId: 1, date: brief.date, publishedAt: new Date(), brief }], error: "one bad brief" });
+    mocks.getPublishedHandbookEntries.mockImplementation(() => { throw "odd"; });
+
+    const index = await (await GET()).json();
+    expect(index).toContainEqual(expect.objectContaining({ kind: "writing", label: "retired" }));
+    expect(index.find((entry: { kind: string }) => entry.kind === "daily").keywords).toContain("Tool");
+    expect(index.find((entry: { kind: string }) => entry.kind === "signal").keywords).toContain("Ada");
+    expect(log.mock.calls.flat()).toEqual([
+      "[search] Handbook unavailable: odd", "[search] Daily unavailable: one bad brief", "[search] AI signals unavailable: one bad signal",
+    ]);
+    log.mockRestore();
   });
 
   it("uses the full corpus for topics but indexes only /ai-targetable top-100 signals", async () => {

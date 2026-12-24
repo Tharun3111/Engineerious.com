@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   feed: { stories: [], hasMore: false, error: null } as unknown as Feed,
   story: { story: null, error: null } as { story: unknown; error: string | null },
   getStories: vi.fn(),
+  explanation: null as unknown,
   refresh: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
@@ -21,11 +22,14 @@ vi.mock("@/lib/story-queries", () => ({
   getStory: () => Promise.resolve(m.story),
 }));
 
+vi.mock("@/lib/explanation-queries", () => ({ getExplanation: () => Promise.resolve(m.explanation) }));
+
 import NewsPage, { generateMetadata as newsMetadata } from "@/app/news/page";
 import StoryPage, { generateMetadata as storyMetadata, storyJsonLd } from "@/app/news/[slug]/page";
 import { CoverageTimeline } from "@/components/CoverageTimeline";
 import { coverageLine, StoryCard } from "@/components/StoryCard";
 import { StoryQueue } from "@/components/StoryQueue";
+import { makeExplanation } from "@/tests/explanation-fixtures";
 
 const coverage = (id: number, publisher: string, minute: number, more: Partial<CoverageView> = {}): CoverageView => ({
   id, publisher, title: `${publisher} headline`, url: `https://${publisher.toLowerCase()}.dev/${id}`, isPrimary: false,
@@ -47,6 +51,7 @@ const page = async () => renderToStaticMarkup(await StoryPage({ params: Promise.
 beforeEach(() => {
   m.feed = { stories: [story(), single()], hasMore: false, error: null };
   m.story = { story: story(), error: null };
+  m.explanation = null;
 });
 afterEach(() => {
   cleanup();
@@ -129,6 +134,15 @@ describe("story page", () => {
     expect(await page()).toContain("More AI news</h2>");
   });
 
+  it("replaces the excerpt with a labelled explanation, and always takes reports", async () => {
+    expect(await page()).toContain("Report a problem");
+    m.explanation = makeExplanation(story());
+    const html = await page();
+    expect(html).toContain("AI-generated");
+    expect(html).not.toContain("Excerpt from");
+    expect(html).toContain("Report a problem");
+  });
+
   it("separates a missing story from an outage", async () => {
     m.story = { story: null, error: null };
     await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
@@ -191,8 +205,9 @@ describe("cards and timeline", () => {
 
 describe("admin story queue", () => {
   const rows: AdminStory[] = [
-    { id: 1, slug: "a", title: "Shown", publisherCount: 1, hidden: false },
-    { id: 2, slug: "b", title: "Gone", publisherCount: 3, hidden: true },
+    { id: 1, slug: "a", title: "Shown", publisherCount: 1, hidden: false, explanation: "shown" },
+    { id: 2, slug: "b", title: "Gone", publisherCount: 3, hidden: true, explanation: "hidden" },
+    { id: 3, slug: "c", title: "Plain", publisherCount: 1, hidden: false, explanation: null },
   ];
   const fetchMock = vi.fn();
   beforeEach(() => { fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock); });
@@ -211,6 +226,21 @@ describe("admin story queue", () => {
     fireEvent.click(screen.getByRole("button", { name: "Restore Gone" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ id: 2, action: "restore" });
+  });
+
+  it("hides and restores the AI text on its own", async () => {
+    render(<StoryQueue stories={rows} emptyMessage="" />);
+    expect(screen.queryByRole("button", { name: /AI text on Plain/ })).toBeNull();
+    for (const [name, body] of [["Hide the AI text on Shown", { storyId: 1, action: "hide" }], ["Restore the AI text on Gone", { storyId: 2, action: "restore" }]] as const) {
+      fetchMock.mockResolvedValueOnce(new Response("{}"));
+      const button = await screen.findByRole("button", { name });
+      await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+      fireEvent.click(button);
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+      expect(fetchMock.mock.lastCall![0]).toBe("/api/admin/explanations");
+      expect(JSON.parse(fetchMock.mock.lastCall![1].body)).toEqual(body);
+      await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+    }
   });
 
   it.each([

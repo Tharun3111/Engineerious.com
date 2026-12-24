@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "npm@10.9.2",
   "engines": {
-    "node": ">=20.19.0"
+    "node": "24.x"
   },
   "overrides": {
     "@esbuild-kit/core-utils": {
@@ -39,6 +39,7 @@
     "cron:rank": "node scripts/run-cron.mjs rank",
     "cron:daily-digest": "node scripts/run-cron.mjs daily-digest",
     "cron:daily-write": "node scripts/run-cron.mjs daily-write",
+    "cron:edition": "node scripts/run-cron.mjs edition",
     "cron:all": "node scripts/run-cron.mjs all",
     "qa:smoke": "node scripts/qa-smoke.mjs",
     "post:new": "tsx scripts/post.ts new",
@@ -46,6 +47,7 @@
     "post:ship": "tsx scripts/post.ts ship"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource-variable/martian-mono": "5.3.0",
     "@neondatabase/serverless": "^1.1.0",

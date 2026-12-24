@@ -77,6 +77,7 @@ describe("public launch gate", () => {
       "/daily/",
       "/daily/2024-02-29",
       "/daily/2024-02-29/",
+      "/daily/2024-02-29/opengraph-image",
       "/dailyish/not-a-date",
       "/about",
     ]) {
@@ -86,6 +87,8 @@ describe("public launch gate", () => {
       "/daily/not-a-date",
       "/daily/2026-02-30",
       "/daily/2026-08-25/extra",
+      "/daily/2026-02-30/opengraph-image",
+      "/daily/2026-08-25/opengraph-image/extra",
       "/daily/2026-8-25",
     ]) {
       expect(isInvalidDailyDatePath(invalid), invalid).toBe(true);

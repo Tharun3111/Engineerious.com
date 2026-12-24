@@ -40,7 +40,7 @@ describe("hiding a story", () => {
     expect(await response.json()).toEqual({ ok: true, id: 4, hidden });
     expect(m.set.mock.calls[0][0].hiddenAt instanceof Date).toBe(hidden);
     expect(m.revalidateTag).toHaveBeenCalledWith("stories", { expire: 0 });
-    expect(m.revalidatePath.mock.calls.flat()).toEqual(["/", "/news", "/news/s-01234567", "/sitemap.xml"]);
+    expect(m.revalidatePath.mock.calls.flat()).toEqual(["/", "/news", "/news/s-01234567", "/daily", "/rss.xml", "/sitemap.xml"]);
   });
 
   it("clears again once a page that was already reading has finished", async () => {
@@ -54,7 +54,7 @@ describe("hiding a story", () => {
     await vi.advanceTimersByTimeAsync(1);
     await later;
     expect(m.revalidateTag).toHaveBeenCalledTimes(2);
-    expect(m.revalidatePath).toHaveBeenCalledTimes(8);
+    expect(m.revalidatePath).toHaveBeenCalledTimes(12);
     vi.useRealTimers();
   });
 

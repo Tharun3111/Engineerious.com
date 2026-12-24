@@ -31,6 +31,9 @@ async function loadFeed(url: string) {
  */
 const MAX_ITEMS_PER_FEED = 60;
 
+/** Kept privately so explanations have something to work from. Pages show only `summary`. */
+const FEED_TEXT_CHARS = 1_500;
+
 /** Strip HTML and collapse whitespace — feed descriptions are full of markup. */
 function toPlainText(html: string | undefined, max = 320): string | null {
   if (!html) return null;
@@ -56,6 +59,12 @@ function parseDate(value: string | undefined): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+/** Usually text, but Google's feed nests it: `<author><name>…</name></author>`. */
+function authorName(value: unknown): string | null {
+  const name = value && typeof value === "object" ? (value as { name?: unknown[] }).name?.[0] : value;
+  return typeof name === "string" && name.trim() ? name.trim() : null;
+}
+
 export function createRssAdapter(source: FeedSource): IngestAdapter {
   return {
     slug: source.slug,
@@ -65,7 +74,8 @@ export function createRssAdapter(source: FeedSource): IngestAdapter {
     async fetch(): Promise<RawItem[]> {
       const feed = await loadFeed(source.url);
       return feed.items
-        .filter((entry) => Boolean(entry.link && entry.title))
+        // Markup inside a title makes the parser return an object.
+        .filter((entry) => Boolean(entry.link) && typeof entry.title === "string" && entry.title.trim() !== "")
         // Do not trust feed ordering — sort by date before truncating.
         .sort(
           (a, b) =>
@@ -81,10 +91,14 @@ export function createRssAdapter(source: FeedSource): IngestAdapter {
           source: source.name,
           sourceSlug: source.slug,
           sourceWeight: source.weight,
-          author: entry.creator ?? entry.author ?? null,
+          author: authorName(entry.creator ?? entry.author),
           points: 0,
           publishedAt: parseDate(entry.isoDate ?? entry.pubDate),
-          raw: { guid: entry.guid, categories: entry.categories },
+          raw: {
+            guid: entry.guid,
+            categories: entry.categories,
+            feedText: toPlainText((entry as { "content:encoded"?: string })["content:encoded"] ?? entry.content ?? entry.summary, FEED_TEXT_CHARS),
+          },
         }));
     },
   };

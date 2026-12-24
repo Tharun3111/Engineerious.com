@@ -28,14 +28,11 @@ test("primary destinations are honest and linked", async ({ page, request }) => 
 
   await page.goto("/daily");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const dailyState = page.locator("[data-feed-state]");
-  if (await dailyState.count()) {
+  // An issue says who stands behind it. With no issue, the page stays out of search.
+  if (await page.locator("[data-feed-state=empty], [data-feed-state=unavailable]").count()) {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   } else {
-    await expect(page.getByText("Human approved").first()).toBeVisible();
-    const robots = page.locator('meta[name="robots"]');
-    const robotsContent = (await robots.count()) ? await robots.getAttribute("content") : null;
-    expect(robotsContent ?? "").not.toMatch(/noindex/);
+    await expect(page.getByText(/^(Human approved|AI-generated)$|^Chosen automatically/).first()).toBeVisible();
   }
 
   await page.goto("/ai");

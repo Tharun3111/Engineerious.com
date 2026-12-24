@@ -2,11 +2,11 @@ import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 
 import { dailyDateSchema } from "@/lib/daily-brief";
-import { getDailyBriefByDate } from "@/lib/daily-queries";
+import { describeIssue, getIssue } from "@/lib/daily-issues";
 import { SITE_NAME } from "@/lib/site";
 
 export const runtime = "nodejs";
-export const alt = "Engineerious reviewed Daily AI Brief";
+export const alt = "Engineerious Daily: AI news for one day";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,13 +14,15 @@ export default async function Image({ params }: { params: Promise<{ date: string
   const { date } = await params;
   if (!dailyDateSchema.safeParse(date).success) notFound();
 
-  const result = await getDailyBriefByDate(date);
-  if (result.error && !result.brief) {
-    throw new Error("The requested Daily Brief image could not be generated safely.");
-  }
-  if (!result.brief) notFound();
+  const { issue, error } = await getIssue(date);
+  if (!issue && error) throw new Error("The requested Daily image could not be generated safely.");
+  if (!issue) notFound();
 
-  const { brief } = result.brief;
+  const summary = describeIssue(issue);
+  const image =
+    summary.kind === "reviewed"
+      ? { badge: "HUMAN APPROVED", kicker: "REVIEWED DAILY BRIEF", title: summary.title, foot: "Source-linked · Reviewed snapshot · Editor’s take" }
+      : { badge: "AUTOMATIC EDITION", kicker: "AI NEWS", title: summary.headlines[0], foot: "Every story links to its sources" };
   return new ImageResponse(
     (
       <div
@@ -49,7 +51,7 @@ export default async function Image({ params }: { params: Promise<{ date: string
               letterSpacing: "0.06em",
             }}
           >
-            HUMAN APPROVED
+            {image.badge}
           </div>
         </div>
 
@@ -62,20 +64,20 @@ export default async function Image({ params }: { params: Promise<{ date: string
           }}
         >
           <div style={{ display: "flex", color: "#4a5468", fontSize: 20, letterSpacing: "0.08em" }}>
-            REVIEWED DAILY BRIEF / {brief.date}
+            {image.kicker} / {date}
           </div>
           <div
             style={{
               display: "flex",
               marginTop: 22,
               maxWidth: 990,
-              fontSize: brief.title.length > 72 ? 43 : 52,
+              fontSize: image.title.length > 72 ? 43 : 52,
               fontWeight: 700,
               lineHeight: 1.18,
               letterSpacing: "-0.035em",
             }}
           >
-            {brief.title}
+            {image.title}
           </div>
         </div>
 
@@ -88,7 +90,7 @@ export default async function Image({ params }: { params: Promise<{ date: string
             fontSize: 19,
           }}
         >
-          <div style={{ display: "flex" }}>Source-linked · Reviewed snapshot · Editor&rsquo;s take</div>
+          <div style={{ display: "flex" }}>{image.foot}</div>
           <div style={{ display: "flex", color: "#0b57d0", fontWeight: 700 }}>{SITE_NAME}</div>
         </div>
       </div>
