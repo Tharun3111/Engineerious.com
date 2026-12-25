@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 
 import { AiCurationQueue } from "@/components/AiCurationQueue";
 import {
@@ -15,6 +17,7 @@ import {
   NewsletterQueue,
   SubscriberDeliveryQueue,
 } from "@/components/NewsletterQueue";
+import { authorizeAdmin } from "@/lib/auth";
 import { errorMessage } from "@/lib/error-message";
 import {
   factualContentHash,
@@ -39,10 +42,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** Gated by HTTP Basic in proxy.ts. Nothing here is reachable unauthenticated. */
 type Props = { searchParams: Promise<{ story?: string | string[] }> };
 
 export default async function AdminPage({ searchParams }: Props) {
+  // proxy.ts asks for the password. Checked again here because this page lists subscribers.
+  if (!authorizeAdmin({ headers: await headers() })) notFound();
+
   const { story } = await searchParams;
   const storySearch = typeof story === "string" ? story : "";
   const [

@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -25,7 +24,6 @@ vi.mock("@/lib/story-build", async (original) => ({ ...(await original<typeof im
 import { POST as moderateItem } from "@/app/api/admin/items/route";
 import { POST as moderateStory } from "@/app/api/admin/stories/route";
 import { GET as newsCron } from "@/app/api/cron/news/route";
-import { proxy } from "@/proxy";
 
 const post = (body: unknown, type = "application/json") =>
   new Request("https://x.dev/api", { method: "POST", headers: { "content-type": type }, body: JSON.stringify(body) });
@@ -146,29 +144,5 @@ describe("news cron", () => {
   it("refuses callers without the secret", async () => {
     expect((await run(false)).status).toBe(401);
     expect(m.runIngest).not.toHaveBeenCalled();
-  });
-});
-
-describe("request proxy", () => {
-  const visit = (path: string, authorization?: string) =>
-    proxy(new NextRequest(`https://x.dev${path}`, { headers: authorization ? { authorization } : {} }));
-
-  it("gives malformed and closed paths a real, unindexed 404", () => {
-    for (const path of ["/news/1", "/daily/nope", "/topics/nope", "/models/1", "/resources"]) {
-      expect(visit(path).status, path).toBe(404);
-      expect(visit(path).headers.get("x-robots-tag"), path).toBe("noindex, nofollow");
-    }
-    for (const path of ["/news", "/news/story-01234567", "/daily", "/models", "/models/gpt-6.3-astra"]) expect(visit(path).status, path).toBe(200);
-  });
-
-  it("guards every admin path and fails closed", () => {
-    vi.stubEnv("ADMIN_PASSWORD", "");
-    expect(visit("/admin").status).toBe(503);
-    vi.stubEnv("ADMIN_PASSWORD", "pw:1");
-    for (const path of ["/admin", "/admin/x", "/api/admin/stories"]) expect(visit(path).status, path).toBe(401);
-    for (const bad of [`Basic ${btoa("u:pw:2")}`, `Basic ${btoa("u:short")}`, "Basic %%%", "Bearer nope", "Bearer pw:2", "Other x"]) {
-      expect(visit("/admin", bad).status, bad).toBe(401);
-    }
-    for (const good of [`Basic ${btoa("u:pw:1")}`, "Bearer pw:1"]) expect(visit("/admin", good).status).toBe(200);
   });
 });

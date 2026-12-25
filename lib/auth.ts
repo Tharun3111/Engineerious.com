@@ -24,8 +24,8 @@ export function authorizeCron(request: Request): { ok: true } | { ok: false; rea
   return { ok: false, reason: "invalid cron credentials" };
 }
 
-/** Same contract for the admin write endpoints. Read access is gated in middleware. */
-export function authorizeAdmin(request: Request): boolean {
+/** The admin password, as Basic or Bearer. Used by proxy.ts, the admin page and every admin route. */
+export function authorizeAdmin(request: { headers: Pick<Headers, "get"> }): boolean {
   const password = env.adminPassword;
   if (!password) return false;
 

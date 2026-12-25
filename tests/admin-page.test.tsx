@@ -6,9 +6,15 @@ import { makeDailyBrief } from "@/tests/daily-fixtures";
 
 const m = vi.hoisted(() => ({
   digests: vi.fn(), curated: vi.fn(), reports: vi.fn(), post: vi.fn(), stories: vi.fn(), llm: vi.fn(), delivery: vi.fn(), parse: vi.fn(),
-  editor: vi.fn(), legacy: vi.fn(), counts: vi.fn(async (): Promise<unknown> => ({ active: 12, joinedThisWeek: 3 })),
+  password: vi.fn(), editor: vi.fn(), legacy: vi.fn(), counts: vi.fn(async (): Promise<unknown> => ({ active: 12, joinedThisWeek: 3 })),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+  notFound: () => {
+    throw new Error("not found");
+  },
+}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ authorization: m.password() }) }));
 vi.mock("@/lib/queries", () => ({
   getPendingDigests: m.digests,
   getPendingItems: async () => ({ items: [], error: null }),
@@ -34,6 +40,7 @@ vi.mock("@/components/AdminQueue", async (original) => ({
 }));
 
 import AdminPage from "@/app/admin/page";
+import { env } from "@/lib/env";
 
 const at = new Date("2026-08-25T10:00:00Z");
 const draft = makeDailyBrief({ myTake: "A take." });
@@ -47,6 +54,8 @@ const record = (call = 0) => m.editor.mock.calls[call][0].record;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  Object.assign(env, { adminPassword: "s3cret" });
+  m.password.mockReturnValue("Bearer s3cret");
   m.digests.mockResolvedValue({ digests: [], error: null });
   m.curated.mockResolvedValue({ items: [], error: null });
   m.stories.mockResolvedValue({ stories: [], error: null });
@@ -54,6 +63,13 @@ beforeEach(() => {
 });
 
 describe("admin page", () => {
+  it("reads nothing without the password, even if the outer check is bypassed", async () => {
+    m.password.mockReturnValue("Bearer wrong");
+    await expect(html()).rejects.toThrow("not found");
+    expect(m.digests).not.toHaveBeenCalled();
+    expect(m.counts).not.toHaveBeenCalled();
+  });
+
   it("has a clear empty state and says what is not set up", async () => {
     const page = await html();
     expect(page).toContain("No structured Daily Briefs awaiting review.");

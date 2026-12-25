@@ -42,7 +42,7 @@ describe("site headers and robots", () => {
   it("sends the security headers on every page", async () => {
     const [rule] = await nextConfig.headers!();
     expect(rule.source).toBe("/:path*");
-    expect(Object.fromEntries(rule.headers.map(({ key, value }) => [key, value]))).toMatchObject({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY" });
+    expect(Object.fromEntries(rule.headers.map(({ key, value }) => [key, value]))).toMatchObject({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": expect.stringContaining("form-action 'self'") });
     expect(nextConfig.poweredByHeader).toBe(false);
   });
 
