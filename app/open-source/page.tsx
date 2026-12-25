@@ -28,6 +28,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 function Growth({ repo }: { repo: RepoView }) {
   const gain = starGain(repo.starHistory);
   if (!gain) return <> since {longDate(repo.createdAt.slice(0, 10))}</>;
+  if (gain.stars === 0) return <>, no change in {gain.days} days</>;
   return <>, {gain.stars < 0 ? "−" : "+"}{count.format(Math.abs(gain.stars))} in {gain.days} days</>;
 }
 

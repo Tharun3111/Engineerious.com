@@ -173,8 +173,7 @@ export default async function AboutPage() {
             Find me elsewhere
           </h2>
           <p className="mt-4 text-[15px] leading-7 text-muted">
-            Only configured profiles appear here. No placeholder accounts, handles, or
-            contact details.
+            Questions, corrections and ideas are welcome.
           </p>
           <div className="mt-5 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap lg:flex-col">
             {env.contactEmail && (

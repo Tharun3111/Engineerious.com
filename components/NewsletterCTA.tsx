@@ -64,7 +64,7 @@ export function NewsletterCTA({
   return (
     <section
       data-testid="newsletter-cta"
-      className={compact ? "" : "border-y border-rule py-10 sm:py-12"}
+      className={compact || hideHeading ? "" : "border-y border-rule py-10 sm:py-12"}
     >
       <div>
         {!hideHeading && (

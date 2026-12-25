@@ -31,11 +31,11 @@ export function ModelFilters({ query }: { query: ModelQuery }) {
         {LABS.map((lab) => <option key={lab.slug} value={lab.slug}>{lab.name}</option>)}
       </Choice>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 sm:col-span-2 lg:col-span-4">
-        <button type="submit" className="btn btn-primary">Show models</button>
         <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-[14px]">
           <input type="checkbox" name="retired" value="1" defaultChecked={query.retired} className="h-[18px] w-[18px] accent-accent" />
           Include models being retired
         </label>
+        <button type="submit" className="btn btn-primary">Show models</button>
       </div>
     </form>
   );

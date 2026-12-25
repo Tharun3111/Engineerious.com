@@ -321,7 +321,8 @@
   line-height: 1.68;
 }
 
-.prose > * + * {
+.prose > * + *,
+.prose > section > * + * {
   margin-top: 1.15em;
 }
 

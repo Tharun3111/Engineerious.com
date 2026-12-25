@@ -128,10 +128,11 @@ describe("paper page", () => {
 describe("open-source page", () => {
   const history = (from: number, to: number) => [{ date: "2026-12-18", stars: from }, { date: "2026-12-25", stars: to }];
   it("shows growth only from our own counts, and states the rules", async () => {
-    show([makeRepo(1, { starHistory: history(1_500, 2_000) }), makeRepo(2, { starHistory: history(2_010, 2_000), language: null }), makeRepo(3, { category: "run" }), makeRepo(4, { category: "other" })]);
+    show([makeRepo(1, { starHistory: history(1_500, 2_000) }), makeRepo(2, { starHistory: history(2_010, 2_000), language: null }), makeRepo(3, { category: "run", starHistory: history(900, 900) }), makeRepo(4, { category: "other" })]);
     const html = await openPage();
     expect(html).toContain("+500 in 7 days");
     expect(html).toContain("−10 in 7 days");
+    expect(html).toContain("no change in 7 days");
     expect(html).toContain("stars since June 1, 2026");
     for (const rule of ["at least 500 stars", "30 days", "14 days old", "We have not tested these projects", "Last checked December 25, 2026"]) expect(html.replace(/\s+/g, " "), rule).toContain(rule);
     const chips = [...html.matchAll(/href="\/open-source\?for=(\w+)"/g)].map(([, slug]) => slug);
