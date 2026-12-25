@@ -210,22 +210,12 @@ function dailyCitations(entry: PublicDailyBrief): NotebookCitation[] {
     ...brief.stories.flatMap((story) =>
       story.sourceUrls.map((url) => ({ label: story.sourceLabel, url })),
     ),
-    ...(brief.oneThingToLearn?.sourceUrls.map((url) => ({
-      label: brief.oneThingToLearn?.title ?? "One thing to learn",
-      url,
-    })) ?? []),
-    ...(brief.modelToKnow?.sourceUrls.map((url) => ({
-      label: brief.modelToKnow?.name ?? "Model to know",
-      url,
-    })) ?? []),
-    ...(brief.toolOfTheDay?.sourceUrls.map((url) => ({
-      label: brief.toolOfTheDay?.name ?? "Tool of the day",
-      url,
-    })) ?? []),
-    ...(brief.paperWorthKnowing?.sourceUrls.map((url) => ({
-      label: brief.paperWorthKnowing?.title ?? "Paper worth knowing",
-      url,
-    })) ?? []),
+    ...[
+      brief.oneThingToLearn && { label: brief.oneThingToLearn.title, urls: brief.oneThingToLearn.sourceUrls },
+      brief.modelToKnow && { label: brief.modelToKnow.name, urls: brief.modelToKnow.sourceUrls },
+      brief.toolOfTheDay && { label: brief.toolOfTheDay.name, urls: brief.toolOfTheDay.sourceUrls },
+      brief.paperWorthKnowing && { label: brief.paperWorthKnowing.title, urls: brief.paperWorthKnowing.sourceUrls },
+    ].flatMap((section) => (section ? section.urls.map((url) => ({ label: section.label, url })) : [])),
   ]);
 }
 

@@ -47,7 +47,3 @@ export type Section = (typeof SECTIONS)[number];
 export function sectionFor(type: ItemType): Section {
   return SECTIONS.find((s) => s.type === type)!;
 }
-
-export function sectionByPath(path: string): Section | undefined {
-  return SECTIONS.find((s) => s.path === path);
-}

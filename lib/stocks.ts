@@ -56,6 +56,7 @@ const MAX_CROSS_CHECK_PER_RUN = 7;
 const DISAGREEMENT_TOLERANCE_PP = 1.5;
 /** A single-day move this large is more likely bad data (or a split) than real. */
 const IMPLAUSIBLE_MOVE_PCT = 20;
+const TIMEOUT_MS = 10_000;
 
 export type StockQuote = {
   ticker: string;
@@ -88,12 +89,11 @@ function isDegenerateFinnhubQuote(q: FinnhubQuote): boolean {
 }
 
 function finnhubPercent(q: FinnhubQuote | null): number | null {
-  if (!q || q.dp === null || isDegenerateFinnhubQuote(q)) return null;
-  return q.dp;
+  return q && Number.isFinite(q.dp) && !isDegenerateFinnhubQuote(q) ? q.dp : null;
 }
 
 async function fetchFinnhubQuote(ticker: string): Promise<FinnhubQuote> {
-  const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${ticker}&token=${env.finnhubApiKey}`);
+  const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${ticker}&token=${env.finnhubApiKey}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Finnhub quote ${ticker}: ${res.status}`);
   return (await res.json()) as FinnhubQuote;
 }
@@ -104,6 +104,7 @@ async function fetchFinnhubHeadline(ticker: string): Promise<string | null> {
     const from = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     const res = await fetch(
       `https://finnhub.io/api/v1/company-news?symbol=${ticker}&from=${from}&to=${to}&token=${env.finnhubApiKey}`,
+      { signal: AbortSignal.timeout(TIMEOUT_MS) },
     );
     if (!res.ok) return null;
     const news = (await res.json()) as FinnhubNews;
@@ -119,6 +120,7 @@ async function fetchTwelveDataBatch(
 ): Promise<Record<string, TwelveDataQuote>> {
   const res = await fetch(
     `https://api.twelvedata.com/quote?symbol=${tickers.join(",")}&apikey=${env.twelvedataApiKey}`,
+    { signal: AbortSignal.timeout(TIMEOUT_MS) },
   );
   if (!res.ok) throw new Error(`Twelve Data batch quote: ${res.status}`);
   const body = (await res.json()) as Record<string, TwelveDataQuote> | TwelveDataQuote;
@@ -132,37 +134,33 @@ function resolveQuote(
   crossChecked: boolean,
   twelvedata: TwelveDataQuote | null,
 ): StockQuote {
-  const finnhubPct = finnhubPercent(finnhub);
-
-  if (finnhubPct === null && !twelvedata) {
-    return { ticker, percentChange: null, finnhub, twelvedata: null, headline: null, crossChecked, flagged: true, flagReason: "no usable data from either provider" };
+  const percentChange = finnhubPercent(finnhub);
+  // Only a ticker with a usable first number is ever cross-checked.
+  if (percentChange === null) {
+    return { ticker, percentChange, finnhub, twelvedata: null, headline: null, crossChecked, flagged: true, flagReason: "no usable data" };
   }
 
-  const twelvedataPct =
-    twelvedata?.percent_change && twelvedata.status !== "error"
-      ? Number.parseFloat(twelvedata.percent_change)
-      : null;
+  const twelvedataPct = twelvedata?.status === "error" ? Number.NaN : Number.parseFloat(twelvedata?.percent_change ?? "");
 
   let flagged = false;
   let flagReason: string | null = null;
 
   if (crossChecked) {
-    if (finnhubPct !== null && twelvedataPct !== null) {
-      const diff = Math.abs(finnhubPct - twelvedataPct);
+    if (Number.isFinite(twelvedataPct)) {
+      const diff = Math.abs(percentChange - twelvedataPct);
       if (diff > DISAGREEMENT_TOLERANCE_PP) {
         flagged = true;
-        flagReason = `providers disagree by ${diff.toFixed(1)}pp (finnhub ${finnhubPct}%, twelvedata ${twelvedataPct}%)`;
+        flagReason = `providers disagree by ${diff.toFixed(1)}pp (finnhub ${percentChange}%, twelvedata ${twelvedataPct}%)`;
       }
     } else {
       // We deliberately spent a credit to verify this one and still came up short —
       // that's a real gap, unlike a ticker we never tried to cross-check at all.
       flagged = true;
-      flagReason = "selected for cross-check but one provider returned no usable data";
+      flagReason = "selected for cross-check but the second provider returned no usable data";
     }
   }
 
-  const percentChange = finnhubPct ?? twelvedataPct;
-  if (!flagged && percentChange !== null && Math.abs(percentChange) > IMPLAUSIBLE_MOVE_PCT) {
+  if (!flagged && Math.abs(percentChange) > IMPLAUSIBLE_MOVE_PCT) {
     flagged = true;
     flagReason = `|% change| ${percentChange.toFixed(1)}% exceeds plausibility threshold — verify before publishing`;
   }
@@ -184,15 +182,11 @@ export async function gatherStockQuotes(
 
   const finnhubResults = await Promise.all(
     tickers.map(async (ticker) => {
-      const [quote, headline] = await Promise.allSettled([
-        fetchFinnhubQuote(ticker),
+      const [quote, headline] = await Promise.all([
+        fetchFinnhubQuote(ticker).catch(() => null),
         fetchFinnhubHeadline(ticker),
       ]);
-      return {
-        ticker,
-        quote: quote.status === "fulfilled" ? quote.value : null,
-        headline: headline.status === "fulfilled" ? headline.value : null,
-      };
+      return { ticker, quote, headline };
     }),
   );
 

@@ -1,7 +1,7 @@
 import { env } from "@/lib/env";
 import { hostname } from "@/lib/dedupe";
 import { SOURCE_WEIGHTS } from "@/lib/sources";
-import type { IngestAdapter, RawItem } from "@/lib/adapters/types";
+import { SOURCE_TIMEOUT_MS, type IngestAdapter, type RawItem } from "@/lib/adapters/types";
 
 /**
  * Optional commercial news API — the fill-in layer behind RSS + HN.
@@ -41,6 +41,7 @@ async function fetchJson(url: URL, headers: HeadersInit = {}): Promise<unknown> 
   const res = await fetch(url, {
     headers: { "user-agent": "Engineerious/1.0", ...headers },
     cache: "no-store",
+    signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`news-api ${url.host}: ${res.status} ${res.statusText}`);
   return res.json();

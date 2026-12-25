@@ -33,11 +33,12 @@ function sanitizeRawJson(raw: unknown): NewItem["rawJson"] {
 }
 
 function toRow(raw: RawItem, now: Date): NewItem | null {
-  if (typeof raw.url !== "string") return null;
+  if (typeof raw.url !== "string" || typeof raw.title !== "string" || !raw.title.trim()) return null;
   const safeUrl = raw.url.trim();
   if (!isHttpUrl(safeUrl)) return null;
 
-  const publishedAt = raw.publishedAt ?? null;
+  // One date Postgres refuses would lose every item in the same batch.
+  const publishedAt = raw.publishedAt && !Number.isNaN(raw.publishedAt.getTime()) ? raw.publishedAt : null;
   const points = raw.points ?? 0;
 
   return {
@@ -64,8 +65,9 @@ function toRow(raw: RawItem, now: Date): NewItem | null {
 }
 
 /** Runtime trust boundary for adapter output. Adapter TypeScript types cannot
- * protect persistence from malformed external payloads. Invalid destinations are
- * dropped before hashing/upsert, while unsafe discussion links are removed. */
+ * protect persistence from malformed external payloads. Items without a title or a
+ * valid destination are dropped before hashing/upsert, while unsafe discussion links
+ * are removed. */
 export function prepareIngestRows(rawItems: RawItem[], now: Date): NewItem[] {
   return dedupeWithinBatch(
     rawItems.flatMap((item) => {

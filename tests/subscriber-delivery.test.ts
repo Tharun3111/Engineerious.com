@@ -170,4 +170,17 @@ describe("subscriber delivery ledger", () => {
     expect(result).toEqual({ outcome: "ready" });
     expect(mocks.upsertContact).not.toHaveBeenCalled();
   });
+
+  it("repairs only a stored, active reader that the provider does not have", async () => {
+    const retry = async (selected: SubscriberRow[]) => {
+      mocks.getDb.mockReturnValue(fakeDb({ selected, updateRows: [[{ id: 41 }]] }).db);
+      return retrySubscriberSync(41);
+    };
+    expect(await retry([])).toEqual({ outcome: "missing" });
+    expect(await retry([subscriber({ unsubscribedAt: new Date() })])).toEqual({ outcome: "inactive" });
+    expect(mocks.upsertContact).not.toHaveBeenCalled();
+    expect(await retry([subscriber()])).toEqual({ outcome: "ready" });
+    mocks.upsertContact.mockRejectedValueOnce("plain text");
+    expect(await retry([subscriber()])).toEqual({ outcome: "pending", error: "plain text" });
+  });
 });

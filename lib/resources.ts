@@ -73,7 +73,3 @@ export const RESOURCES: Resource[] = [
     comingSoon: true,
   },
 ];
-
-export function getResource(slug: string): Resource | undefined {
-  return RESOURCES.find((r) => r.slug === slug);
-}

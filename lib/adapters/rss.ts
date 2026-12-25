@@ -1,10 +1,9 @@
 import Parser from "rss-parser";
 
 import type { FeedSource } from "@/lib/sources";
-import type { IngestAdapter, RawItem } from "@/lib/adapters/types";
+import { SOURCE_TIMEOUT_MS, type IngestAdapter, type RawItem } from "@/lib/adapters/types";
 
 const parser = new Parser();
-const FETCH_TIMEOUT_MS = 15_000;
 
 /**
  * Downloads with fetch, not parser.parseURL: DeepMind always sends a gzipped body,
@@ -17,7 +16,7 @@ async function loadFeed(url: string) {
       accept: "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8",
     },
     cache: "no-store",
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
   });
   if (!response.ok) throw new Error(`Status code ${response.status}`);
   return parser.parseString(await response.text());

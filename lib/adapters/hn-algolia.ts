@@ -1,6 +1,6 @@
 import { SOURCE_WEIGHTS } from "@/lib/sources";
 import { hostname } from "@/lib/dedupe";
-import type { IngestAdapter, RawItem } from "@/lib/adapters/types";
+import { SOURCE_TIMEOUT_MS, type IngestAdapter, type RawItem } from "@/lib/adapters/types";
 
 /**
  * Hacker News via the Algolia search API. Free, no key, no auth — the cheapest read
@@ -42,6 +42,7 @@ export const hnAlgoliaAdapter: IngestAdapter = {
       const res = await fetch(url, {
         headers: { "user-agent": "Engineerious/1.0 (+https://engineerious.com)" },
         cache: "no-store",
+        signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
       });
       if (!res.ok) throw new Error(`HN Algolia ${query}: ${res.status} ${res.statusText}`);
 

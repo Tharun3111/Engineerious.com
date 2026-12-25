@@ -13,6 +13,8 @@ import { env } from "@/lib/env";
  */
 
 const API = "https://api.tavily.com/search";
+/** Longer than other sources: each answer carries whole pages. */
+const TIMEOUT_MS = 30_000;
 const MAX_QUERIES_PER_RUN = 15; // ~450/month at 1 run/day — comfortably inside the 1,000 free
 
 /**
@@ -78,6 +80,7 @@ async function search(query: string): Promise<TavilyResult[]> {
       max_results: 5,
       include_raw_content: "markdown",
     }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
   if (!res.ok) throw new Error(`Tavily search "${query}": ${res.status} ${await res.text()}`);

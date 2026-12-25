@@ -1,6 +1,6 @@
 import { env } from "@/lib/env";
 import { SOURCE_WEIGHTS } from "@/lib/sources";
-import type { IngestAdapter, RawItem } from "@/lib/adapters/types";
+import { SOURCE_TIMEOUT_MS, type IngestAdapter, type RawItem } from "@/lib/adapters/types";
 
 /**
  * Product Hunt launches via GraphQL API v2.
@@ -67,6 +67,7 @@ export const productHuntAdapter: IngestAdapter = {
       },
       body: JSON.stringify({ query: QUERY }),
       cache: "no-store",
+      signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS),
     });
 
     if (!res.ok) throw new Error(`Product Hunt: ${res.status} ${res.statusText}`);

@@ -1,7 +1,7 @@
 import { env } from "@/lib/env";
 import type { RepoCandidate } from "@/lib/repos";
 import { GITHUB_TOPICS, GITHUB_TRACKED_REPOS, RELEASE_NEWS, SOURCE_WEIGHTS } from "@/lib/sources";
-import type { IngestAdapter, RawItem } from "@/lib/adapters/types";
+import { SOURCE_TIMEOUT_MS, type IngestAdapter, type RawItem } from "@/lib/adapters/types";
 
 /**
  * GitHub REST. Two adapters:
@@ -62,7 +62,7 @@ function headers(): HeadersInit {
 }
 
 async function gh<T>(path: string): Promise<T> {
-  const res = await fetch(`${API}${path}`, { headers: headers(), cache: "no-store" });
+  const res = await fetch(`${API}${path}`, { headers: headers(), cache: "no-store", signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS) });
   if (!res.ok) {
     const remaining = res.headers.get("x-ratelimit-remaining");
     throw new Error(

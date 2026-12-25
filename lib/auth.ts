@@ -1,18 +1,18 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 import { env } from "@/lib/env";
 
+/** Compares digests, so neither the content nor the length of the secret affects the time taken. */
 function safeEqual(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(a), digest(b));
 }
 
 /**
  * Cron routes are public URLs, so they must authenticate. Vercel Cron sends
  * `Authorization: Bearer $CRON_SECRET` automatically when CRON_SECRET is set in the
- * project. Manual runs (and the gstack QA scripts) can pass `?secret=` instead.
+ * project, and manual runs send the same header. Never accept it in the URL: addresses
+ * are kept in server and proxy logs.
  *
  * Fails closed: if CRON_SECRET is unset the route is refused rather than left open.
  */
@@ -20,11 +20,7 @@ export function authorizeCron(request: Request): { ok: true } | { ok: false; rea
   const secret = env.cronSecret;
   if (!secret) return { ok: false, reason: "CRON_SECRET is not configured" };
 
-  const header = request.headers.get("authorization") ?? "";
-  const bearer = header.startsWith("Bearer ") ? header.slice(7) : "";
-  const query = new URL(request.url).searchParams.get("secret") ?? "";
-
-  if (safeEqual(bearer, secret) || safeEqual(query, secret)) return { ok: true };
+  if (safeEqual(request.headers.get("authorization") ?? "", `Bearer ${secret}`)) return { ok: true };
   return { ok: false, reason: "invalid cron credentials" };
 }
 

@@ -31,7 +31,3 @@ export const PILLAR_SLUGS = PILLARS.map((p) => p.slug) as readonly PillarSlug[];
 export function getPillar(slug: string): Pillar | undefined {
   return PILLARS.find((p) => p.slug === slug);
 }
-
-export function pillarName(slug: string): string {
-  return getPillar(slug)?.name ?? slug;
-}

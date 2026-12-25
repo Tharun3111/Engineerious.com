@@ -1,6 +1,6 @@
 import { env } from "@/lib/env";
 import { SOURCE_WEIGHTS } from "@/lib/sources";
-import type { IngestAdapter, RawItem } from "@/lib/adapters/types";
+import { SOURCE_TIMEOUT_MS, type IngestAdapter, type RawItem } from "@/lib/adapters/types";
 
 /**
  * Hugging Face Hub API. Open endpoints — HF_TOKEN is optional and only raises rate
@@ -32,7 +32,7 @@ const RECENT_SCAN_LIMIT = 500;
  *
  *   NSFW / "uncensored" / "abliterated" builds — a brand-safety problem, not a
  *     curation one. `ModdiAdam/Wild_Krea-2-turbo_NSFW` was ranking 9th, one click
- *     from the homepage, on the site Tharun points recruiters at.
+ *     from the homepage.
  *   Tutorial output — `RonnyMaurer255/MyAwesomeModel-TestRepo` and
  *     `XiAT/MyAwesomeModel-TestRepo`, two strangers' copies of the Hub quickstart.
  *   Training checkpoints — `fpadovani/jpn-100mb-after-eng-baseline-ckpt500_seed455`
@@ -128,7 +128,7 @@ async function listModels(params: Record<string, string>): Promise<HfModel[]> {
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   url.searchParams.set("full", "false");
 
-  const res = await fetch(url, { headers: headers(), cache: "no-store" });
+  const res = await fetch(url, { headers: headers(), cache: "no-store", signal: AbortSignal.timeout(SOURCE_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Hugging Face ${url.pathname}: ${res.status} ${res.statusText}`);
   return (await res.json()) as HfModel[];
 }

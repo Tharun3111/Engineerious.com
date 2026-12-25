@@ -488,7 +488,7 @@ function loadHandbookEntries(contentDir: string): HandbookEntry[] {
     for (const file of files) {
       const slug = file.replace(/\.mdx$/, "");
       const fullPath = join(/* turbopackIgnore: true */ directory, file);
-      const sourceName = relative(process.cwd(), fullPath) || fullPath;
+      const sourceName = relative(process.cwd(), fullPath);
       const raw = readFileSync(/* turbopackIgnore: true */ fullPath, "utf8");
       const { data, content } = matter(raw);
       entries.push(
@@ -517,7 +517,7 @@ function loadDefaultHandbookEntries(): HandbookEntry[] {
     for (const file of files) {
       const slug = file.replace(/\.mdx$/, "");
       const fullPath = join(directory, file);
-      const sourceName = relative(process.cwd(), fullPath) || fullPath;
+      const sourceName = relative(process.cwd(), fullPath);
       const raw = readFileSync(fullPath, "utf8");
       const { data, content } = matter(raw);
       entries.push(

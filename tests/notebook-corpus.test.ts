@@ -13,6 +13,7 @@ import {
 import {
   MAX_NOTEBOOK_SEARCH_RESULTS,
   buildNotebookCorpus,
+  extractWritingCitations,
   searchNotebookCorpus,
   type NotebookDocument,
 } from "@/lib/notebook-corpus";
@@ -236,5 +237,40 @@ describe("notebook lexical retrieval", () => {
     expect(first[0].document.id).toBe("concept:hybrid-search");
     expect(first[0].document.citations).toEqual(exact.citations);
     expect(searchNotebookCorpus(documents, "   ")).toEqual([]);
+  });
+
+  it("collects every deliberate link form once, and no broken address", () => {
+    const body = "[A](https://a.dev/1) again [A](https://a.dev/1) <https://b.dev/2> <https://[broken> <a href=\"https://c.dev\">See</a>\n[ref]: https://d.dev/3\n[**](https://e.dev/4) [bad](https://[broken)";
+    expect(extractWritingCitations(body, "https://canon.dev/x").map(({ label, url }) => [label, url])).toEqual([
+      ["A", "https://a.dev/1"], ["e.dev", "https://e.dev/4"], ["b.dev", "https://b.dev/2"], ["ref", "https://d.dev/3"], ["See", "https://c.dev"], ["Canonical publication", "https://canon.dev/x"],
+    ]);
+    expect(extractWritingCitations("plain", "javascript:alert(1)")).toEqual([]);
+  });
+
+  it("cites every section of a Daily, and nothing for an empty one", () => {
+    const cite = (more: object) => {
+      const brief = parsePublishedDailyBrief(makeDailyBrief(more));
+      return corpus({ writing: [], signals: [], handbook: [], daily: [{ ...daily(), brief }] })[0].citations.map(({ label }) => label);
+    };
+    expect(cite({ toolOfTheDay: { name: "Tool", whatItIs: "A small tool for tests.", whenToUse: "Use it when testing things.", sourceUrls: ["https://tool.dev"] } })).toEqual(expect.arrayContaining(["Evaluation boundaries", "Example Model", "Tool", "A reproducible systems paper"]));
+    expect(cite({ oneThingToLearn: null, modelToKnow: null, toolOfTheDay: null, paperWorthKnowing: null })).toHaveLength(3);
+  });
+
+  it("drops duplicates and broken dates, and orders ties the same way every time", () => {
+    const at = "2026-08-24T12:00:00.000Z";
+    const signals = [signal({ itemId: 9, curatedAt: at }), signal({ itemId: 8, curatedAt: at }), signal({ itemId: 8, curatedAt: at }), signal({ itemId: 7, curatedAt: "junk" }), signal({ itemId: 6, sourcePublishedAt: null, curatedAt: at })];
+    const found = corpus({ writing: [writing({ slug: "same-time", date: new Date(at) }), writing({ date: new Date("junk") })], daily: [], signals, handbook: [handbook({ sources: [{ label: "D", publisher: "P", url: "https://d.dev", publishedAt: "2026-08-01", accessedAt: "2026-08-23" }] })] });
+    expect(found.map(({ id }) => id)).toEqual(["signal:6", "signal:8", "signal:9", "writing:same-time", "concept:hybrid-search"]);
+    expect(found.at(-1)!.citations[0].publishedAt).toBe("2026-08-01T00:00:00.000Z");
+    expect(searchNotebookCorpus(found, "reviewed retrieval release").slice(0, 3).map(({ document }) => document.id)).toEqual(["signal:6", "signal:8", "signal:9"]);
+  });
+
+  it("limits how much of a long question or a repeated word counts", () => {
+    const [document] = corpus({ writing: [writing({ title: "echo echo echo echo", body: "echo ".repeat(50) })], daily: [], signals: [], handbook: [] });
+    const [once] = searchNotebookCorpus([document], "echo", Number.NaN);
+    expect(once.score).toBeLessThan(1_000);
+    const words = Array.from({ length: 20 }, (_, i) => `w${i}`).join(" ");
+    expect(searchNotebookCorpus([document], `${words} echo`)).toEqual([]);
+    expect(searchNotebookCorpus([document], "zebra")).toEqual([]);
   });
 });

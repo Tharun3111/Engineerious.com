@@ -17,6 +17,9 @@ export type RawItem = {
   raw?: unknown;
 };
 
+/** Adapters run together, so one source that never answers would hold up the whole run. */
+export const SOURCE_TIMEOUT_MS = 15_000;
+
 export interface IngestAdapter {
   /** Stable identifier, used in logs and the `sources` table. */
   slug: string;
