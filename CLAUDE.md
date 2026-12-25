@@ -35,7 +35,7 @@ BASE_URL=https://preview.vercel.app npm run test:e2e  # against a deployed URL, 
 npm run test:e2e:seed          # fixtures for e2e; needs TEST_DATABASE_URL (local, name ends in _test)
 
 npm run db:generate            # drizzle-kit generate — after editing db/schema.ts
-npm run db:migrate
+npm run db:migrate             # by hand; production deploys run db:deploy themselves
 npm run cron:all               # trigger every ingestion route against BASE_URL (default localhost:3000)
 npm run qa:smoke               # dependency-free deploy gate; run before gstack /qa or e2e
 
@@ -144,6 +144,12 @@ else `drizzle-orm/node-postgres`. Neon's serverless client only speaks Neon's HT
 it cannot reach a local/Docker/any other plain Postgres, which silently fails queries rather than
 erroring at connect time if you bypass this. Local dev against Docker Postgres needs a plain
 `postgresql://` URL (not a neon.tech host) to hit the node-postgres path.
+
+### Production migrations run during the deploy
+
+`vercel.json` runs `npm run db:deploy` (`lib/deploy-migrations.ts`) before the build, on production
+only. A failure stops the deploy. It refuses migrations that remove or rewrite data, because the old
+site still serves during the build: keep migrations additive, or have a person run them.
 
 ### Blog content
 

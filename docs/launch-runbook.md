@@ -10,17 +10,27 @@ Decided 2026-12-24: AI explanations on news stories and the automatic daily edit
 review, always with an AI label. Articles, reviewed Daily Briefs, newsletter sending, social posting,
 and marking anything "verified" stay manual.
 
+## Database migrations
+
+Vercel's build command (`vercel.json`) runs `npm run db:deploy` before every production build. It
+applies all pending files in `db/migrations` in one transaction. If one fails, nothing changes, the
+deploy stops, and the current site stays live. Preview builds never change the database.
+
+The old site keeps serving while the new one builds, so an automatic migration may only add things.
+One that drops, deletes, renames, or changes a column type stops the deploy. Review it, run
+`DATABASE_URL='...' npm run db:migrate; echo "exit $?"` by hand (0 means it worked; the tool erases
+its own success message), then redeploy.
+
 ## AI explanations and the automatic edition
 
-1. Run migration `0012_gifted_inhumans.sql` before deploying this code.
-2. Set `ANTHROPIC_API_KEY` in Vercel. Without it, stories and editions show headlines only.
-3. `/api/cron/edition` runs at 10:00 UTC, after the news cron. Vercel's free plan may start a job up
+1. Set `ANTHROPIC_API_KEY` in Vercel. Without it, stories and editions show headlines only.
+2. `/api/cron/edition` runs at 10:00 UTC, after the news cron. Vercel's free plan may start a job up
    to an hour late, so keep two hours between them. Its response says how many explanations were
    written, rejected, or left waiting, and why. A 502 means the key, credit, or model name is wrong.
-4. `EXPLAIN_DAILY_BUDGET_USD` caps spending per UTC day (default 0.50). `0` turns explanations off.
-5. In `/admin`: hide the AI text on one story, turn all AI text off, and close readers' reports.
+3. `EXPLAIN_DAILY_BUDGET_USD` caps spending per UTC day (default 0.50). `0` turns explanations off.
+4. In `/admin`: hide the AI text on one story, turn all AI text off, and close readers' reports.
    Hiding a story also removes it from past editions. All of these take effect at once.
-6. Reports need `MUTATION_RATE_LIMIT_SECRET`. Without it the form fails closed and points readers
+5. Reports need `MUTATION_RATE_LIMIT_SECRET`. Without it the form fails closed and points readers
    to `/corrections`.
 
 ## Public release boundary
@@ -32,13 +42,11 @@ The launch boundary has two tiers:
 - `/models` publishes automatically. `/api/cron/models` refreshes it from models.dev (MIT) and the
   Arena leaderboard dataset (CC BY 4.0; the credit on every model page is required). A rating
   shows only on an exact name match. If a source fails, the last good data stays and the run
-  reports it: 502 for the catalogue, `ratingsError` for ratings. Migration `0013_lethal_slyde.sql`
-  must run before this code is deployed.
+  reports it: 502 for the catalogue, `ratingsError` for ratings.
 - `/news` publishes automatically. `/api/cron/news` ingests feeds, `lib/story-relevance.ts`
   drops items that are not about AI, and `lib/story-build.ts` groups the rest into stories.
   Pages show a headline, a short attributed excerpt, and links. Hide a story in `/admin` to take
-  it down at once; rejecting an item removes it from its story. Migration
-  `0011_chilly_callisto.sql` must run before this code is deployed.
+  it down at once; rejecting an item removes it from its story.
 - `PUBLIC_RESEARCH_ENABLED` gates `/open-source`, `/submit`, and `/pillars/*`.
   Only the exact value `true` opens them. The default and recommended pre-review
   setting is `false`.
@@ -102,8 +110,8 @@ caller's commit; a non-default isolation setting fails closed.
 The database receives only domain-separated HMAC-SHA256 identity digests. It never receives raw
 client addresses or signup addresses for rate limiting. Generate a stable key with
 `openssl rand -hex 32` and set it as the server-only `MUTATION_RATE_LIMIT_SECRET` in every Vercel Preview and
-Production environment. Apply `db/migrations/0010_bent_susan_delgado.sql` before deploying the
-routes (`npm run db:migrate`). If the key, trusted forwarding address, database, or migration is
+Production environment. `db/migrations/0010_bent_susan_delgado.sql` must be applied before deploying
+the routes; production builds do this themselves, elsewhere use `npm run db:migrate`. If the key, trusted forwarding address, database, or migration is
 unavailable in production, the mutation fails closed. Subscribe still returns its ordinary generic
 success receipt so limiter health and subscriber/opt-out state cannot be enumerated; Submit returns
 429 when limited and 503 when enforcement is unavailable. Keep Vercel's overwritten forwarding
@@ -169,8 +177,8 @@ BASE_URL=https://example.vercel.app npm run test:e2e
 With `PUBLIC_RESEARCH_ENABLED=false`, run smoke QA with `QA_GATE_CLOSED=true` and
 confirm Open Source, Submit, and pillar routes return 404. With the flag set to
 `true`, confirm those three route families return 200 and rerun without
-`QA_GATE_CLOSED`. In both states, confirm News, Models, and Resources return 404;
-Blog, Daily, and Archive return 200; and the sitemap contains none of the always-closed
+`QA_GATE_CLOSED`. In both states, confirm Resources returns 404;
+News, Models, Blog, Daily, and Archive return 200; and the sitemap contains none of the always-closed
 or utility routes. `/daily` appears in the sitemap only after a valid published snapshot exists;
 `/ai` and topic hubs appear only after their reviewed-content thresholds are met. Confirm unknown
 topic slugs return a literal 404 and `/api/search` contains public kinds only.

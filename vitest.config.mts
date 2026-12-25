@@ -83,6 +83,7 @@ export default defineConfig({
         "lib/daily-issues.ts",
         "lib/daily-queries.ts",
         "lib/data-cache.ts",
+        "lib/deploy-migrations.ts",
         "lib/edition-build.ts",
         "lib/editorial-safety.ts",
         "lib/env.ts",
@@ -116,6 +117,7 @@ export default defineConfig({
         "lib/time-gap.ts",
         "lib/write.ts",
         "proxy.ts",
+        "scripts/db-deploy.ts",
       ],
       reporter: ["text", "json-summary"],
       thresholds: {

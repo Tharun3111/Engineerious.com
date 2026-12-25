@@ -49,7 +49,7 @@ added later without changing the formula.
 cp .env.example .env.local     # fill required database, auth, and rate-limit secrets
 npm install
 npm run db:generate            # generate SQL from db/schema.ts
-npm run db:migrate             # apply to Neon
+npm run db:migrate             # apply by hand; production deploys do this themselves
 npm run dev
 ```
 
