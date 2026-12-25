@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildRssXml, escapeXml, type RssEntry } from "@/app/rss.xml/route";
+import { buildRssXml, escapeXml, type RssEntry } from "@/lib/rss";
 
 describe("public RSS distribution", () => {
   it("escapes untrusted fields, sorts by real publication time, and uses permanent URLs", () => {

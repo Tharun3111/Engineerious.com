@@ -1,0 +1,35 @@
+name: Refresh
+
+# Vercel's free plan runs each cron job once a day. This keeps the news fresh in between.
+# It needs the repository secret CRON_SECRET, the same value as in Vercel. Without it, it does nothing.
+on:
+  schedule:
+    # Hourly, away from the top of the hour when GitHub delays jobs most.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+      SITE: https://engineerious.com
+    steps:
+      - name: Fetch and group the news
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::notice::CRON_SECRET is not set, so nothing was refreshed."; exit 0; fi
+          curl --silent --show-error --fail-with-body --max-time 90 --header "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/news"
+      # The first edition of the day is Vercel's, at 10:00 UTC. Later runs explain the
+      # afternoon's news within the same daily AI budget.
+      - name: Explain new stories every third hour from 13:00 UTC
+        run: |
+          case "$(date -u +%H)" in 13|16|19|22) ;; *) exit 0 ;; esac
+          if [ -z "$CRON_SECRET" ]; then exit 0; fi
+          curl --silent --show-error --fail-with-body --max-time 310 --header "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/edition"

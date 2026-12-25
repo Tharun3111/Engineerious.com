@@ -40,9 +40,7 @@ export function shouldCloseResearchPath(pathname: string, enabledValue?: string)
 }
 
 /**
- * Dynamic Server Components can stream a visual not-found boundary after an HTTP
- * 200 status has already been committed. Reject malformed Daily date URLs in the
- * request proxy so the transport status and the rendered page cannot disagree.
+ * Reject malformed Daily date URLs in the request proxy, before any database read.
  * Valid dates still reach the page, where the published-snapshot query decides
  * whether that issue exists.
  */
@@ -62,25 +60,24 @@ export function isInvalidDailyDatePath(pathname: string): boolean {
  * guess or a retired numeric item URL, and must get a real 404 status. */
 export function isInvalidStoryPath(pathname: string): boolean {
   if (pathname === "/news/" || !pathname.startsWith("/news/")) return false;
-  return !/^\/news\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}\/?$/.test(pathname);
+  return !/^\/news\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}(?:\/|\/opengraph-image)?$/.test(pathname);
 }
 
 /** Model pages have named addresses. A bare number is a retired item URL. */
 export function isInvalidModelPath(pathname: string): boolean {
   if (pathname === "/models/" || !pathname.startsWith("/models/")) return false;
-  return !/^\/models\/(?!\d+\/?$)[a-z0-9]+(?:[.-]+[a-z0-9]+)*\/?$/.test(pathname);
+  return !/^\/models\/(?!\d+\/?$)[a-z0-9]+(?:[.-]+[a-z0-9]+)*(?:\/|\/opengraph-image)?$/.test(pathname);
 }
 
 /** Paper pages are addressed by arXiv number. */
 export function isInvalidPaperPath(pathname: string): boolean {
   if (pathname === "/papers/" || !pathname.startsWith("/papers/")) return false;
-  return !/^\/papers\/\d{4}\.\d{4,5}\/?$/.test(pathname);
+  return !/^\/papers\/\d{4}\.\d{4,5}(?:\/|\/opengraph-image)?$/.test(pathname);
 }
 
 /**
  * The topic registry is finite and author-controlled. Reject unknown or nested
- * slugs at the request boundary so they receive a literal 404 even though the
- * app-wide loading boundary streams dynamic pages. Known-but-inactive topics
+ * slugs at the request boundary. Known-but-inactive topics
  * still reach the page, where current public content determines visibility.
  */
 export function isInvalidTopicPath(pathname: string): boolean {

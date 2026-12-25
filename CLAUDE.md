@@ -124,6 +124,15 @@ they are never sent, so do not add them to a request, a URL or analytics. `/api/
 static file for every reader; `rankForReader` (`lib/reader-feed.ts`) orders it in the browser and on
 the server for `/for/[role]`. Roles, their topics and which notes they see are in `lib/roles.ts`.
 
+### Reach: search, feeds, share images and hourly refresh
+
+`/api/search` returns the whole public index, never a result list; `searchItems` (`lib/search.ts`) filters it in
+the browser, so search text is never sent. `lib/feeds.ts` lists every `/rss/<slug>.xml`. Share images
+use `lib/share-card.tsx`. `.github/workflows/refresh.yml` runs the news hourly; edition runs must
+stay after 07:00 UTC, because papers may use only their share of the daily AI budget. Do not add a
+root `app/loading.tsx`: it starts the response early, so missing pages answer 200 instead of 404.
+`e2e/speed.spec.ts` holds the download budget and needs `PLAYWRIGHT_PRODUCTION=true`.
+
 ### Explanations and the daily edition: published without review
 
 `/api/cron/edition` runs `explainStories` (`lib/explain.ts`) and then `buildEdition`

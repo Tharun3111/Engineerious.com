@@ -37,6 +37,9 @@ export default function PrivacyPage() {
           <p className="mt-3 text-[15.5px] leading-7 text-muted">
             The integration accepts pageviews only. Engineerious sends no custom analytics events, search text, newsletter addresses, or account identifiers to analytics.
           </p>
+          <p className="mt-3 text-[15.5px] leading-7 text-muted">
+            To learn whether people come back, your browser stores the date of your last visit. On a later day it sends one extra pageview, <code className="font-mono text-[13px] text-fg">/-/returning</code>, at most once a day. The date itself stays in your browser, and the count does not say who you are or what you read. It is not sent if your browser asks sites not to track you.
+          </p>
         </section>
 
         <section aria-labelledby="privacy-consent" className="py-7">

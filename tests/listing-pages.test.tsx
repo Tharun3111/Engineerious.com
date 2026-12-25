@@ -143,10 +143,10 @@ describe("open-source page", () => {
     const filtered = await openPage({ for: "agents" });
     expect(filtered).toContain("Build agents (30)");
     expect(filtered).toContain('href="/open-source?for=agents&amp;all=1"');
-    expect(filtered.match(/<li class="card/g)).toHaveLength(24);
+    expect(filtered.match(/<li id="project-\d+" class="card/g)).toHaveLength(24);
     expect(await openPage()).toContain('href="/open-source?all=1"');
     const all = await openPage({ all: "1" });
-    expect(all.match(/<li class="card/g)).toHaveLength(31);
+    expect(all.match(/<li id="project-\d+" class="card/g)).toHaveLength(31);
     expect(all).not.toContain("Show all");
     expect(await openPage({ for: "train" })).toContain("Nothing here today.");
     expect(await openPage({ for: "nope" })).toContain("All projects (31)");

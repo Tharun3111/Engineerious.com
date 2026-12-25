@@ -9,14 +9,25 @@ import {
   type HandbookKind,
   type PublishedHandbookEntry,
 } from "@/lib/handbook";
+import { getModels } from "@/lib/model-queries";
+import { labName } from "@/lib/models";
+import { getPapers } from "@/lib/paper-queries";
+import { authorLine } from "@/lib/papers";
 import { getPillar } from "@/lib/pillars";
 import { projects } from "@/lib/projects";
+import { getRepos } from "@/lib/repo-queries";
+import { repoCategoryLabel } from "@/lib/repos";
 import { buildSearchIndex } from "@/lib/search-index";
+import { getTopStories } from "@/lib/story-queries";
+import { storyTopicLabel } from "@/lib/story-topics";
 import { getActiveTopics } from "@/lib/topics";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
+
+/** Every story /news can reach. */
+const STORIES = 500;
 
 const HANDBOOK_LABELS = {
   concept: "Handbook concept",
@@ -70,7 +81,7 @@ function briefKeywords(brief: PublishedDailyBrief): string[] {
  * falling back to drafts, raw ingestion rows, or closed detail routes.
  */
 export async function GET() {
-  const [writing, dailyResult, signalResult, handbook] = await Promise.all([
+  const [writing, dailyResult, signalResult, handbook, stories, catalogue, research, projectList] = await Promise.all([
     settle("Writing", () => getPublishedWritingPosts(), []),
     settle(
       "Daily",
@@ -86,6 +97,11 @@ export async function GET() {
       { signals: [], error: null },
     ),
     settle<PublishedHandbookEntry[]>("Handbook", () => getPublishedHandbookEntries(), []),
+    // These four report their own failures and then return nothing.
+    getTopStories({ limit: STORIES }),
+    getModels(),
+    getPapers(),
+    getRepos(),
   ]);
 
   if (dailyResult.error) reportSourceIssue("Daily", dailyResult.error);
@@ -135,6 +151,34 @@ export async function GET() {
       description: project.summary,
       label: project.status,
       keywords: [project.role, ...project.technologies, ...project.capabilities],
+    })),
+    stories: stories.entries.map(({ story }) => ({
+      slug: story.slug,
+      title: story.title,
+      description: "",
+      label: story.lead.publisher,
+      keywords: [...story.coverage.map(({ publisher }) => publisher), ...story.topics.map((topic) => storyTopicLabel(topic) ?? "")],
+    })),
+    catalogue: catalogue.models.map((model) => ({
+      slug: model.slug,
+      title: model.name,
+      description: "",
+      label: labName(model.lab),
+      keywords: ["AI model"],
+    })),
+    papers: research.papers.map((paper) => ({
+      paperId: paper.id,
+      title: paper.title,
+      description: paper.summary?.inShort ?? "",
+      label: authorLine(paper.authors),
+      keywords: [paper.id, ...paper.authors],
+    })),
+    repos: projectList.repos.map((repo) => ({
+      repoId: repo.id,
+      title: repo.name,
+      description: repo.description,
+      label: repoCategoryLabel(repo.category),
+      keywords: [repo.language ?? "", "open source"],
     })),
     handbook: handbook.map((entry) => ({
       kind: entry.kind,

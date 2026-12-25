@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { MAX_RESULTS, searchItems } from "@/lib/search";
 import type { SearchItem, SearchItemKind } from "@/lib/search-index";
 
 const KIND_LABELS = {
@@ -13,16 +14,16 @@ const KIND_LABELS = {
   project: "Project",
   concept: "Concept",
   framework: "Framework",
-  model: "Model",
+  model: "Model note",
+  story: "News",
+  catalogue: "Model",
+  paper: "Paper",
+  repo: "Open source",
 } satisfies Record<SearchItemKind, string>;
 
-function meaningfulFocusTarget(target: Element | null): target is HTMLElement {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target === document.body || target === document.documentElement) return false;
-  return target.matches(
-    'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]',
-  );
-}
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+const EDITABLE = 'input, textarea, select, [contenteditable="true"], [contenteditable="true"] *';
 
 /**
  * Keyboard-first search. ⌘K / Ctrl+K or "/" opens it from anywhere on the
@@ -52,36 +53,30 @@ export function CommandPalette() {
 
   const close = useCallback(() => {
     setOpen(false);
-    if (loadError) setItems(null);
     window.setTimeout(() => {
       const target = restoreFocusRef.current;
-      if (target?.isConnected) target.focus();
-      else triggerRef.current?.focus();
+      (target?.isConnected ? target : triggerRef.current)?.focus();
     }, 0);
-  }, [loadError]);
+  }, []);
 
   const openPalette = useCallback(() => {
-    restoreFocusRef.current = meaningfulFocusTarget(document.activeElement)
-      ? document.activeElement
-      : triggerRef.current;
+    const focused = document.activeElement;
+    restoreFocusRef.current = focused instanceof HTMLElement && focused.matches(FOCUSABLE) ? focused : triggerRef.current;
     setQuery("");
     setActive(0);
     setLoadError(false);
     setOpen(true);
 
-    if (items === null || loadError) {
+    if (items === null) {
       fetch("/api/search")
         .then((res) => {
           if (!res.ok) throw new Error("Search index unavailable");
           return res.json();
         })
         .then((data: SearchItem[]) => setItems(data))
-        .catch(() => {
-          setItems([]);
-          setLoadError(true);
-        });
+        .catch(() => setLoadError(true));
     }
-  }, [items, loadError]);
+  }, [items]);
 
   useEffect(() => {
     if (!open) return;
@@ -97,12 +92,7 @@ export function CommandPalette() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      const target = event.target as HTMLElement | null;
-      const typing =
-        target?.tagName === "INPUT" ||
-        target?.tagName === "TEXTAREA" ||
-        target?.tagName === "SELECT" ||
-        target?.isContentEditable;
+      const typing = event.target instanceof Element && event.target.matches(EDITABLE);
 
       if ((event.key === "k" || event.key === "K") && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
@@ -119,27 +109,30 @@ export function CommandPalette() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, close, openPalette]);
 
-  const filtered = (items ?? []).filter((item) => {
-    if (!query.trim()) return true;
-    const haystack = [item.title, item.description, item.label, ...item.keywords]
-      .join(" ")
-      .toLocaleLowerCase("en-US");
-    return haystack.includes(query.trim().toLowerCase());
-  });
-  const activeIndex = filtered.length > 0 ? Math.min(active, filtered.length - 1) : 0;
+  const matches = useMemo(() => searchItems(items ?? [], query), [items, query]);
+  const filtered = matches.slice(0, MAX_RESULTS);
+  const activeIndex = Math.max(0, Math.min(active, filtered.length - 1));
+  const optionId = (index: number) => `${listboxId}-option-${index}`;
+
+  function moveTo(index: number) {
+    setActive(index);
+    document.getElementById(optionId(index))?.scrollIntoView({ block: "nearest" });
+  }
 
   function go(item: SearchItem) {
     close();
-    router.push(item.href);
+    // router.push scrolls to an anchor but never matches :target, which marks the row on arrival.
+    if (item.href.includes("#")) window.location.assign(item.href);
+    else router.push(item.href);
   }
 
   function onInputKey(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActive(Math.min(activeIndex + 1, Math.max(filtered.length - 1, 0)));
+      moveTo(Math.max(0, Math.min(activeIndex + 1, filtered.length - 1)));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActive(Math.max(activeIndex - 1, 0));
+      moveTo(Math.max(activeIndex - 1, 0));
     } else if (event.key === "Enter" && filtered[activeIndex]) {
       event.preventDefault();
       go(filtered[activeIndex]);
@@ -148,22 +141,20 @@ export function CommandPalette() {
 
   function trapFocus(event: React.KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "Tab") return;
-    const first = closeRef.current;
-    const last = inputRef.current;
-    if (!first || !last) return;
-
-    if (event.shiftKey && document.activeElement === first) {
+    if (event.shiftKey && document.activeElement === closeRef.current) {
       event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
+      inputRef.current?.focus();
+    } else if (!event.shiftKey && document.activeElement === inputRef.current) {
       event.preventDefault();
-      first.focus();
+      closeRef.current?.focus();
     }
   }
 
-  const activeOptionId = filtered[activeIndex]
-    ? `${listboxId}-option-${activeIndex}`
-    : undefined;
+  const hasResults = filtered.length > 0;
+  let message: string | null = null;
+  if (loadError) message = "Search is unavailable right now. Close this panel and try again.";
+  else if (items === null) message = "Loading search index…";
+  else if (!hasResults) message = `Nothing matches “${query}”.`;
 
   return (
     <>
@@ -171,19 +162,19 @@ export function CommandPalette() {
         ref={triggerRef}
         type="button"
         onClick={openPalette}
-        className="ml-auto flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-rule-strong bg-bg px-3 text-[12px] text-muted transition-colors duration-150 hover:border-accent"
+        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-rule-strong bg-bg text-[12px] lg:px-3 text-muted transition-colors duration-150 hover:border-accent"
         aria-label="Search Engineerious"
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        {/* Full label + kbd hint from sm up; icon-only below that so the nav row
+        {/* Full label + kbd hint from lg up; icon-only below that so the nav row
             wraps on its own terms instead of squeezing this into "S…". */}
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4 sm:hidden" aria-hidden>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4 lg:hidden" aria-hidden>
           <circle cx="9" cy="9" r="6" />
           <path d="m17 17-4.3-4.3" strokeLinecap="round" />
         </svg>
-        <span className="hidden sm:inline">Search entries&hellip;</span>
-        <span className="hidden shrink-0 items-center gap-1 sm:flex">
+        <span className="hidden lg:inline">Search&hellip;</span>
+        <span className="hidden shrink-0 items-center gap-1 lg:flex">
           <span className="kbd">&#8984;</span>
           <span className="kbd">K</span>
         </span>
@@ -211,13 +202,13 @@ export function CommandPalette() {
               id={`${listboxId}-input`}
               ref={inputRef}
               className="cmdk-input"
-              placeholder="Search entries, topics&hellip;"
+              placeholder="Search news, models, papers&hellip;"
               autoComplete="off"
               role="combobox"
               aria-autocomplete="list"
-              aria-expanded="true"
-              aria-controls={listboxId}
-              aria-activedescendant={activeOptionId}
+              aria-expanded={hasResults}
+              aria-controls={hasResults ? listboxId : undefined}
+              aria-activedescendant={hasResults ? optionId(activeIndex) : undefined}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -225,43 +216,36 @@ export function CommandPalette() {
               }}
               onKeyDown={onInputKey}
             />
-            <ul id={listboxId} className="cmdk-list" role="listbox" aria-label="Search results">
-              {items === null ? (
-                <li className="cmdk-empty" role="status">Loading search index&hellip;</li>
-              ) : loadError ? (
-                <li className="cmdk-empty" role="status">
-                  Search is unavailable right now. Close this panel and try again.
-                </li>
-              ) : filtered.length === 0 ? (
-                <li className="cmdk-empty" role="status">No entry matches &ldquo;{query}&rdquo;.</li>
-              ) : (
-                filtered.map((item, i) => (
+            <p className={message ? "cmdk-empty" : "sr-only"} role="status">{message}</p>
+            {hasResults && (
+              <ul id={listboxId} className="cmdk-list" role="listbox" aria-label="Search results">
+                {filtered.map((item, i) => (
                   <li
                     key={item.id}
-                    id={`${listboxId}-option-${i}`}
+                    id={optionId(i)}
                     className="cmdk-item"
                     role="option"
                     aria-selected={i === activeIndex}
                     data-active={i === activeIndex}
-                    onMouseEnter={() => setActive(i)}
+                    // Not mouseenter: that also fires when the arrow keys scroll the list under a still pointer.
+                    onMouseMove={() => setActive(i)}
+                    onClick={() => go(item)}
                   >
-                    <button type="button" tabIndex={-1} onClick={() => go(item)}>
-                      <span className="t">{item.title}</span>
-                      <span className="g">
-                        {KIND_LABELS[item.kind]}
-                        {item.label ? ` · ${item.label}` : ""}
-                      </span>
-                    </button>
+                    <span className="t">{item.title}</span>
+                    <span className="g">
+                      {KIND_LABELS[item.kind]}
+                      {item.label ? ` · ${item.label}` : ""}
+                    </span>
                   </li>
-                ))
-              )}
-            </ul>
+                ))}
+              </ul>
+            )}
             <div className="cmdk-foot">
-              <span>&uarr;&darr; navigate</span>
-              <span>&crarr; open</span>
-              <span>esc close</span>
+              <span className="hint">&uarr;&darr; navigate</span>
+              <span className="hint">&crarr; open</span>
+              <span className="hint">esc close</span>
               <span className="ml-auto" aria-live="polite">
-                {items === null ? "" : `${filtered.length} of ${items.length}`}
+                {items === null ? "" : matches.length > MAX_RESULTS ? `First ${MAX_RESULTS} of ${matches.length}` : `${matches.length} of ${items.length}`}
               </span>
             </div>
           </div>

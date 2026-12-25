@@ -79,6 +79,7 @@ test("role and For you pages fit the screen and pass axe in both themes", async 
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       if (url === "/") await expect(page.getByRole("region", { name: "Top stories for you" })).toBeVisible();
+      if (url === "/you") await expect(page.getByRole("button", { name: "Tech lead" })).toHaveAttribute("aria-pressed", "true");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), url).toBeLessThanOrEqual(0);
       await expectAccessible(page);
     }

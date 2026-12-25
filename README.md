@@ -144,6 +144,10 @@ the project. The same routes can also be driven by an external scheduler with
 Vercel injects that Authorization header automatically for its own cron invocations when
 `CRON_SECRET` is set in the project.
 
+The free Vercel plan runs each job once a day. `.github/workflows/refresh.yml` adds hourly news runs
+and extra edition runs at 13:00, 16:00, 19:00 and 22:00 UTC. It needs a GitHub repository secret named
+`CRON_SECRET` with the same value as in Vercel; without it the workflow does nothing.
+
 ---
 
 ## The repurposing pipeline

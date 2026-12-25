@@ -7,6 +7,10 @@ export const SEARCH_ITEM_KINDS = [
   "concept",
   "framework",
   "model",
+  "story",
+  "catalogue",
+  "paper",
+  "repo",
 ] as const;
 
 export type SearchItemKind = (typeof SEARCH_ITEM_KINDS)[number];
@@ -40,6 +44,11 @@ export type SearchHandbookSource = SearchSourceBase & {
   slug: string;
 };
 
+export type SearchStorySource = SearchSourceBase & { slug: string };
+export type SearchCatalogueSource = SearchSourceBase & { slug: string };
+export type SearchPaperSource = SearchSourceBase & { paperId: string };
+export type SearchRepoSource = SearchSourceBase & { repoId: number };
+
 export type PublicSearchSources = {
   writing: readonly SearchWritingSource[];
   daily: readonly SearchDailySource[];
@@ -47,6 +56,11 @@ export type PublicSearchSources = {
   topics: readonly SearchTopicSource[];
   projects: readonly SearchProjectSource[];
   handbook: readonly SearchHandbookSource[];
+  stories: readonly SearchStorySource[];
+  /** Models in the /models catalogue; the handbook has "model" notes of its own. */
+  catalogue: readonly SearchCatalogueSource[];
+  papers: readonly SearchPaperSource[];
+  repos: readonly SearchRepoSource[];
 };
 
 function cleanKeywords(keywords: readonly string[]): string[] {
@@ -87,6 +101,8 @@ function item(
  */
 export function buildSearchIndex(sources: PublicSearchSources): SearchItem[] {
   const candidates = [
+    // First, because this is also what the palette lists before anything is typed.
+    ...sources.stories.map((source) => item("story", source.slug, `/news/${source.slug}`, source)),
     ...sources.writing.map((source) =>
       item("writing", source.slug, `/blog/${source.slug}`, source),
     ),
@@ -115,6 +131,9 @@ export function buildSearchIndex(sources: PublicSearchSources): SearchItem[] {
         source,
       ),
     ),
+    ...sources.catalogue.map((source) => item("catalogue", source.slug, `/models/${source.slug}`, source)),
+    ...sources.papers.map((source) => item("paper", source.paperId, `/papers/${source.paperId}`, source)),
+    ...sources.repos.map((source) => item("repo", String(source.repoId), `/open-source?all=1#project-${source.repoId}`, source)),
   ];
 
   const seen = new Set<string>();

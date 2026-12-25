@@ -29,6 +29,10 @@ const ROUTES = [
   { path: "/api/reader-feed", contains: '"entries"' },
   { path: "/news/1", expect: 404 },
   { path: "/models/1", expect: 404 },
+  // Well-formed addresses of things that do not exist: a real 404, not a 200 page.
+  { path: "/news/not-a-story-01234567", expect: 404 },
+  { path: "/models/not-a-model", expect: 404 },
+  { path: "/papers/2612.99999", expect: 404 },
   // Placeholder library: unlike the deferred routes below, this stays shut even
   // when PUBLIC_RESEARCH_ENABLED=true.
   { path: "/resources", expect: 404 },
@@ -58,6 +62,10 @@ const ROUTES = [
   { path: "/privacy", contains: "Privacy, in plain language." },
   { path: "/subscribe", newsletter: true },
   { path: "/rss.xml", contains: "<rss" },
+  { path: "/rss/news.xml", contains: "<rss" },
+  { path: "/rss/papers.xml", contains: "<rss" },
+  { path: "/rss/engineer.xml", contains: "<rss" },
+  { path: "/rss/not-a-feed.xml", expect: 404 },
   {
     path: "/sitemap.xml",
     contains: "<urlset",

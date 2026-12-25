@@ -76,7 +76,7 @@ export default async function OpenSourcePage({ searchParams }: Props) {
             {shown.map((repo) => {
               const [owner, project] = repo.name.split("/");
               return (
-                <li key={repo.id} className="card card-hover relative flex min-w-0 flex-col p-5">
+                <li key={repo.id} id={`project-${repo.id}`} className="card card-hover scroll-mt-6 target:border-accent relative flex min-w-0 flex-col p-5">
                   <h3 className="break-words text-[18px] font-semibold leading-snug">
                     <a href={repo.url} target="_blank" rel="noopener noreferrer nofollow" className="after:absolute after:inset-0 after:content-['']">
                       {project} <span aria-hidden="true">↗</span>

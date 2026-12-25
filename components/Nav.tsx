@@ -88,20 +88,15 @@ export function Nav() {
             })}
           </ul>
 
-          <div className="ml-auto hidden items-center gap-2 lg:flex [&>button]:!ml-0">
+          {/* One panel for every width: two would both answer the keyboard shortcut. */}
+          <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-2">
             <CommandPalette />
-            <Link href="/subscribe" className="btn btn-primary btn-sm shrink-0">
+            <Link href="/subscribe" className="btn btn-primary btn-sm !hidden shrink-0 lg:!inline-flex">
               Subscribe
             </Link>
-          </div>
-
-          <div className="ml-auto flex shrink-0 items-center gap-1 lg:hidden">
-            <div className="[&>button]:!ml-0 [&>button]:!min-h-11 [&>button]:!min-w-11 [&>button]:!justify-center [&>button]:!px-0">
-              <CommandPalette />
-            </div>
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-rule-strong bg-surface text-fg"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-md border border-rule-strong bg-surface text-fg"
               aria-expanded={menuOpen}
               aria-controls="mobile-primary-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}

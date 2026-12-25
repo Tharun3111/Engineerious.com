@@ -1,4 +1,4 @@
-import { and, desc, isNull, sql } from "drizzle-orm";
+import { and, desc, gte, isNull, sql } from "drizzle-orm";
 
 import { subscribers } from "@/db/schema";
 import { getDb, type Database } from "@/lib/db";
@@ -47,7 +47,24 @@ export async function countActiveUnsyncedSubscribers(
     .select({ count: sql<number>`count(*)::int` })
     .from(subscribers)
     .where(activeUnsyncedSubscriberPredicate);
-  return row?.count ?? 0;
+  return row.count;
+}
+
+/** How the newsletter is growing. Counts only: no addresses. */
+export async function getSubscriberCounts(now = new Date()): Promise<{ active: number; joinedThisWeek: number } | null> {
+  const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+  try {
+    const [row] = await getDb()
+      .select({
+        active: sql<number>`(count(*) filter (where ${subscribers.unsubscribedAt} is null))::int`,
+        joinedThisWeek: sql<number>`(count(*) filter (where ${gte(subscribers.subscribedAt, weekAgo)}))::int`,
+      })
+      .from(subscribers);
+    return row;
+  } catch (error) {
+    console.error("[subscribers]", error instanceof Error ? error.message : String(error));
+    return null;
+  }
 }
 
 export async function getSubscriberDeliveryQueue(limit = 50): Promise<SubscriberDeliveryQueue> {

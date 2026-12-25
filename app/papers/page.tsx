@@ -5,6 +5,7 @@ import { AiLabel } from "@/components/Explanation";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PaperCredits } from "@/components/PaperCredits";
 import { PaperList } from "@/components/PaperList";
+import { feedAlternate, feedPath } from "@/lib/feeds";
 import { getPapers } from "@/lib/paper-queries";
 import { papersHref, PERIODS, rankPapers, readPaperQuery } from "@/lib/papers";
 
@@ -17,7 +18,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     title: "Popular AI papers",
     description: "The AI research papers people are voting for this week, with links to each paper and its code.",
-    alternates: { canonical: "/papers" },
+    alternates: { canonical: "/papers", types: feedAlternate("papers") },
     // Filters repeat the same papers.
     ...(plain ? {} : { robots: { index: false, follow: true } }),
   };
@@ -68,6 +69,8 @@ export default async function PapersPage({ searchParams }: Props) {
           <PaperList papers={shown} />
         )}
       </section>
+
+      <a href={feedPath("papers")} className="inline-flex min-h-11 items-center text-[14.5px] text-accent underline underline-offset-2">RSS feed</a>
 
       <PaperCredits />
       <NewsletterCTA variant="compact" />

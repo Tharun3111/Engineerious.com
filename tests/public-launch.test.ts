@@ -57,6 +57,11 @@ describe("public launch gate", () => {
     for (const invalid of ["/models/1", "/models/123/", "/models/GPT-6", "/models/a/b", "/models/-a", "/models/a.", "/models/a_b", "/models/%20"]) expect(isInvalidModelPath(invalid), invalid).toBe(true);
   });
 
+  it("lets share images through beside a valid page only", () => {
+    expect([isInvalidStoryPath("/news/a-story-01234567/opengraph-image"), isInvalidModelPath("/models/gpt-9/opengraph-image"), isInvalidPaperPath("/papers/2612.00001/opengraph-image")]).toEqual([false, false, false]);
+    expect([isInvalidStoryPath("/news/opengraph-image"), isInvalidStoryPath("/news/a-story-01234567/other"), isInvalidModelPath("/models/gpt-9/other"), isInvalidPaperPath("/papers/opengraph-image")]).toEqual([true, true, true, true]);
+  });
+
   it("accepts only arXiv numbers as paper pages", () => {
     for (const valid of ["/papers", "/papers/", "/papers/2612.39766", "/papers/2612.39766/", "/papers/0704.0001", "/papersmith/x"]) expect(isInvalidPaperPath(valid), valid).toBe(false);
     for (const invalid of ["/papers/1", "/papers/2612.39766v2", "/papers/2612.39766/x", "/papers/abc", "/papers/%20"]) expect(isInvalidPaperPath(invalid), invalid).toBe(true);

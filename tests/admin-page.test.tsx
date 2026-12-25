@@ -6,7 +6,7 @@ import { makeDailyBrief } from "@/tests/daily-fixtures";
 
 const m = vi.hoisted(() => ({
   digests: vi.fn(), curated: vi.fn(), reports: vi.fn(), post: vi.fn(), stories: vi.fn(), llm: vi.fn(), delivery: vi.fn(), parse: vi.fn(),
-  editor: vi.fn(), legacy: vi.fn(),
+  editor: vi.fn(), legacy: vi.fn(), counts: vi.fn(async (): Promise<unknown> => ({ active: 12, joinedThisWeek: 3 })),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/queries", () => ({
@@ -17,7 +17,7 @@ vi.mock("@/lib/queries", () => ({
 }));
 vi.mock("@/lib/curated-ai-queries", () => ({ getCuratedAiAdminQueue: m.curated }));
 vi.mock("@/lib/newsletter-queries", () => ({ getNewsletterQueue: async () => ({ newsletters: [], error: null }) }));
-vi.mock("@/lib/subscriber-queries", () => ({ getSubscriberDeliveryQueue: async () => ({ subscribers: [], total: 0, error: null }) }));
+vi.mock("@/lib/subscriber-queries", () => ({ getSubscriberDeliveryQueue: async () => ({ subscribers: [], total: 0, error: null }), getSubscriberCounts: m.counts }));
 vi.mock("@/lib/story-queries", () => ({ getAdminStories: m.stories }));
 vi.mock("@/lib/explanation-queries", () => ({ getOpenReports: m.reports }));
 vi.mock("@/lib/content/sync", () => ({ getPostRow: m.post }));
@@ -61,6 +61,9 @@ describe("admin page", () => {
     expect(page).toContain("newsletter delivery: not configured");
     expect(page).not.toContain('role="alert"');
     expect(page).not.toContain("Legacy digest recovery");
+    expect(page).toContain("12 active, 3 joined in the last 7 days");
+    m.counts.mockResolvedValueOnce(null);
+    expect(await html()).toContain("The numbers could not load.");
   });
 
   it("offers a hide button for each published story", async () => {

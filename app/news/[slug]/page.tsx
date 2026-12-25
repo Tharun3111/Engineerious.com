@@ -15,7 +15,7 @@ import { env } from "@/lib/env";
 import { getExplanation } from "@/lib/explanation-queries";
 import { getPaper } from "@/lib/paper-queries";
 import { paperIdFromUrl } from "@/lib/papers";
-import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 import { getStories, getStory } from "@/lib/story-queries";
 import { isStoryTopic, storyTopicLabel } from "@/lib/story-topics";
 import type { StoryView } from "@/lib/stories";
@@ -43,8 +43,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: path },
     // A single link is too thin for search engines; readers can still open it.
     robots: { index: story.publisherCount > 1, follow: true },
-    openGraph: { type: "article", title: story.title, description: describe(story), url: path, publishedTime: story.firstPublishedAt, images: SHARE_IMAGE },
-    twitter: { card: "summary_large_image", title: story.title, description: describe(story), images: SHARE_IMAGE },
+    openGraph: { type: "article", title: story.title, description: describe(story), url: path, publishedTime: story.firstPublishedAt },
+    twitter: { card: "summary_large_image", title: story.title, description: describe(story) },
   };
 }
 

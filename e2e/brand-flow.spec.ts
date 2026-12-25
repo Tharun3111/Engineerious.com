@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { openSearch } from "./helpers";
+
 test("visitor-first public shell has a usable identity, primary navigation, and main heading", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
@@ -142,8 +144,7 @@ test("public search navigates across content kinds and restores keyboard focus",
   await page.goto("/");
   const trigger = page.getByRole("button", { name: "Search Engineerious" });
 
-  await page.keyboard.press("Control+K");
-  const input = page.getByRole("combobox", { name: "Search Engineerious" });
+  const input = await openSearch(page);
   await expect(input).toBeFocused();
   await input.fill("Engineerious");
   await expect(page.getByRole("option").filter({ hasText: "Project" })).toBeVisible();
@@ -151,10 +152,10 @@ test("public search navigates across content kinds and restores keyboard focus",
   await expect(page).toHaveURL(/\/projects\/engineerious$/);
 
   await page.goto("/");
-  await page.keyboard.press("Control+K");
-  await expect(page.getByRole("combobox", { name: "Search Engineerious" })).toBeFocused();
+  await expect(await openSearch(page)).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("visible");
 });
 
 test("unknown topic slugs receive a literal non-indexable 404", async ({ request }) => {

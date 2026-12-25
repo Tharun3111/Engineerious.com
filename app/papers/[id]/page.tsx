@@ -14,7 +14,7 @@ import { StoryFeed } from "@/components/StoryFeed";
 import { env } from "@/lib/env";
 import { getPaper, getPapers } from "@/lib/paper-queries";
 import { arxivUrl, authorLine, isIndexablePaper, paperIdFromUrl, rankPapers, type PaperView } from "@/lib/papers";
-import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 import { getStoriesLinking } from "@/lib/story-queries";
 import { longDate } from "@/lib/time";
 
@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: describe(paper),
     alternates: { canonical: path },
     robots: { index: isIndexablePaper(paper), follow: true },
-    openGraph: { type: "article", title, description: describe(paper), url: path, images: SHARE_IMAGE },
-    twitter: { card: "summary_large_image", title, description: describe(paper), images: SHARE_IMAGE },
+    openGraph: { type: "article", title, description: describe(paper), url: path },
+    twitter: { card: "summary_large_image", title, description: describe(paper) },
   };
 }
 

@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { parsePublishedDailyBrief } from "@/lib/daily-brief";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
+import { makeStory } from "@/tests/explanation-fixtures";
+import { makePaper, makeRepo, makeSummary } from "@/tests/listing-fixtures";
+import { makeModel } from "@/tests/model-fixtures";
 
 const mocks = vi.hoisted(() => ({
   getPublishedWritingPosts: vi.fn(),
@@ -9,8 +12,16 @@ const mocks = vi.hoisted(() => ({
   getEditionList: vi.fn(async (): Promise<unknown> => ({ editions: [], error: null })),
   getCuratedAiCorpus: vi.fn(),
   getPublishedHandbookEntries: vi.fn(),
+  stories: vi.fn(async (): Promise<unknown> => ({ entries: [], error: null })),
+  models: vi.fn(async (): Promise<unknown> => ({ models: [], error: null })),
+  papers: vi.fn(async (): Promise<unknown> => ({ papers: [], error: null })),
+  repos: vi.fn(async (): Promise<unknown> => ({ repos: [], checkedAt: null, error: null })),
 }));
 
+vi.mock("@/lib/story-queries", () => ({ getTopStories: mocks.stories, STORY_CACHE_TAG: "stories" }));
+vi.mock("@/lib/model-queries", () => ({ getModels: mocks.models }));
+vi.mock("@/lib/paper-queries", () => ({ getPapers: mocks.papers }));
+vi.mock("@/lib/repo-queries", () => ({ getRepos: mocks.repos }));
 vi.mock("@/lib/content/blog", () => ({
   getPublishedWritingPosts: mocks.getPublishedWritingPosts,
 }));
@@ -110,6 +121,23 @@ beforeEach(() => {
 });
 
 describe("GET /api/search", () => {
+  it("covers news, models, papers and projects", async () => {
+    const story = makeStory(1, { topics: ["agents", "retired-topic"] });
+    mocks.stories.mockResolvedValueOnce({ entries: [{ story, rankWeight: 3 }], error: null });
+    mocks.models.mockResolvedValueOnce({ models: [makeModel("gpt-9", { name: "GPT 9" })], error: null });
+    mocks.papers.mockResolvedValueOnce({ papers: [makePaper("2612.00001", { summary: makeSummary() }), makePaper("2612.00002")], error: null });
+    mocks.repos.mockResolvedValueOnce({ repos: [makeRepo(7, { language: null }), makeRepo(8)], checkedAt: null, error: null });
+    const index = (await (await GET()).json()) as { id: string; label: string; description: string; keywords: string[] }[];
+    const found = (id: string) => index.find((entry) => entry.id === id)!;
+    expect(index[0]).toMatchObject({ id: `story:${story.slug}`, label: "Outlet 1", keywords: ["Outlet 1", "Agents"] });
+    expect(found("catalogue:gpt-9")).toMatchObject({ title: "GPT 9", label: "OpenAI" });
+    expect(found("paper:2612.00001")).toMatchObject({ description: makeSummary().inShort, label: "Ada One, Ben Two" });
+    expect(found("paper:2612.00002").description).toBe("");
+    expect(found("repo:7")).toMatchObject({ label: "Build agents", keywords: ["open source"] });
+    expect(found("repo:8").keywords).toContain("Python");
+    expect(mocks.stories).toHaveBeenCalledWith({ limit: 500 });
+  });
+
   it("finds an automatic edition by its headlines", async () => {
     mocks.getEditionList.mockResolvedValueOnce({
       editions: [{ date: "2026-12-24", createdAt: "2026-12-24T10:00:00.000Z", storyCount: 4, explainedCount: 4, headlines: ["Quokka 7 is out"] }], error: null,

@@ -47,6 +47,11 @@ The launch boundary has two tiers:
   drops items that are not about AI, and `lib/story-build.ts` groups the rest into stories.
   Pages show a headline, a short attributed excerpt, and links. Hide a story in `/admin` to take
   it down at once; rejecting an item removes it from its story.
+- The news refreshes every hour once the GitHub repository secret `CRON_SECRET` matches the value in
+  Vercel (`.github/workflows/refresh.yml`). Without the secret the workflow does nothing and the news
+  refreshes once a day. Each run wakes the database for a few minutes; if Neon's monthly allowance
+  runs low, change the `cron` line to run less often. GitHub pauses scheduled workflows after 60
+  days without activity in the repository: re-enable it under Actions > Refresh.
 - `/for/[role]` pages publish with the news and ask search engines to index them only once three of
   their stories have AI notes. `/you` is never indexed: it shows what is stored in the visitor's browser.
 - `/papers` publishes automatically. `/api/cron/papers` (07:00 UTC) reads the Hugging Face Papers
@@ -167,6 +172,13 @@ absent.
 - `/rss.xml` contains verified Writing plus one Daily issue per date; automatic editions say so. Publication revalidates
   the feed. Sitemap `lastmod` values come from real publication or curation instants; static pages
   omit the field rather than claiming the deployment time is a content edit.
+- `/rss/<slug>.xml` serves one feed for all news, for papers, for each topic and for each role
+  (`lib/feeds.ts`). AI-written text in a feed is labelled there too. An outage answers 503, so feed
+  readers keep what they have.
+- Share images for stories, models, papers and roles come from `opengraph-image.tsx` beside each page.
+- Return visits are counted as page views of `/-/returning`, at most once per browser per day. The
+  browser keeps the date of its last visit and sends only that page view. Browsers that ask not to be tracked are
+  not counted. Signup numbers are in `/admin`.
 - Base Vercel Web Analytics accepts pageviews only. The client boundary strips query strings and
   fragments, drops `/admin`, and rejects custom events. Search text and newsletter addresses are
   never analytics properties. Keep `/privacy` accurate before adding any new measurement tool.

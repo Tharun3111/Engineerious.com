@@ -29,7 +29,7 @@ import { getNewsletterQueue } from "@/lib/newsletter-queries";
 import { newsletterDeliveryConfigured } from "@/lib/resend";
 import { reviewSchema } from "@/lib/review";
 import { getAdminStories } from "@/lib/story-queries";
-import { getSubscriberDeliveryQueue } from "@/lib/subscriber-queries";
+import { getSubscriberCounts, getSubscriberDeliveryQueue } from "@/lib/subscriber-queries";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +54,7 @@ export default async function AdminPage({ searchParams }: Props) {
     subscriberDelivery,
     adminStories,
     openReports,
+    subscriberCounts,
   ] = await Promise.all([
     getPendingItems(),
     getRepurposeQueue(),
@@ -64,6 +65,7 @@ export default async function AdminPage({ searchParams }: Props) {
     getSubscriberDeliveryQueue(),
     getAdminStories(storySearch),
     getOpenReports(),
+    getSubscriberCounts(),
   ]);
 
   const legacyDigests = pendingDigests.digests.filter((digest) => !digest.dailyDraft);
@@ -171,6 +173,15 @@ export default async function AdminPage({ searchParams }: Props) {
             error={newsletterQueue.error}
           />
         </div>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="text-[15px] font-semibold">Newsletter signups</h2>
+        <p className="mt-1 text-[13px] leading-5 text-muted">
+          {subscriberCounts
+            ? `${subscriberCounts.active} active, ${subscriberCounts.joinedThisWeek} joined in the last 7 days. Return visits are in Vercel Analytics as the page /-/returning.`
+            : "The numbers could not load. Refresh the page to try again."}
+        </p>
       </section>
 
       <section className="card p-5">

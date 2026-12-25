@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { FollowTopic } from "@/components/ReaderChoices";
 import { StoryFeed } from "@/components/StoryFeed";
+import { feedAlternate, feedPath } from "@/lib/feeds";
 import { getStories, type StorySort } from "@/lib/story-queries";
 import { isStoryTopic, STORY_TOPICS, storyTopicLabel, type StoryTopic } from "@/lib/story-topics";
 
@@ -34,7 +35,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   return {
     title: label ? `${label}: AI news` : "AI news",
     description: "AI news grouped by story, with every source in one place.",
-    alternates: { canonical: topic ? newsHref({ topic, sort: "hot" }) : "/news" },
+    alternates: { canonical: topic ? newsHref({ topic, sort: "hot" }) : "/news", types: feedAlternate(topic ?? "news") },
     // Sorted and later pages repeat the same stories in another order.
     ...(sort === "new" || page > 1 ? { robots: { index: false, follow: true } } : {}),
   };
@@ -95,7 +96,12 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
         </nav>
       </div>
 
-      {topic && <FollowTopic key={topic} topic={topic} />}
+      <div className="flex flex-wrap items-start gap-4">
+        {topic && <FollowTopic key={topic} topic={topic} />}
+        <a href={feedPath(topic ?? "news")} className="inline-flex min-h-11 items-center text-[14.5px] text-accent underline underline-offset-2">
+          {label ? `RSS feed for ${label}` : "RSS feed"}
+        </a>
+      </div>
 
       <StoryFeed
         feed={feed}

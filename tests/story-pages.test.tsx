@@ -201,9 +201,10 @@ describe("cards and timeline", () => {
     expect(html).not.toMatch(/<script|<img/);
   });
 
-  it("keeps the share image that its own openGraph would otherwise drop", async () => {
+  it("leaves the share image to the story's own opengraph-image file", async () => {
     const meta = await storyMetadata({ params: Promise.resolve({ slug: "x" }) });
-    expect(meta).toMatchObject({ openGraph: { images: "/opengraph-image" }, twitter: { images: "/opengraph-image" } });
+    expect(meta.openGraph).not.toHaveProperty("images");
+    expect(meta.twitter).not.toHaveProperty("images");
   });
 
   it("claims a gap only between two known publish times", () => {

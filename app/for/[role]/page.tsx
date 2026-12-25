@@ -5,10 +5,10 @@ import { notFound } from "next/navigation";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { RoleToggle } from "@/components/ReaderChoices";
 import { StoryFeed } from "@/components/StoryFeed";
+import { feedAlternate, feedPath } from "@/lib/feeds";
 import { isIndexableRole, notesFor, storiesForRole } from "@/lib/reader-feed";
 import { getReaderFeed } from "@/lib/reader-feed-queries";
 import { getRole, isRoleSlug, ROLES } from "@/lib/roles";
-import { SHARE_IMAGE } from "@/lib/site";
 
 export const revalidate = 300;
 /** Any other address gets a real 404. */
@@ -28,11 +28,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: intro,
-    alternates: { canonical: path },
+    alternates: { canonical: path, types: feedAlternate(slug) },
     // An outage must not tell search engines to drop the page.
     ...(error || isIndexableRole(feed, slug) ? {} : { robots: { index: false, follow: true } }),
-    openGraph: { title, description: intro, url: path, images: SHARE_IMAGE },
-    twitter: { card: "summary_large_image", title, description: intro, images: SHARE_IMAGE },
+    openGraph: { title, description: intro, url: path },
+    twitter: { card: "summary_large_image", title, description: intro },
   };
 }
 
@@ -49,7 +49,10 @@ export default async function RolePage({ params }: Props) {
       <header>
         <h1 className="font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[40px]">AI news for {readers}</h1>
         <p className="mb-5 mt-3 max-w-[62ch] text-[16px] leading-7 text-muted">{intro}</p>
-        <RoleToggle role={slug} />
+        <div className="flex flex-wrap items-start gap-4">
+          <RoleToggle role={slug} />
+          <a href={feedPath(slug)} className="inline-flex min-h-11 items-center text-[14.5px] text-accent underline underline-offset-2">RSS feed</a>
+        </div>
       </header>
 
       <section aria-labelledby="role-stories">

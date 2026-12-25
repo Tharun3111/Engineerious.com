@@ -13,7 +13,7 @@ import { env } from "@/lib/env";
 import { closestRivals, compareHref } from "@/lib/model-choose";
 import { getModel, isIndexableModel } from "@/lib/model-queries";
 import { bestRating, costPerThousand, formatPrice, formatTokens, labName, TASKS, type ModelView, type Task } from "@/lib/models";
-import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
 import { getStories } from "@/lib/story-queries";
 import { longDate } from "@/lib/time";
 
@@ -49,8 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: describe(model),
     alternates: { canonical: path },
     robots: { index: isIndexableModel(model), follow: true },
-    openGraph: { type: "website", title, description: describe(model), url: path, images: SHARE_IMAGE },
-    twitter: { card: "summary_large_image", title, description: describe(model), images: SHARE_IMAGE },
+    openGraph: { type: "website", title, description: describe(model), url: path },
+    twitter: { card: "summary_large_image", title, description: describe(model) },
   };
 }
 

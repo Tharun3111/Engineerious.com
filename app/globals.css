@@ -881,20 +881,13 @@
 }
 
 .cmdk-item {
-  padding: 0;
   border-radius: 6px;
-  cursor: pointer;
-}
-
-.cmdk-item button {
-  width: 100%;
   min-height: 44px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 11px;
   align-items: center;
   padding: 9px 11px;
-  text-align: left;
   cursor: pointer;
 }
 
@@ -914,6 +907,24 @@
   font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--muted);
+}
+
+/* A phone is too narrow for title and label side by side, and has no arrow keys. */
+@media (max-width: 639px) {
+  .cmdk-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .cmdk-item .g {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cmdk-foot .hint {
+    display: none;
+  }
 }
 
 .cmdk-foot {

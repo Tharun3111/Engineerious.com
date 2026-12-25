@@ -78,12 +78,18 @@ function sources(): PublicSearchSources {
         keywords: ["reasoning"],
       },
     ],
+    stories: [{ slug: "a-story-01234567", title: "A story", description: "", label: "Outlet", keywords: ["Agents"] }],
+    // Shares its slug with the handbook note above, and both must stay.
+    catalogue: [{ slug: "example-model", title: "Example Model 2", description: "", label: "Example Lab", keywords: [] }],
+    papers: [{ paperId: "2612.00001", title: "A paper", description: "In short.", label: "Ada One", keywords: ["2612.00001"] }],
+    repos: [{ repoId: 7, title: "acme/tool", description: "Builds agents.", label: "Build agents", keywords: ["Go"] }],
   };
 }
 
 describe("public search index", () => {
   it("normalizes every public content kind with its canonical public href", () => {
     expect(buildSearchIndex(sources())).toEqual([
+      expect.objectContaining({ id: "story:a-story-01234567", kind: "story", href: "/news/a-story-01234567" }),
       expect.objectContaining({
         id: "writing:evals-that-hold-up",
         kind: "writing",
@@ -124,6 +130,9 @@ describe("public search index", () => {
         kind: "model",
         href: "/ai/models/example-model",
       }),
+      expect.objectContaining({ id: "catalogue:example-model", kind: "catalogue", href: "/models/example-model" }),
+      expect.objectContaining({ id: "paper:2612.00001", kind: "paper", href: "/papers/2612.00001" }),
+      expect.objectContaining({ id: "repo:7", kind: "repo", href: "/open-source?all=1#project-7" }),
     ]);
   });
 
@@ -148,7 +157,7 @@ describe("public search index", () => {
   });
 
   it("keeps only normalized public fields and cleans keyword duplicates", () => {
-    const [writing] = buildSearchIndex(sources());
+    const writing = buildSearchIndex(sources()).find(({ kind }) => kind === "writing")!;
     expect(writing).toEqual({
       id: "writing:evals-that-hold-up",
       kind: "writing",
