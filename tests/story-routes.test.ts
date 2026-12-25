@@ -154,11 +154,11 @@ describe("request proxy", () => {
     proxy(new NextRequest(`https://x.dev${path}`, { headers: authorization ? { authorization } : {} }));
 
   it("gives malformed and closed paths a real, unindexed 404", () => {
-    for (const path of ["/news/1", "/daily/nope", "/topics/nope", "/models", "/resources"]) {
+    for (const path of ["/news/1", "/daily/nope", "/topics/nope", "/models/1", "/resources"]) {
       expect(visit(path).status, path).toBe(404);
       expect(visit(path).headers.get("x-robots-tag"), path).toBe("noindex, nofollow");
     }
-    for (const path of ["/news", "/news/story-01234567", "/daily"]) expect(visit(path).status, path).toBe(200);
+    for (const path of ["/news", "/news/story-01234567", "/daily", "/models", "/models/gpt-6.3-astra"]) expect(visit(path).status, path).toBe(200);
   });
 
   it("guards every admin path and fails closed", () => {

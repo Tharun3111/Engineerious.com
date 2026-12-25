@@ -1,19 +1,15 @@
 /**
  * Two tiers, because they answer different questions.
  *
- * CLOSED: not ready, and not re-openable by flipping an env var. /models offered "the
- * tests worth running before you switch" above two strangers' copies of the Hugging
- * Face quickstart. Ingestion keeps running; it stays closed until something curates it.
- * /news was closed for the same reason ("Stop eating Lady Gaga's Oreos") and reopened
- * once lib/story-relevance.ts filtered the feed and lib/story-cluster.ts grouped it.
- *
- * /resources is also closed: it is a set of placeholder cards, not a reader-ready
- * resource library. A launch flag must never make placeholder claims indexable.
+ * CLOSED: not ready, and not re-openable by flipping an env var. /resources is a set of
+ * placeholder cards, not a reader-ready library. A launch flag must never make
+ * placeholder claims indexable. /news and /models were closed while they showed raw
+ * feeds, and reopened as grouped stories and as the lib/model-sync.ts catalogue.
  *
  * DEFERRED: implemented surfaces waiting on a launch decision, gated on
  * PUBLIC_RESEARCH_ENABLED. A deferred route opens only for the exact value "true".
  */
-export const CLOSED_PUBLIC_PREFIXES = ["/models", "/resources"] as const;
+export const CLOSED_PUBLIC_PREFIXES = ["/resources"] as const;
 
 export const DEFERRED_PUBLIC_PREFIXES = [
   "/open-source",
@@ -64,6 +60,12 @@ export function isInvalidDailyDatePath(pathname: string): boolean {
 export function isInvalidStoryPath(pathname: string): boolean {
   if (pathname === "/news/" || !pathname.startsWith("/news/")) return false;
   return !/^\/news\/[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{8}\/?$/.test(pathname);
+}
+
+/** Model pages have named addresses. A bare number is a retired item URL. */
+export function isInvalidModelPath(pathname: string): boolean {
+  if (pathname === "/models/" || !pathname.startsWith("/models/")) return false;
+  return !/^\/models\/(?!\d+\/?$)[a-z0-9]+(?:[.-]+[a-z0-9]+)*\/?$/.test(pathname);
 }
 
 /**

@@ -10,6 +10,7 @@ import {
   isPublishedHandbookEntry,
   type HandbookEntry,
 } from "@/lib/handbook";
+import { getModels, isIndexableModel } from "@/lib/model-queries";
 import { projects } from "@/lib/projects";
 import { getStorySitemap } from "@/lib/story-queries";
 import {
@@ -112,13 +113,14 @@ function loadHandbookSitemapSafely(): HandbookEntry[] {
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = env.siteUrl.replace(/\/$/, "");
-  const [posts, archiveDays, dailyArchive, curatedResult, handbook, stories] = await Promise.all([
+  const [posts, archiveDays, dailyArchive, curatedResult, handbook, stories, catalogue] = await Promise.all([
     getPublishedWritingPosts(),
     getArchiveIndex(),
     getIssueArchive(),
     getCuratedAiCorpus(),
     Promise.resolve().then(loadHandbookSitemapSafely),
     getStorySitemap(),
+    getModels({ keepLastGood: true }),
   ]);
   const dailyEntries = buildDailySitemapEntries(site, dailyArchive.issues);
   const aiEntries = buildAiSitemapEntries(site, posts, curatedResult.signals, handbook);
@@ -168,6 +170,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${site}/news/${story.slug}`,
       lastModified: new Date(story.lastPublishedAt),
       changeFrequency: "daily" as const,
+      priority: 0.6,
+    })),
+    ...(catalogue.models[0] ? [{ url: `${site}/models`, changeFrequency: "daily" as const, priority: 0.9 }] : []),
+    ...catalogue.models.filter(isIndexableModel).map((model) => ({
+      url: `${site}/models/${model.slug}`,
+      changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
     ...dailyEntries,

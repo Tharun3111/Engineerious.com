@@ -69,7 +69,7 @@ test("the 320px shell uses an accessible menu without horizontal overflow", asyn
   await menuButton.click();
   const mobileMenu = page.locator("#mobile-primary-menu");
   await expect(mobileMenu).toBeVisible();
-  for (const label of ["News", "Daily", "Writing", "AI", "About", "Subscribe"]) {
+  for (const label of ["News", "Daily", "Models", "Writing", "AI", "About", "Subscribe"]) {
     await expect(mobileMenu.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 
@@ -79,7 +79,7 @@ test("the 320px shell uses an accessible menu without horizontal overflow", asyn
 });
 
 test("unfinished research surfaces stay closed and non-indexable", async ({ request }) => {
-  for (const path of ["/news/1", "/news/not-a-story", "/models", "/models/1", "/resources"]) {
+  for (const path of ["/news/1", "/news/not-a-story", "/models/1", "/resources"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
     expect(response.headers()["x-robots-tag"], path).toBe("noindex, nofollow");
@@ -125,7 +125,7 @@ test("sitemap never advertises closed or utility routes and follows Daily visibi
   // Whole paths, not substrings: a headline may put "models" in a story address.
   const paths = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
 
-  for (const path of ["/news/1", "/models", "/resources", "/submit"]) expect(paths, path).not.toContain(path);
+  for (const path of ["/news/1", "/models/compare", "/resources", "/submit"]) expect(paths, path).not.toContain(path);
 
   const daily = await request.get("/daily");
   const dailyHtml = await daily.text();

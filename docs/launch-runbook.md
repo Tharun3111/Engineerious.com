@@ -27,9 +27,13 @@ and marking anything "verified" stay manual.
 
 The launch boundary has two tiers:
 
-- `/models` and `/resources` are always closed with a 404 and an
-  `X-Robots-Tag: noindex, nofollow` header. Models is an uncurated raw-feed
-  surface; Resources is placeholder content. An environment flag cannot open them.
+- `/resources` is always closed with a 404 and an `X-Robots-Tag: noindex, nofollow` header. It is
+  placeholder content. An environment flag cannot open it.
+- `/models` publishes automatically. `/api/cron/models` refreshes it from models.dev (MIT) and the
+  Arena leaderboard dataset (CC BY 4.0; the credit on every model page is required). A rating
+  shows only on an exact name match. If a source fails, the last good data stays and the run
+  reports it: 502 for the catalogue, `ratingsError` for ratings. Migration `0013_lethal_slyde.sql`
+  must run before this code is deployed.
 - `/news` publishes automatically. `/api/cron/news` ingests feeds, `lib/story-relevance.ts`
   drops items that are not about AI, and `lib/story-build.ts` groups the rest into stories.
   Pages show a headline, a short attributed excerpt, and links. Hide a story in `/admin` to take

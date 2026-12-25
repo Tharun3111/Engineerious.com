@@ -8,6 +8,7 @@ import { contactHref, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/si
 const EXPLORE = [
   { href: "/news", label: "News" },
   { href: "/daily", label: "Daily" },
+  { href: "/models", label: "Models" },
   { href: "/blog", label: "Writing" },
   { href: "/ai", label: "AI" },
   { href: "/about", label: "About" },

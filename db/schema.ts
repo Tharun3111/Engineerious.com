@@ -17,6 +17,8 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
+import type { ModelChange, ModelRatings, ModelSpec, RatingPoint } from "@/lib/models";
+
 /**
  * Engineerious data model.
  *
@@ -530,6 +532,26 @@ export const siteSettings = pgTable("site_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * AI models people can choose between, refreshed daily by lib/model-sync.ts. History sits
+ * on the row, so a refresh is one statement and a change can never be saved without it.
+ */
+export const models = pgTable("models", {
+  /** Public permalink. Never renamed. */
+  slug: text("slug").primaryKey(),
+  lab: text("lab").notNull(),
+  spec: jsonb("spec").$type<ModelSpec>().notNull(),
+  ratings: jsonb("ratings").$type<ModelRatings>().notNull().default({}),
+  ratedOn: date("rated_on"),
+  /** Newest first. */
+  changes: jsonb("changes").$type<ModelChange[]>().notNull().default([]),
+  ratingHistory: jsonb("rating_history").$type<RatingPoint[]>().notNull().default([]),
+  /** When the source last listed it. A short gap is a fault there, not a retirement. */
+  lastSeen: timestamp("last_seen", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type ModelRow = typeof models.$inferSelect;
 export type Story = typeof stories.$inferSelect;
 export type NewStory = typeof stories.$inferInsert;
 export type Item = typeof items.$inferSelect;

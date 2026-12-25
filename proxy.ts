@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import {
   isInvalidDailyDatePath,
+  isInvalidModelPath,
   isInvalidStoryPath,
   isInvalidTopicPath,
   shouldCloseResearchPath,
@@ -39,6 +40,7 @@ export function proxy(request: NextRequest) {
   if (
     isInvalidDailyDatePath(request.nextUrl.pathname) ||
     isInvalidStoryPath(request.nextUrl.pathname) ||
+    isInvalidModelPath(request.nextUrl.pathname) ||
     isInvalidTopicPath(request.nextUrl.pathname)
   ) {
     return new NextResponse("Not found.", {

@@ -8,13 +8,15 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { asc, eq, like, sql } from "drizzle-orm";
 import { Pool } from "pg";
 
-import { dailyEditions, digests, items, posts, stories, storyExplanations } from "@/db/schema";
+import { dailyEditions, digests, items, models, posts, stories, storyExplanations } from "@/db/schema";
 import { parsePublishedDailyBrief } from "@/lib/daily-brief";
 import { buildStories } from "@/lib/story-build";
 import { urlHash } from "@/lib/dedupe";
+import { syncModels } from "@/lib/model-sync";
 import type { Database } from "@/lib/db";
 import { assertTestDatabase } from "@/lib/test-database";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
+import { fixtureSources, ratingRow, sourceModel } from "@/tests/model-fixtures";
 
 const POST_COUNT = 23; // One more than a page of the archive (20), with room for the pager.
 const DAILY_DATE = "2026-08-25";
@@ -86,6 +88,19 @@ async function seedEdition(db: Database, now: Date) {
   await db.insert(dailyEditions).values({ date, storyIds });
 }
 
+/** Two syncs, so there is a price change to show. */
+async function seedModels(db: Database) {
+  await db.delete(models);
+  const catalogue = (cost: { input: number; output: number }) => ({
+    openai: [sourceModel("gpt-fixture-9", "GPT Fixture 9", { cost })],
+    meta: [sourceModel("muse-fixture-2", "Muse Fixture 2", { cost: { input: 1, output: 2 } })],
+    google: [sourceModel("gemma-fixture-3", "Gemma Fixture 3", { open_weights: true, cost: null })],
+  });
+  const ratings = [ratingRow("GPT Fixture 9 (High)", "openai", 1500), ratingRow("Muse Fixture 2", "meta", 1495), ratingRow("Gemma Fixture 3", "google", 1400)];
+  await syncModels(db, new Date(Date.now() - 24 * HOUR_MS), fixtureSources(catalogue({ input: 4, output: 20 }), ratings));
+  return syncModels(db, new Date(), fixtureSources(catalogue({ input: 2, output: 10 }), ratings));
+}
+
 /** Next keeps cached reads between builds; without this a rebuild shows the old rows. */
 const NEXT_DATA_CACHE = ".next/cache/fetch-cache";
 
@@ -126,7 +141,8 @@ async function main() {
       })
       .onConflictDoNothing();
     const built = await seedStories(db as unknown as Database);
-    console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief and ${built.created} stories ready`);
+    const catalogue = await seedModels(db as unknown as Database);
+    console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief, ${built.created} stories and ${catalogue.models} models ready`);
     rmSync(NEXT_DATA_CACHE, { recursive: true, force: true });
   } finally {
     await pool.end();

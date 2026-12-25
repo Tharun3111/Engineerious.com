@@ -58,7 +58,7 @@ QA workflow and DOM assertions the gate relies on: `gstack/README.md`.
 
 ### Launch gate — the site is deliberately smaller than the codebase
 
-`proxy.ts` always closes `/models` and placeholder `/resources`; it also
+`proxy.ts` always closes placeholder `/resources`; it also
 closes `/open-source`, `/submit`, and `/pillars/*` unless
 `PUBLIC_RESEARCH_ENABLED=true`. Every closed response is a 404 with
 `X-Robots-Tag: noindex, nofollow`. Query and sitemap boundaries mirror the route gate.
@@ -96,6 +96,14 @@ item resurfacing as new.
 live feeds) → upsert into `stories` plus `items.story_id`. Slugs are permanent: never regenerate one.
 Story rank is computed at read time in `lib/story-queries.ts` with the shared `GRAVITY`; nothing is
 stored to go stale. `items.status = 'approved'` is not required for news stories, only not rejected.
+
+### Models at `/models`
+
+`/api/cron/models` calls `syncModels` (`lib/model-sync.ts`), which writes the `models` table in one
+statement; price, limit and rating history live on the row. `lib/model-data.ts` keeps each lab's own
+models only and matches Arena ratings by exact name: an unmatched model shows "Not rated", never a
+guess. Slugs are permanent. The credits in `components/ModelCredits.tsx` are a licence condition.
+Never use OpenRouter data: its terms ban it.
 
 ### Explanations and the daily edition: published without review
 

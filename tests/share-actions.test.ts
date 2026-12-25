@@ -27,7 +27,7 @@ describe("ShareActions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Share" }));
 
     await waitFor(() => expect(share).toHaveBeenCalledWith(props));
-    expect(screen.getByRole("status").textContent).toBe("Shared.");
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Shared."));
   });
 
   it("copies the permanent URL when native sharing is unavailable or fails", async () => {
@@ -38,7 +38,7 @@ describe("ShareActions", () => {
     fireEvent.click(screen.getByRole("button", { name: "Share" }));
 
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(props.url));
-    expect(screen.getByRole("status").textContent).toBe("Link copied.");
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Link copied."));
   });
 
   it("provides encoded email, LinkedIn, and X links without shortening the permalink", () => {

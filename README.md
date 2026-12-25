@@ -13,8 +13,9 @@ Public content surfaces:
 | Daily | `/daily` | Human-reviewed, source-linked structured Daily Brief snapshots |
 | Writing | `/blog` | Verified MDX writing; automated Daily content is excluded |
 | Projects | `/projects` | Repository-backed case studies |
+| Models | `/models` | Catalogue, chooser and comparison from models.dev and Arena ratings |
 
-Raw `/news` and `/models` stay closed even though ingestion continues. `/resources`
+`/resources`
 is always closed while it contains placeholders. `/submit` and pillar
 routes use the same research launch gate as Open Source. Closed content is filtered
 from Archive data and omitted from the sitemap; route middleware is not the only
@@ -270,7 +271,7 @@ Verified by probing every adapter on 2026-08-09:
 - **ai.meta.com/blog has no feed either** — Meta comes in through the `engineering.fb.com`
   ML-applications category feed.
 - **No lab publishes a model-release-only feed.** OpenAI's per-category feeds return 403, so
-  `MODEL_RSS_SOURCES` is intentionally empty and `/models` is Hugging Face driven.
+  `MODEL_RSS_SOURCES` is intentionally empty. `/models` comes from `lib/model-sync.ts`.
 - **arXiv returns a valid but empty feed at weekends.** Zero items from `arxiv-cs-*` on a Saturday
   or Sunday is normal, not an outage.
 - **GitHub repository search has no boolean OR.** `(topic:a OR topic:b)` returns `total_count: 0`

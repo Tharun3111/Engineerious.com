@@ -4,6 +4,7 @@ import {
   isClosedPublicPath,
   isDeferredPublicPath,
   isInvalidDailyDatePath,
+  isInvalidModelPath,
   isInvalidStoryPath,
   isInvalidTopicPath,
   isPublicItemType,
@@ -22,8 +23,7 @@ describe("public launch gate", () => {
 
   it("recognizes exact and nested closed paths", () => {
     expect(isClosedPublicPath("/news")).toBe(false);
-    expect(isClosedPublicPath("/models")).toBe(true);
-    expect(isClosedPublicPath("/models/qwen")).toBe(true);
+    expect(isClosedPublicPath("/models")).toBe(false);
     expect(isClosedPublicPath("/resources")).toBe(true);
     expect(isClosedPublicPath("/resources/eval-checklist")).toBe(true);
     expect(isClosedPublicPath("/about")).toBe(false);
@@ -50,14 +50,13 @@ describe("public launch gate", () => {
     expect(shouldCloseResearchPath("/resources", "false")).toBe(true);
   });
 
-  it("keeps closed routes shut even when the research flag is on", () => {
-    // The whole point of the second tier: PUBLIC_RESEARCH_ENABLED is "true" in
-    // production today, so a flag-gated /models would still be serving 200.
-    expect(shouldCloseResearchPath("/models/qwen", "true")).toBe(true);
+  it("accepts named model pages, and rejects retired item numbers and malformed names", () => {
+    for (const valid of ["/models", "/models/", "/models/compare", "/models/gpt-6.3-astra", "/models/gpt-6.3-astra/", "/models/glm-4.6v", "/modelships/x"]) expect(isInvalidModelPath(valid), valid).toBe(false);
+    for (const invalid of ["/models/1", "/models/123/", "/models/GPT-6", "/models/a/b", "/models/-a", "/models/a.", "/models/a_b", "/models/%20"]) expect(isInvalidModelPath(invalid), invalid).toBe(true);
   });
 
   it("leaves the routes the site actually publishes alone", () => {
-    for (const open of ["/", "/news", "/news/a-story-0a1b2c3d", "/blog", "/blog/some-post", "/about", "/archive", "/subscribe"]) {
+    for (const open of ["/", "/news", "/news/a-story-0a1b2c3d", "/models", "/models/qwen", "/blog", "/blog/some-post", "/about", "/archive", "/subscribe"]) {
       expect(shouldCloseResearchPath(open, "true")).toBe(false);
       expect(shouldCloseResearchPath(open)).toBe(false);
     }

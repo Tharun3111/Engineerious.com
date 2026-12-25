@@ -16,15 +16,12 @@ const baseUrl = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/,
 /** `feed: true` asserts the page rendered populated rows, not an empty/error state. */
 const ROUTES = [
   { path: "/", newsletter: true },
-  // Closed unconditionally via CLOSED_PUBLIC_PREFIXES — not gated on
-  // PUBLIC_RESEARCH_ENABLED, so these must 404 in every environment. They served 200
-  // under promises their own first ten rows broke ("the tests worth running before
-  // you switch" above two copies of the Hub quickstart).
   { path: "/news", contains: "AI news", feed: true },
-  { path: "/models", expect: 404 },
+  { path: "/models", contains: "Which AI model should you use?", feed: true },
+  { path: "/models/compare", contains: "Compare models" },
   // Retired numeric item URLs and guesses; real permalinks end in an 8-character id.
   { path: "/news/1", expect: 404 },
-  { path: "/models/anything", expect: 404 },
+  { path: "/models/1", expect: 404 },
   // Placeholder library: unlike the deferred routes below, this stays shut even
   // when PUBLIC_RESEARCH_ENABLED=true.
   { path: "/resources", expect: 404 },
@@ -59,7 +56,7 @@ const ROUTES = [
     path: "/sitemap.xml",
     contains: "<urlset",
     // Exact pages: a headline may put "models" in a story address.
-    excludes: /<loc>https?:\/\/[^/<]+\/(?:news\/1|models|resources|submit)[/<]/,
+    excludes: /<loc>https?:\/\/[^/<]+\/(?:news\/1|models\/compare|resources|submit)[/<]/,
   },
   { path: "/robots.txt", contains: "Sitemap:" },
   { path: "/admin", expectOneOf: [401, 503] },

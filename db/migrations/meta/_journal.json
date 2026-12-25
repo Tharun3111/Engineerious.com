@@ -92,6 +92,13 @@
       "when": 1798146972574,
       "tag": "0012_gifted_inhumans",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798162608693,
+      "tag": "0013_lethal_slyde",
+      "breakpoints": true
     }
   ]
 }
