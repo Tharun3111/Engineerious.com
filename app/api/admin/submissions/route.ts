@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       url: safeUrl.data,
       urlHash: urlHash(safeUrl.data),
       summary: submission.note,
-      source: hostname(safeUrl.data) || "Submitted",
+      source: hostname(safeUrl.data),
       sourceSlug: "submission",
       sourceWeight,
       points: 0,

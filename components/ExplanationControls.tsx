@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { errorMessage } from "@/lib/error-message";
 import type { OpenReport } from "@/lib/explanation-queries";
 import { REPORT_REASONS } from "@/lib/explanations";
 
@@ -27,7 +28,7 @@ export function ExplanationControls({ enabled, reports }: { enabled: boolean; re
       }
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(errorMessage(cause));
     } finally {
       setBusy(false);
     }

@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 
 import { subscribers } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { getDb, type Database } from "@/lib/db";
 import { upsertContact } from "@/lib/resend";
 
@@ -26,7 +27,7 @@ export type SubscriberSyncResult = {
 };
 
 function describeProviderError(error: unknown): string {
-  return (error instanceof Error ? error.message : String(error))
+  return errorMessage(error)
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, PROVIDER_ERROR_LIMIT);

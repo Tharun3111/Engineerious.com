@@ -2,6 +2,7 @@ import { and, desc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 import { items, type ItemType } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import {
   curatedAiVisibilityPredicate,
   curatedTopicSlugSchema,
@@ -58,7 +59,7 @@ export type CuratedAiAdminResult = {
 };
 
 function describe(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = errorMessage(error);
   console.error("[curated-ai-queries]", message);
   return message;
 }

@@ -21,7 +21,7 @@ export type ArchiveQuery = {
 export const EMPTY_QUERY: ArchiveQuery = { q: "", pillar: "", format: "", year: "" };
 
 export function archiveYears(rows: ArchiveRow[]): number[] {
-  return [...new Set(rows.map((row) => new Date(row.date).getFullYear()))].sort((a, b) => b - a);
+  return [...new Set(rows.map((row) => new Date(row.date).getUTCFullYear()))].sort((a, b) => b - a);
 }
 
 /** Every term must appear in the title, dek, or a tag. Empty fields match all. */
@@ -30,7 +30,7 @@ export function filterArchive(rows: ArchiveRow[], query: ArchiveQuery): ArchiveR
   return rows.filter((row) => {
     if (query.pillar && row.pillar !== query.pillar) return false;
     if (query.format && row.format !== query.format) return false;
-    if (query.year && String(new Date(row.date).getFullYear()) !== query.year) return false;
+    if (query.year && String(new Date(row.date).getUTCFullYear()) !== query.year) return false;
     if (terms.length === 0) return true;
     const haystack = [row.title, row.dek, ...row.tags].join(" ").toLowerCase();
     return terms.every((term) => haystack.includes(term));

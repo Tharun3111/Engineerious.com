@@ -41,6 +41,7 @@ describe("public item link safety", () => {
   it("never makes unsafe legacy item or discussion destinations clickable", () => {
     render(
       React.createElement(Row, {
+        rank: 1,
         item: item({
           url: "data:text/html,payload",
           rawJson: { discussion: "javascript:alert(document.domain)" },
@@ -58,6 +59,7 @@ describe("public item link safety", () => {
   it("keeps validated HTTP(S) source and discussion links available", () => {
     render(
       React.createElement(Row, {
+        rank: 1,
         item: item({ rawJson: { discussion: "https://news.ycombinator.com/item?id=7" } }),
       }),
     );

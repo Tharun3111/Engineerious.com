@@ -86,10 +86,6 @@ export function deriveSourceStatus(urls: readonly string[]): ContentSourceStatus
   return hasPrimary ? "primary" : "secondary";
 }
 
-export function isDigestWriteRetryable(status: DigestStatus): boolean {
-  return status === "generating" || status === "failed";
-}
-
 /** `approved` is accepted only to recover rows stranded by the legacy publish flow. */
 export function isDigestPublishable(status: DigestStatus): boolean {
   return status === "pending_review" || status === "approved";

@@ -6,37 +6,31 @@ const ORIGIN_LABELS: Record<PublishedHandbookEntry["origin"], string> = {
   ai_assisted: "AI-assisted, human owned",
 };
 
+const yesNo = (value?: boolean) => (value === undefined ? undefined : value ? "Yes" : "No");
+
 /**
  * The handbook's signature element: a compact, visible proof record beside the
  * reference it governs. This is deliberately an aside rather than a row of vague
  * trust badges—the reader can inspect who reviewed the entry and every source.
  */
 export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry }) {
-  const modelFacts = entry.modelFacts;
-  const optionalModelFacts = modelFacts
+  const { modelFacts } = entry;
+  const facts = modelFacts
     ? [
-        modelFacts.license !== undefined ? ["License", modelFacts.license] : null,
-        modelFacts.contextWindow !== undefined
-          ? ["Context", `${modelFacts.contextWindow.toLocaleString("en-US")} tokens`]
-          : null,
-        modelFacts.modalities !== undefined
-          ? ["Modalities", modelFacts.modalities.join(", ")]
-          : null,
-        modelFacts.api !== undefined ? ["API", modelFacts.api ? "Yes" : "No"] : null,
-        modelFacts.local !== undefined ? ["Local use", modelFacts.local ? "Yes" : "No"] : null,
-        modelFacts.toolCalling !== undefined
-          ? ["Tool calling", modelFacts.toolCalling ? "Yes" : "No"]
-          : null,
-        modelFacts.structuredOutput !== undefined
-          ? ["Structured output", modelFacts.structuredOutput ? "Yes" : "No"]
-          : null,
-        modelFacts.reasoning !== undefined
-          ? ["Reasoning mode", modelFacts.reasoning ? "Yes" : "No"]
-          : null,
-        modelFacts.fineTuning !== undefined
-          ? ["Fine-tuning", modelFacts.fineTuning ? "Yes" : "No"]
-          : null,
-      ].filter((fact): fact is [string, string] => fact !== null)
+        ["Lab", modelFacts.lab],
+        ["Released", isoDate(modelFacts.releaseDate)],
+        ["Access", modelFacts.accessStatus.replaceAll("_", " ")],
+        ["Openness", modelFacts.openStatus.replaceAll("_", " ")],
+        ["License", modelFacts.license],
+        ["Context", modelFacts.contextWindow && `${modelFacts.contextWindow.toLocaleString("en-US")} tokens`],
+        ["Modalities", modelFacts.modalities?.join(", ")],
+        ["API", yesNo(modelFacts.api)],
+        ["Local use", yesNo(modelFacts.local)],
+        ["Tool calling", yesNo(modelFacts.toolCalling)],
+        ["Structured output", yesNo(modelFacts.structuredOutput)],
+        ["Reasoning mode", yesNo(modelFacts.reasoning)],
+        ["Fine-tuning", yesNo(modelFacts.fineTuning)],
+      ].filter(([, value]) => value !== undefined)
     : [];
 
   return (
@@ -91,19 +85,13 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
         </dl>
       </section>
 
-      {modelFacts ? (
+      {facts.length > 0 ? (
         <section aria-labelledby="handbook-model-facts" className="mt-8">
           <h2 id="handbook-model-facts" className="section-label text-fg">
             Model facts
           </h2>
           <dl className="mt-3 divide-y divide-rule border-y border-rule">
-            {[
-              ["Lab", modelFacts.lab],
-              ["Released", isoDate(modelFacts.releaseDate)],
-              ["Access", modelFacts.accessStatus.replaceAll("_", " ")],
-              ["Openness", modelFacts.openStatus.replaceAll("_", " ")],
-              ...optionalModelFacts,
-            ].map(([label, value]) => (
+            {facts.map(([label, value]) => (
               <div key={label} className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
                 <dt className="section-label">{label}</dt>
                 <dd className="text-[13px] capitalize leading-5 text-fg">{value}</dd>

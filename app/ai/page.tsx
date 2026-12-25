@@ -37,16 +37,13 @@ function loadHandbookSafely(): HandbookEntry[] {
   try {
     return getPublishedHandbookEntries();
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`[ai-desk] Handbook unavailable: ${message}`);
+    console.error("[ai-desk] Handbook unavailable:", error);
     return [];
   }
 }
 
 export function parseRequestedSignalId(value: string | string[] | undefined): number | null {
-  if (typeof value !== "string" || !/^[1-9]\d{0,15}$/.test(value)) return null;
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) ? parsed : null;
+  return typeof value === "string" && /^[1-9]\d{0,8}$/.test(value) ? Number(value) : null;
 }
 
 export function selectAiDisplaySignals<

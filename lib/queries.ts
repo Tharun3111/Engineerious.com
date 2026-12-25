@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 import { digests, items, repurposeJobs, submissions, type Item, type ItemType } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
 import { isPublicItemType } from "@/lib/public-launch";
@@ -23,7 +24,7 @@ export type FeedResult = {
 };
 
 function describe(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = errorMessage(error);
   console.error("[queries]", message);
   return message;
 }

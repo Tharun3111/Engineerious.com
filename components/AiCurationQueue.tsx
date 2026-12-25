@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 
+import { errorMessage } from "@/lib/error-message";
 import {
   CURATED_AI_CATEGORIES,
   CURATED_AI_TOPIC_SLUGS,
@@ -54,7 +55,7 @@ function CurationCard({ item }: { item: CuratedAiAdminRecord }) {
       await action();
       startTransition(() => router.refresh());
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : String(caught));
+      setError(errorMessage(caught));
     } finally {
       setBusy(false);
     }

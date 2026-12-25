@@ -59,7 +59,7 @@ export function Diagram({ spec }: { spec?: DiagramSpec | null }) {
   }, [spec, specKey, reactId]);
 
   const svg = rendered?.key === specKey ? rendered.svg : null;
-  if (!spec || spec.steps.length < 2 || !svg) return null;
+  if (!spec || !svg) return null;
 
   return (
     <div className="max-w-[68ch] border border-rule p-5">

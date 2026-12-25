@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { errorMessage } from "@/lib/error-message";
 
 /** Takes one paper or project off the site, or puts it back. */
 export function ListingControls() {
@@ -24,7 +25,7 @@ export function ListingControls() {
       if (!response.ok) throw new Error(body.error ?? `${response.status} ${response.statusText}`);
       setMessage({ text: `${body.title} is ${action === "hide" ? "off the site" : "back on the site"}.`, failed: false });
     } catch (cause) {
-      setMessage({ text: cause instanceof Error ? cause.message : String(cause), failed: true });
+      setMessage({ text: errorMessage(cause), failed: true });
     } finally {
       setBusy(false);
     }

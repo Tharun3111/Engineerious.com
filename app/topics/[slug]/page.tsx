@@ -6,6 +6,7 @@ import { cache } from "react";
 import { AiSignalList, buildSignalRankIndex } from "@/components/AiSignalList";
 import { EvidenceRail } from "@/components/EvidenceRail";
 import { JsonLd } from "@/components/JsonLd";
+import { errorMessage } from "@/lib/error-message";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { getCuratedAiCorpus } from "@/lib/curated-ai-queries";
 import { env } from "@/lib/env";
@@ -44,7 +45,7 @@ function loadHandbookSafely(): HandbookEntry[] {
   try {
     return getPublishedHandbookEntries();
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error(`[topic-page] Handbook unavailable: ${message}`);
     return [];
   }

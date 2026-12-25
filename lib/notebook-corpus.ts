@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/error-message";
 import type { BlogPost } from "@/lib/content/blog";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { curatedAiSnapshotSchema, type CuratedAiSignal } from "@/lib/curated-ai";
@@ -389,7 +390,7 @@ async function settle<T>(
   try {
     return await load();
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error(`[notebook-corpus] ${source} unavailable: ${message}`);
     return fallback;
   }

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
+import { errorMessage } from "@/lib/error-message";
 import { authorizeCron } from "@/lib/auth";
 import { CURATED_AI_CACHE_TAG } from "@/lib/curated-ai-queries";
 import { getDb } from "@/lib/db";
@@ -53,12 +54,11 @@ export async function GET(request: Request) {
       ageOffsetHours: AGE_OFFSET_HOURS,
       pointsOffset: POINTS_OFFSET,
       windowDays: RESCORE_WINDOW_DAYS,
-      // rowCount's shape differs slightly between the neon-http and node-postgres
-      // drivers (see lib/db.ts) — read it defensively rather than typing around it.
-      rescored: (result as { rowCount?: number }).rowCount ?? null,
+      // Both drivers in lib/db.ts report it, but their shared type does not say so.
+      rescored: (result as { rowCount?: number }).rowCount,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error("[cron/rank]", message);
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }

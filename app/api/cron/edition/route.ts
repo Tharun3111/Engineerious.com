@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
+import { errorMessage } from "@/lib/error-message";
 import { authorizeCron } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { buildEdition, type EditionBuildResult } from "@/lib/edition-build";
@@ -23,7 +24,7 @@ export async function GET(request: Request) {
     try {
       return await run();
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       console.error(`[cron/edition] ${step} failed:`, message);
       errors.push(`${step}: ${message}`);
       return null;

@@ -4,6 +4,8 @@ import { useId, useState } from "react";
 
 type Status = "idle" | "submitting" | "ok" | "error";
 
+const FAILED = "We couldn't add this email. Try again in a few minutes.";
+
 /**
  * Posts to our own /api/subscribe rather than embedding beehiiv's script, so the
  * form works with third-party scripts blocked and /qa can assert on the response.
@@ -32,6 +34,7 @@ export function NewsletterCTA({
     setStatus("submitting");
     setMessage("");
 
+    let error: string | undefined;
     try {
       const res = await fetch("/api/subscribe", {
         method: "POST",
@@ -43,21 +46,17 @@ export function NewsletterCTA({
         error?: string;
       };
 
-      if (!res.ok || !body.ok) {
-        throw new Error(body.error ?? "We couldn't add this email. Try again in a few minutes.");
-      }
-      setStatus("ok");
-      setMessage("Thanks. Your signup request has been received.");
-      setEmail("");
-      setCompany("");
-    } catch (error) {
-      setStatus("error");
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "We couldn't add this email. Try again in a few minutes.",
-      );
+      if (!res.ok || !body.ok) error = body.error || FAILED;
+    } catch {
+      // The browser's own wording ("Failed to fetch") helps nobody.
+      error = FAILED;
     }
+
+    setStatus(error ? "error" : "ok");
+    setMessage(error ?? "Thanks. Your signup request has been received.");
+    if (error) return;
+    setEmail("");
+    setCompany("");
   }
 
   const compact = variant === "compact";

@@ -1,6 +1,7 @@
 import { and, desc, gte, isNull, sql } from "drizzle-orm";
 
 import { subscribers } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { getDb, type Database } from "@/lib/db";
 
 export type SubscriberDeliveryRecord = {
@@ -62,7 +63,7 @@ export async function getSubscriberCounts(now = new Date()): Promise<{ active: n
       .from(subscribers);
     return row;
   } catch (error) {
-    console.error("[subscribers]", error instanceof Error ? error.message : String(error));
+    console.error("[subscribers]", errorMessage(error));
     return null;
   }
 }

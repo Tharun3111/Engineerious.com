@@ -6,6 +6,8 @@ import { SECTIONS } from "@/lib/sections";
 
 type Status = "idle" | "submitting" | "ok" | "error";
 
+const FAILED = "We couldn't submit this link. Try again in a few minutes.";
+
 /** Community submissions land in the moderation queue — nothing goes straight to a feed. */
 export function SubmitForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -19,6 +21,7 @@ export function SubmitForm() {
     setStatus("submitting");
     setMessage("");
 
+    let error: string | undefined;
     try {
       const res = await fetch("/api/submit", {
         method: "POST",
@@ -26,21 +29,14 @@ export function SubmitForm() {
         body: JSON.stringify(data),
       });
       const body = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok || !body.ok) {
-        throw new Error(body.error ?? "We couldn't submit this link. Try again in a few minutes.");
-      }
-
-      setStatus("ok");
-      setMessage("Link submitted for review. Thanks for the tip.");
-      form.reset();
-    } catch (error) {
-      setStatus("error");
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "We couldn't submit this link. Try again in a few minutes.",
-      );
+      if (!res.ok || !body.ok) error = body.error || FAILED;
+    } catch {
+      error = FAILED;
     }
+
+    setStatus(error ? "error" : "ok");
+    setMessage(error ?? "Link submitted for review. Thanks for the tip.");
+    if (!error) form.reset();
   }
 
   const label = "block text-[13px] font-medium";
@@ -109,7 +105,7 @@ export function SubmitForm() {
         <p
           role="status"
           data-submit-status={status}
-          className={`text-[13px] ${status === "error" ? "text-accent-strong" : "text-muted"}`}
+          className={`text-[13px] ${status === "error" ? "text-alarm" : "text-muted"}`}
         >
           {message}
         </p>

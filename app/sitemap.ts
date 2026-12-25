@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { errorMessage } from "@/lib/error-message";
 import { getArchiveIndex } from "@/lib/content/archive";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { getCuratedAiCorpus } from "@/lib/curated-ai-queries";
@@ -101,7 +102,7 @@ function loadHandbookSitemapSafely(): HandbookEntry[] {
   try {
     return getPublishedHandbookEntries();
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error(`[sitemap] Handbook unavailable: ${message}`);
     return [];
   }

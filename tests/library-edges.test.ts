@@ -266,13 +266,13 @@ describe("handbook", () => {
   const parse = (more: object, text = body, kind: "concept" | "model" = "concept") => () => parseHandbookEntry({ frontmatter: front(more), body: text, kind, slug: "an-entry", sourceName: "x.mdx" });
 
   it("rejects contradictions between dates, tags and facts", () => {
-    const facts = { lab: "L", accessStatus: "public", openStatus: "open_weights", modalities: ["text"], api: false };
+    const facts = { lab: "L", releaseDate: "2026-08-01", accessStatus: "public", openStatus: "open_weights", modalities: ["text"], api: false };
     for (const [more, kind] of [
       [{ updatedAt: "2026-08-19T10:00:00.000Z" }, "concept"], [{ reviewedAt: undefined }, "concept"], [{ tags: ["a", "a"] }, "concept"],
       [{ kind: "model", modelFacts: { ...facts, modalities: ["text", "text"] } }, "model"], [{ kind: "model", modelFacts: { ...facts, releaseDate: "2026-09-01" } }, "model"],
     ] as const) expect(parse(more, body, kind), JSON.stringify(more)).toThrow("Invalid handbook frontmatter");
     expect(parse({}, "  \n ")).toThrow("x.mdx: handbook body cannot be empty.");
-    expect(parse({ publishedAt: new Date("2026-08-20T10:00:00Z"), sources: [{ label: "Docs", publisher: "P", url: "https://docs.dev/a", accessedAt: new Date("2026-08-21T00:00:00Z") }] })).not.toThrow();
+    expect(parse({ publishedAt: new Date("2026-08-20T10:00:00Z"), reviewedAt: new Date("2026-08-21T11:00:00Z"), sources: [{ label: "Docs", publisher: "P", url: "https://docs.dev/a", accessedAt: new Date("2026-08-21T00:00:00Z") }] })).not.toThrow();
   });
 
   it("finds published entries in the site's own folder, newest first", async () => {

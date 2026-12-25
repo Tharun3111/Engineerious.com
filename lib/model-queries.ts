@@ -1,4 +1,5 @@
 import { models } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { cachedRead } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import type { ModelChange, ModelView } from "@/lib/models";
@@ -23,7 +24,7 @@ export async function getModels({ keepLastGood = false } = {}): Promise<ModelLis
     return { models: await cachedRead(["models", "index"], MODEL_CACHE_TAG, readModels), error: null };
   } catch (error) {
     if (keepLastGood && shouldFailOnDatabaseError()) throw error;
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error("[model-queries]", message);
     return { models: [], error: message };
   }

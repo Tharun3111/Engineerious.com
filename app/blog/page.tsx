@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { NewsletterCTA } from "@/components/NewsletterCTA";
-import { SectionTabs } from "@/components/SectionTabs";
 import { StatTiles } from "@/components/StatTiles";
 import { WritingArchive } from "@/components/WritingArchive";
 import { toArchiveRow } from "@/lib/content/archive-filter";
@@ -37,7 +36,6 @@ export default async function BlogIndexPage() {
         </p>
       </header>
 
-      <SectionTabs active="/blog" />
 
       <StatTiles posts={posts} />
 

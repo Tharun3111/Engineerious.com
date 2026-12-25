@@ -20,12 +20,11 @@ const bodySchema = z
     id: z.number().int().positive(),
     action: z.enum(["save", "approve", "reject"]),
     draft: z.string().min(1).optional(),
-    scheduledFor: z.iso.datetime().optional(),
   })
   .strict();
 
 /**
- * Launch approval is copy-ready only. It records the human-reviewed LinkedIn copy and
+ * Launch approval is copy-ready only. It records the human-reviewed copy and
  * never contacts a social network. Manual paste is the publication boundary.
  */
 export async function POST(request: Request) {
@@ -36,7 +35,7 @@ export async function POST(request: Request) {
 
   const parsed = bodySchema.safeParse(body.value);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Body must be { id, action, draft?, scheduledFor? }" }, { status: 400 });
+    return NextResponse.json({ error: "Body must be { id, action, draft? }" }, { status: 400 });
   }
 
   const { id, action, draft } = parsed.data;
@@ -45,12 +44,14 @@ export async function POST(request: Request) {
   const [job] = await db.select().from(repurposeJobs).where(eq(repurposeJobs.id, id)).limit(1);
   if (!job) return NextResponse.json({ error: "No such job" }, { status: 404 });
 
-  if (["approved", "scheduled", "published"].includes(job.status)) {
+  // Approved copy is a record: only an explicit rejection reopens it, and nothing reopens what went out.
+  const locked = job.status === "published" || (["approved", "scheduled"].includes(job.status) && action !== "reject");
+  if (locked) {
     if (action === "approve" && job.status === "approved") {
       return NextResponse.json({ ok: true, status: "approved", copyReady: true });
     }
     return NextResponse.json(
-      { error: `Already ${job.status} — reject explicitly before regenerating.` },
+      { error: job.status === "published" ? "Already published." : `Already ${job.status}. Reject it before changing the copy.` },
       { status: 409 },
     );
   }

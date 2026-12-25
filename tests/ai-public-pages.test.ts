@@ -22,7 +22,7 @@ vi.mock("@/lib/handbook", () => ({
   getPublishedHandbookEntries: mocks.getPublishedHandbookEntries,
 }));
 
-import AiDeskPage, { generateMetadata as generateAiMetadata } from "@/app/ai/page";
+import AiDeskPage, { generateMetadata as generateAiMetadata, parseRequestedSignalId } from "@/app/ai/page";
 import TopicPage, {
   generateMetadata as generateTopicMetadata,
 } from "@/app/topics/[slug]/page";
@@ -140,6 +140,33 @@ describe("public AI desk", () => {
     expect(html).not.toContain("Frameworks");
     expect(html).not.toContain("Model notes");
     expect(html).not.toContain('href="/models/');
+  });
+});
+
+describe("AI desk details", () => {
+  it("survives an unreadable handbook and counts in the singular", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.getPublishedWritingPosts.mockResolvedValue([]);
+    mocks.getCuratedAiCorpus.mockResolvedValue({ signals: [signal(1, [])], error: null });
+    mocks.getPublishedHandbookEntries.mockImplementation(() => { throw new Error("disk"); });
+    expect(await renderPage(AiDeskPage)).toContain("1 public item<");
+    expect(errorSpy).toHaveBeenCalledWith("[ai-desk] Handbook unavailable:", expect.any(Error));
+    errorSpy.mockRestore();
+  });
+
+  it("counts handbook references and signals per topic", async () => {
+    mocks.getPublishedWritingPosts.mockResolvedValue([]);
+    mocks.getCuratedAiCorpus.mockResolvedValue({ signals: [signal(1, ["rag"])], error: null });
+    mocks.getPublishedHandbookEntries.mockReturnValue([handbook(["rag"])]);
+    const text = async () => (await renderPage(AiDeskPage)).replace(/<[^>]*>/g, "");
+    expect(await text()).toMatch(/0 writing · 1 signal · 1 handbook reference(?!s)/);
+    mocks.getPublishedHandbookEntries.mockReturnValue([handbook(["rag"]), { ...handbook(["rag"]), slug: "second" }]);
+    expect(await text()).toContain("2 handbook references");
+  });
+
+  it("accepts only a plain item number as a requested signal", () => {
+    expect([undefined, ["1"], "0", "-1", "1.5", "1e3", "9999999999", "x"].map(parseRequestedSignalId)).toEqual(Array(8).fill(null));
+    expect(parseRequestedSignalId("42")).toBe(42);
   });
 });
 

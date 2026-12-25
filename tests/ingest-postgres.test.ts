@@ -58,6 +58,7 @@ describe("rows", () => {
     const [plain, list] = prepareIngestRows([raw(1, { points: undefined }), raw(2, { raw: ["a"] })], now);
     expect(plain).toMatchObject({ points: 0, summary: null, author: null, rawJson: null });
     expect(list.rawJson).toEqual(["a"]);
+    expect(prepareIngestRows([raw(4, { raw: { stars: 1 } })], now)[0].rawJson).toEqual({ stars: 1 });
     const [safe] = prepareIngestRows([raw(3, { raw: { discussion: " https://hn.dev/1 " } })], now);
     expect(safe.rawJson).toEqual({ discussion: "https://hn.dev/1" });
   });

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { errorMessage } from "@/lib/error-message";
 import { ossAdapters } from "@/lib/adapters";
 import { authorizeCron } from "@/lib/auth";
 import { expireNow } from "@/lib/data-cache";
@@ -22,7 +23,7 @@ export async function GET(request: Request) {
     runIngest(ossAdapters()),
     syncRepos(getDb()).catch((error: unknown) => {
       console.error("[repo-sync]", error);
-      return { error: error instanceof Error ? error.message : String(error) };
+      return { error: errorMessage(error) };
     }),
   ]);
   expireNow([FEED_CACHE_TAG, REPO_CACHE_TAG], ["/sitemap.xml"]);

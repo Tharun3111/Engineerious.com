@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { and, desc, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 
 import { items, siteSettings, stories, storyExplanations } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { refundSpend, reserveSpend } from "@/lib/ai-budget";
 import type { Database } from "@/lib/db";
 import { env } from "@/lib/env";
@@ -147,7 +148,7 @@ export async function explainStories(db: Database, { now = new Date(), deadline 
         }
       } catch (error) {
         result.errors += 1;
-        result.error = error instanceof Error ? error.message : String(error);
+        result.error = errorMessage(error);
         console.error(`[explain] story ${next.storyId}:`, result.error);
         // A bad key or an empty balance fails every story the same way.
         if (error instanceof ExplainSetupError) result.status = "failed";

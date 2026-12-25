@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { errorMessage } from "@/lib/error-message";
 import type { AdminStory } from "@/lib/story-queries";
 
 /** News publishes without review, so this is the way to take a story down. */
@@ -26,7 +27,7 @@ export function StoryQueue({ stories, emptyMessage }: { stories: AdminStory[]; e
       }
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(errorMessage(cause));
     } finally {
       setBusyId(null);
     }

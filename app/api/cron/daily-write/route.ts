@@ -1,7 +1,8 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, lte, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { digests, posts, researchRuns, stockQuotes as stockQuotesTable } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { authorizeCron } from "@/lib/auth";
 import { assertNoFabricatedExperience } from "@/lib/content/frontmatter";
 import {
@@ -15,9 +16,7 @@ import {
 } from "@/lib/daily-write-recovery";
 import { getDb } from "@/lib/db";
 import {
-  assertUrlsAllowed,
   deriveSourceStatus,
-  isDigestWriteRetryable,
 } from "@/lib/editorial-safety";
 import { reviewDaily, reviewDailyBrief } from "@/lib/review";
 import { parseStoredFindings, type Finding } from "@/lib/research";
@@ -40,10 +39,8 @@ const NO_PILLAR = "none";
 type ClaimResult =
   | {
       ok: true;
-      digestId: number;
+      digest: typeof digests.$inferSelect;
       findings: Finding[];
-      existingSlug: string | null;
-      existingDailyDraft: unknown | null;
       recoveryMode: DailyWriteRecoveryMode;
     }
   | { ok: false; reason: string };
@@ -63,7 +60,7 @@ async function claimDigestForWrite(db: ReturnType<typeof getDb>, date: string): 
   // harmless skipped invocation.
   const recoveryMode = selectDailyWriteRecovery({
     blogPostSlug: digest.blogPostSlug,
-    dailyDraft: digest.dailyDraft ?? null,
+    dailyDraft: digest.dailyDraft,
   });
 
   const [run] = await db.select().from(researchRuns).where(eq(researchRuns.digestId, digest.id)).limit(1);
@@ -75,7 +72,7 @@ async function claimDigestForWrite(db: ReturnType<typeof getDb>, date: string): 
   } catch (error) {
     return {
       ok: false,
-      reason: error instanceof Error ? error.message : "stored research findings are invalid",
+      reason: errorMessage(error),
     };
   }
   if (findings.length === 0) {
@@ -102,37 +99,20 @@ async function claimDigestForWrite(db: ReturnType<typeof getDb>, date: string): 
     const [reclaimed] = await db
       .update(digests)
       .set({ status: "writing", error: "reclaimed from stale writing state", updatedAt: new Date() })
-      .where(and(eq(digests.id, digest.id), eq(digests.status, "writing"), sql`${digests.updatedAt} <= ${staleBefore}`))
+      .where(and(eq(digests.id, digest.id), eq(digests.status, "writing"), lte(digests.updatedAt, staleBefore)))
       .returning({ id: digests.id });
     if (!reclaimed) return { ok: false, reason: `lost the race to reclaim ${date}` };
-    return {
-      ok: true,
-      digestId: reclaimed.id,
-      findings,
-      existingSlug: digest.blogPostSlug,
-      existingDailyDraft: digest.dailyDraft ?? null,
-      recoveryMode,
-    };
+    return { ok: true, digest, findings, recoveryMode };
   }
 
-  if (isDigestWriteRetryable(digest.status)) {
-    const [claimed] = await db
-      .update(digests)
-      .set({ status: "writing", error: null, updatedAt: new Date() })
-      .where(and(eq(digests.id, digest.id), eq(digests.status, digest.status)))
-      .returning({ id: digests.id });
-    if (!claimed) return { ok: false, reason: `lost the race to claim ${date}` };
-    return {
-      ok: true,
-      digestId: claimed.id,
-      findings,
-      existingSlug: digest.blogPostSlug,
-      existingDailyDraft: digest.dailyDraft ?? null,
-      recoveryMode,
-    };
-  }
-
-  return { ok: false, reason: `digest #${digest.id} for ${date} in unexpected status: ${digest.status}` };
+  // Only `generating` and `failed` are left: both can be claimed straight away.
+  const [claimed] = await db
+    .update(digests)
+    .set({ status: "writing", error: null, updatedAt: new Date() })
+    .where(and(eq(digests.id, digest.id), eq(digests.status, digest.status)))
+    .returning({ id: digests.id });
+  if (!claimed) return { ok: false, reason: `lost the race to claim ${date}` };
+  return { ok: true, digest, findings, recoveryMode };
 }
 
 export async function GET(request: Request) {
@@ -146,15 +126,13 @@ export async function GET(request: Request) {
   try {
     claim = await claimDigestForWrite(db, date);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error(`[cron/daily-write] ${date}: ${message}`);
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
   if (!claim.ok) return NextResponse.json({ ok: true, skipped: claim.reason });
-  const { digestId, findings, recoveryMode } = claim;
-  const sourceStatus = deriveSourceStatus(findings.flatMap((finding) => finding.sourceUrls));
-
-  let writeCompleted = Boolean(claim.existingSlug) || claim.existingDailyDraft !== null;
+  const { digest, findings, recoveryMode } = claim;
+  const digestId = digest.id;
 
   try {
     const stockRows = await db.select().from(stockQuotesTable).where(eq(stockQuotesTable.date, date));
@@ -175,7 +153,7 @@ export async function GET(request: Request) {
       if (recoveryMode === "resume_structured") {
         // The paid WRITE call already completed. Strict parsing makes a damaged
         // checkpoint fail closed; never ask the model to silently replace it.
-        dailyDraft = parseDailyBriefDraft(claim.existingDailyDraft);
+        dailyDraft = parseDailyBriefDraft(digest.dailyDraft);
       } else {
         dailyDraft = await writeDailyBrief({ findings, stockQuotes: quotes, date });
 
@@ -201,7 +179,6 @@ export async function GET(request: Request) {
         if (!checkpointed) {
           throw new Error(`Lost ownership while checkpointing Daily draft for ${date}`);
         }
-        writeCompleted = true;
       }
 
       const review = await reviewDailyBrief({ draft: dailyDraft, findings });
@@ -247,60 +224,41 @@ export async function GET(request: Request) {
     }
 
     // Legacy recovery only: new invocations never create a post or email body.
-    const slug = claim.existingSlug!;
-    let draft: WriteOutput;
-
-    {
-      // Resuming after a prior REVIEW-stage failure — legacy WRITE already ran and
-      // was paid for; reload it instead of generating a second draft.
-      const [existingPost] = await db.select().from(posts).where(eq(posts.slug, slug)).limit(1);
-      if (!existingPost || !existingPost.body) {
-        throw new Error(`Digest #${digestId} points at post "${slug}" but no such post/body exists`);
-      }
-      assertNoFabricatedExperience(
-        { title: existingPost.title, dek: existingPost.dek ?? "", origin: "ai_generated" },
-        existingPost.body,
-        `posts/${slug} (DB-native daily draft)`,
-      );
-      draft = {
-        title: existingPost.title,
-        dek: existingPost.dek ?? "",
-        body: existingPost.body,
-        // tldr/keyFacts/relevantTickers/diagram reconstructed from the same reloaded
-        // row — a resumed run must not feed undefined into anything downstream that
-        // reads these (e.g. REVIEW stage fact-checking) as if that were the real
-        // content.
-        tldr: existingPost.tldr ?? "",
-        keyFacts: (existingPost.keyFacts as string[] | null) ?? [],
-        relevantTickers: (existingPost.relevantTickers as string[] | null) ?? [],
-        diagram: existingPost.diagram ?? undefined,
-        tags: (existingPost.tags as string[] | null) ?? [],
-        pillarSlug: existingPost.pillar === NO_PILLAR ? null : (existingPost.pillar as WriteOutput["pillarSlug"]),
-        // Highlights aren't persisted on posts. Reconstruct them from retained
-        // findings, never from a generated or internal URL, so a REVIEW retry is
-        // recoverable without weakening the source allowlist.
-        emailHighlights: findings.slice(0, 6).map((finding) => ({
-          title: finding.title,
-          oneLiner: finding.summary,
-          url: finding.sourceUrls[0],
-        })),
-      };
-      await db
-        .update(posts)
-        .set({ sourceStatus, updatedAt: new Date() })
-        .where(eq(posts.slug, slug));
+    // Legacy WRITE already ran and was paid for: reload its post, never write a second.
+    const slug = digest.blogPostSlug!;
+    const [existingPost] = await db.select().from(posts).where(eq(posts.slug, slug)).limit(1);
+    if (!existingPost?.body) {
+      throw new Error(`Digest #${digestId} points at post "${slug}" but no such post/body exists`);
     }
-
-    // Deterministic check, not an LLM's judgment call: every highlight URL must be
-    // one of the real finding sourceUrls actually supplied. A hallucinated or
-    // malformed URL here would otherwise reach a real subscriber inbox as a live link.
-    const realUrls = new Set(findings.flatMap((f) => f.sourceUrls));
-    assertUrlsAllowed(
-      draft.emailHighlights.map((highlight) => highlight.url),
-      [...realUrls],
-      "WRITE email highlights",
+    const dek = existingPost.dek ?? "";
+    assertNoFabricatedExperience(
+      { title: existingPost.title, dek, origin: "ai_generated" },
+      existingPost.body,
+      `posts/${slug} (DB-native daily draft)`,
     );
-    const safeHighlights = draft.emailHighlights;
+    const draft: WriteOutput = {
+      title: existingPost.title,
+      dek,
+      body: existingPost.body,
+      // Rebuilt from the stored row, so REVIEW checks the real content.
+      tldr: existingPost.tldr ?? "",
+      keyFacts: (existingPost.keyFacts as string[] | null) ?? [],
+      relevantTickers: (existingPost.relevantTickers as string[] | null) ?? [],
+      diagram: existingPost.diagram ?? undefined,
+      tags: (existingPost.tags as string[] | null) ?? [],
+      pillarSlug: existingPost.pillar === NO_PILLAR ? null : (existingPost.pillar as WriteOutput["pillarSlug"]),
+      // Highlights aren't stored on posts. They come only from saved findings, so every
+      // link in the email is a real source and never a generated one.
+      emailHighlights: findings.slice(0, 6).map((finding) => ({
+        title: finding.title,
+        oneLiner: finding.summary,
+        url: finding.sourceUrls[0],
+      })),
+    };
+    await db
+      .update(posts)
+      .set({ sourceStatus: deriveSourceStatus(findings.flatMap((finding) => finding.sourceUrls)), updatedAt: new Date() })
+      .where(eq(posts.slug, slug));
 
     const review = await reviewDaily({ draft, findings });
 
@@ -310,14 +268,14 @@ export async function GET(request: Request) {
       title: draft.title,
       dek: draft.dek,
       postUrl,
-      highlights: safeHighlights,
+      highlights: draft.emailHighlights,
       stockQuotes: quotes,
     });
 
     await db
       .update(digests)
       .set({ status: "pending_review", emailHtml, reviewReport: review, error: null, updatedAt: new Date() })
-      .where(eq(digests.id, digestId));
+      .where(and(eq(digests.id, digestId), eq(digests.status, "writing")));
 
     return NextResponse.json({
       ok: true,
@@ -327,8 +285,7 @@ export async function GET(request: Request) {
       title: draft.title,
       wordCount: draft.body.split(/\s+/).length,
       pillarSlug: draft.pillarSlug,
-      highlightsCount: safeHighlights.length,
-      highlightsDropped: draft.emailHighlights.length - safeHighlights.length,
+      highlightsCount: draft.emailHighlights.length,
       review: {
         groundingViolations: review.groundingViolations.length,
         voiceViolations: review.voiceViolations.length,
@@ -337,16 +294,17 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.error(`[cron/daily-write] ${date}: ${message} (writeCompleted=${writeCompleted})`);
-    // Always 'failed', regardless of writeCompleted. This update never touches
+    const message = errorMessage(error);
+    console.error(`[cron/daily-write] ${date}: ${message}`);
+    // Always 'failed'. This update never touches
     // dailyDraft or the legacy blogPostSlug, so either checkpoint survives. A failed
     // status permits an immediate REVIEW retry without waiting for the stale-writing
     // window and, critically, without paying for WRITE again.
     await db
       .update(digests)
       .set({ status: "failed", error: message, updatedAt: new Date() })
-      .where(eq(digests.id, digestId))
+      // Only while the run still owns the day: a person's rejection must stay a rejection.
+      .where(and(eq(digests.id, digestId), eq(digests.status, "writing")))
       .catch((updateError) => console.error("[cron/daily-write] could not record failure:", updateError));
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }

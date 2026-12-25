@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { notInArray } from "drizzle-orm";
 
 import { repurposeJobs, type Platform } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { getDb } from "@/lib/db";
 import { env } from "@/lib/env";
 import { complete, PRAGMATIC_PRACTITIONER } from "@/lib/llm";
@@ -29,8 +30,10 @@ function template(platform: Platform): string {
   return readFileSync(join(PROMPT_DIR, `${platform}.md`), "utf8");
 }
 
-function render(tpl: string, vars: Record<string, string>): string {
-  return tpl.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? "");
+type PromptVars = Record<"title" | "dek" | "pillar" | "url" | "body", string>;
+
+function render(tpl: string, vars: PromptVars): string {
+  return tpl.replace(/\{\{(title|dek|pillar|url|body)\}\}/g, (_, key: keyof PromptVars) => vars[key]);
 }
 
 export function postUrl(slug: string): string {
@@ -90,7 +93,7 @@ export async function repurpose(
 
         return { platform, ok: true };
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         console.error(`[repurpose] ${post.slug}/${platform}:`, message);
         return { platform, ok: false, error: message };
       }

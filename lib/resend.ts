@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { errorMessage } from "@/lib/error-message";
 import { env } from "@/lib/env";
 
 const RESEND_API = "https://api.resend.com";
@@ -91,7 +92,7 @@ async function resendJson<T>(input: {
     });
     bodyText = await response.text();
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
+    const reason = errorMessage(error);
     throw new ResendRequestError(`Resend ${input.path} did not return a response: ${reason}`, {
       ambiguous: input.mutation,
     });

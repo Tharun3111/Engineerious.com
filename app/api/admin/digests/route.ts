@@ -21,6 +21,7 @@ import {
 } from "@/lib/daily-publish";
 import { DAILY_BRIEF_CACHE_TAG } from "@/lib/daily-queries";
 import { getDb } from "@/lib/db";
+import { errorMessage } from "@/lib/error-message";
 import { buildDigestPublishStatement } from "@/lib/digest-publish";
 import {
   assertUrlsAllowed,
@@ -77,8 +78,25 @@ function conflict(error: string, currentVersion?: number) {
   );
 }
 
-function describeValidation(error: unknown): string {
-  return error instanceof Error ? error.message : "The Daily Brief failed validation.";
+/** Another session changed the row between our read and our write. */
+async function movedOn(db: ReturnType<typeof getDb>, id: number, advice: string) {
+  const [row] = await db
+    .select({ draftVersion: digests.draftVersion })
+    .from(digests)
+    .where(eq(digests.id, id))
+    .limit(1);
+  return staleRevision(row?.draftVersion, advice);
+}
+
+function staleRevision(revision: number | undefined, advice: string) {
+  return conflict(`This draft changed in another session (current revision ${revision ?? "unknown"}). ${advice}`, revision);
+}
+
+function takeConfirmed(digest: typeof digests.$inferSelect, myTake: string): boolean {
+  return (
+    Boolean(digest.myTakeConfirmedAt && digest.myTakeConfirmedBy) &&
+    digest.myTakeConfirmedHash === myTakeContentHash(myTake)
+  );
 }
 
 function assertDailyIntegrity(draft: DailyBriefDraft, findings: Finding[], label: string): void {
@@ -129,10 +147,7 @@ async function rejectDigest(
     return NextResponse.json({ ok: true, status: "rejected", idempotent: true });
   }
   if (expectedVersion !== undefined && digest.draftVersion !== expectedVersion) {
-    return conflict(
-      `This draft changed in another session (current revision ${digest.draftVersion}). Reload before rejecting.`,
-      digest.draftVersion,
-    );
+    return staleRevision(digest.draftVersion, "Reload before rejecting.");
   }
 
   const conditions = [eq(digests.id, digest.id), eq(digests.status, "pending_review")];
@@ -153,12 +168,9 @@ async function rejectDigest(
   if (terminal?.status === "rejected") {
     return NextResponse.json({ ok: true, status: "rejected", idempotent: true });
   }
-  return conflict(
-    terminal?.draftVersion !== expectedVersion
-      ? `This draft changed in another session (current revision ${terminal?.draftVersion ?? "unknown"}). Reload before rejecting.`
-      : "Digest is not pending review (already actioned?).",
-    terminal?.draftVersion,
-  );
+  return expectedVersion !== undefined && terminal?.draftVersion !== expectedVersion
+    ? staleRevision(terminal?.draftVersion, "Reload before rejecting.")
+    : conflict("Digest is not pending review (already actioned?).", terminal?.draftVersion);
 }
 
 async function saveDailyDraft(
@@ -171,10 +183,7 @@ async function saveDailyDraft(
     return conflict("Only a pending-review Daily Brief can be edited.", digest.draftVersion);
   }
   if (digest.draftVersion !== expectedVersion) {
-    return conflict(
-      `This draft changed in another session (current revision ${digest.draftVersion}). Reload before saving.`,
-      digest.draftVersion,
-    );
+    return staleRevision(digest.draftVersion, "Reload before saving.");
   }
   if (!digest.dailyDraft) return conflict("This digest has no structured Daily draft.");
 
@@ -189,7 +198,7 @@ async function saveDailyDraft(
     const findings = await loadFindings(db, digest.id);
     assertDailyIntegrity(next, findings, `Daily Brief draft ${digest.date}`);
   } catch (error) {
-    return NextResponse.json({ error: describeValidation(error) }, { status: 400 });
+    return NextResponse.json({ error: errorMessage(error) }, { status: 400 });
   }
 
   const factualChanged = factualContentHash(current) !== factualContentHash(next);
@@ -201,9 +210,7 @@ async function saveDailyDraft(
       draftVersion: digest.draftVersion,
       draft: next,
       reviewCurrent: digest.reviewedContentHash === factualContentHash(next),
-      myTakeConfirmed:
-        Boolean(digest.myTakeConfirmedAt && digest.myTakeConfirmedBy) &&
-        digest.myTakeConfirmedHash === myTakeContentHash(next.myTake),
+      myTakeConfirmed: takeConfirmed(digest, next.myTake),
       idempotent: true,
     });
   }
@@ -237,15 +244,7 @@ async function saveDailyDraft(
     .returning({ draftVersion: digests.draftVersion });
 
   if (!saved) {
-    const [currentRow] = await db
-      .select({ draftVersion: digests.draftVersion })
-      .from(digests)
-      .where(eq(digests.id, digest.id))
-      .limit(1);
-    return conflict(
-      `This draft changed in another session (current revision ${currentRow?.draftVersion ?? "unknown"}). Reload before saving.`,
-      currentRow?.draftVersion,
-    );
+    return movedOn(db, digest.id, "Reload before saving.");
   }
 
   return NextResponse.json({
@@ -271,10 +270,7 @@ async function reviewDailyDraft(
     return conflict("Only a pending-review Daily Brief can be reviewed.", digest.draftVersion);
   }
   if (digest.draftVersion !== expectedVersion) {
-    return conflict(
-      `This draft changed in another session (current revision ${digest.draftVersion}). Reload before reviewing.`,
-      digest.draftVersion,
-    );
+    return staleRevision(digest.draftVersion, "Reload before reviewing.");
   }
 
   let draft: DailyBriefDraft;
@@ -284,7 +280,7 @@ async function reviewDailyDraft(
     findings = await loadFindings(db, digest.id);
     assertDailyIntegrity(draft, findings, `Daily Brief review ${digest.date}`);
   } catch (error) {
-    return NextResponse.json({ error: describeValidation(error) }, { status: 409 });
+    return NextResponse.json({ error: errorMessage(error) }, { status: 409 });
   }
 
   const contentHash = factualContentHash(draft);
@@ -298,9 +294,7 @@ async function reviewDailyDraft(
       draftVersion: digest.draftVersion,
       reviewReport: digest.reviewReport,
       reviewCurrent: true,
-      myTakeConfirmed:
-        Boolean(digest.myTakeConfirmedAt && digest.myTakeConfirmedBy) &&
-        digest.myTakeConfirmedHash === myTakeContentHash(draft.myTake),
+      myTakeConfirmed: takeConfirmed(digest, draft.myTake),
       idempotent: true,
     });
   }
@@ -309,7 +303,7 @@ async function reviewDailyDraft(
   try {
     report = await reviewDailyBrief({ draft, findings });
   } catch (error) {
-    return NextResponse.json({ error: describeValidation(error) }, { status: 502 });
+    return NextResponse.json({ error: errorMessage(error) }, { status: 502 });
   }
   const blockers = reviewBlockingIssues(report);
   const clean = blockers.length === 0;
@@ -336,15 +330,7 @@ async function reviewDailyDraft(
     .returning({ id: digests.id });
 
   if (!stored) {
-    const [currentRow] = await db
-      .select({ draftVersion: digests.draftVersion })
-      .from(digests)
-      .where(eq(digests.id, digest.id))
-      .limit(1);
-    return conflict(
-      `This draft changed in another session (current revision ${currentRow?.draftVersion ?? "unknown"}). The review was not attached.`,
-      currentRow?.draftVersion,
-    );
+    return movedOn(db, digest.id, "The review was not attached.");
   }
 
   return NextResponse.json({
@@ -353,9 +339,7 @@ async function reviewDailyDraft(
     draftVersion: expectedVersion,
     reviewReport: report,
     reviewCurrent: clean,
-    myTakeConfirmed:
-      Boolean(digest.myTakeConfirmedAt && digest.myTakeConfirmedBy) &&
-      digest.myTakeConfirmedHash === myTakeContentHash(draft.myTake),
+    myTakeConfirmed: takeConfirmed(digest, draft.myTake),
     blockers,
   });
 }
@@ -369,10 +353,7 @@ async function confirmMyTake(
     return conflict("Only a pending-review Daily Brief can have My Take confirmed.", digest.draftVersion);
   }
   if (digest.draftVersion !== expectedVersion) {
-    return conflict(
-      `This draft changed in another session (current revision ${digest.draftVersion}). Reload before confirming My Take.`,
-      digest.draftVersion,
-    );
+    return staleRevision(digest.draftVersion, "Reload before confirming My Take.");
   }
   const parsed = publishedDailyBriefSchema.safeParse(digest.dailyDraft);
   if (!parsed.success) {
@@ -383,11 +364,7 @@ async function confirmMyTake(
   }
 
   const takeHash = myTakeContentHash(parsed.data.myTake);
-  if (
-    digest.myTakeConfirmedHash === takeHash &&
-    digest.myTakeConfirmedAt &&
-    digest.myTakeConfirmedBy
-  ) {
+  if (takeConfirmed(digest, parsed.data.myTake)) {
     return NextResponse.json({
       ok: true,
       status: digest.status,
@@ -417,15 +394,7 @@ async function confirmMyTake(
     .returning({ id: digests.id });
 
   if (!stored) {
-    const [currentRow] = await db
-      .select({ draftVersion: digests.draftVersion })
-      .from(digests)
-      .where(eq(digests.id, digest.id))
-      .limit(1);
-    return conflict(
-      `This draft changed in another session (current revision ${currentRow?.draftVersion ?? "unknown"}). Reload before confirming My Take.`,
-      currentRow?.draftVersion,
-    );
+    return movedOn(db, digest.id, "Reload before confirming My Take.");
   }
 
   return NextResponse.json({
@@ -453,7 +422,7 @@ async function publishDailyDraft(
     // publish click is the last integrity boundary after every possible admin edit.
     assertDailyIntegrity(draft, findings, `Daily Brief publication ${digest.date}`);
   } catch (error) {
-    return NextResponse.json({ error: describeValidation(error) }, { status: 409 });
+    return NextResponse.json({ error: errorMessage(error) }, { status: 409 });
   }
 
   const blockers = reviewBlockingIssues(digest.reviewReport);
@@ -467,19 +436,12 @@ async function publishDailyDraft(
   const expectedContentHash = factualContentHash(draft);
   const expectedMyTakeHash = myTakeContentHash(draft.myTake);
   if (digest.draftVersion !== expectedVersion) {
-    return conflict(
-      `This draft changed in another session (current revision ${digest.draftVersion}). Reload before publishing.`,
-      digest.draftVersion,
-    );
+    return staleRevision(digest.draftVersion, "Reload before publishing.");
   }
   if (digest.reviewedContentHash !== expectedContentHash) {
     return conflict("The current factual revision has not passed review.", digest.draftVersion);
   }
-  if (
-    digest.myTakeConfirmedHash !== expectedMyTakeHash ||
-    !digest.myTakeConfirmedAt ||
-    !digest.myTakeConfirmedBy
-  ) {
+  if (!takeConfirmed(digest, draft.myTake)) {
     return conflict("The current My Take text has not been explicitly confirmed.", digest.draftVersion);
   }
 
@@ -531,10 +493,9 @@ async function publishDailyDraft(
     if (resolution.outcome === "rejected") {
       return conflict("This Daily Brief was rejected while publication was waiting.", terminal.draftVersion);
     }
+    if (resolution.reason === "stale_version") return staleRevision(terminal.draftVersion, "Reload before publishing.");
     return conflict(
-      resolution.reason === "stale_version"
-        ? `This draft changed in another session (current revision ${terminal.draftVersion}). Reload before publishing.`
-        : `Daily publication lost its integrity check: ${resolution.reason.replaceAll("_", " ")}.`,
+      `Daily publication lost its integrity check: ${resolution.reason.replaceAll("_", " ")}.`,
       terminal.draftVersion,
     );
   }
@@ -613,7 +574,7 @@ async function publishLegacyDigest(
       `posts/${digest.blogPostSlug} (approval gate)`,
     );
   } catch (error) {
-    return NextResponse.json({ error: describeValidation(error) }, { status: 409 });
+    return NextResponse.json({ error: errorMessage(error) }, { status: 409 });
   }
 
   const sourceStatus = deriveSourceStatus(findings.flatMap((finding) => finding.sourceUrls));

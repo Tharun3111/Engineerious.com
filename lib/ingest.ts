@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 
 import { items, sources, type NewItem } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { getDb } from "@/lib/db";
 import { urlHash } from "@/lib/dedupe";
 import { isHttpUrl } from "@/lib/editorial-safety";
@@ -165,7 +166,7 @@ export async function runIngest(adapters: IngestAdapter[]): Promise<AdapterResul
         await recordSource(adapter, null);
         return { slug: adapter.slug, ok: true, fetched: raw.length, inserted: written };
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorMessage(error);
         console.error(`[ingest] ${adapter.slug} failed:`, message);
         await recordSource(adapter, message);
         return { slug: adapter.slug, ok: false, fetched: 0, error: message };

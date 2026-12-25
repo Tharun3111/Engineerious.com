@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/archive" },
 };
 
-const MONTH_FORMAT = /^\d{4}-\d{2}$/;
+const MONTH_FORMAT = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export default async function ArchivePage({
   searchParams,

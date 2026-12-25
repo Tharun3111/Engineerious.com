@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/error-message";
 import { env } from "@/lib/env";
 
 /**
@@ -121,7 +122,7 @@ export async function gatherResearch(
       gathered.push({ query: capped[i], results: result.value });
       creditsUsed += 1;
     } else {
-      const message = result.reason instanceof Error ? result.reason.message : String(result.reason);
+      const message = errorMessage(result.reason);
       errors.push(message);
       console.warn(`[tavily] query failed: ${capped[i]}:`, message);
     }

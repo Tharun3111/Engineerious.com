@@ -1,6 +1,7 @@
 import { and, isNull, sql } from "drizzle-orm";
 
 import { repos } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { cachedRead } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import type { RepoCategory, RepoView } from "@/lib/repos";
@@ -28,7 +29,7 @@ export async function getRepos({ keepLastGood = false } = {}): Promise<RepoList>
     return { repos: rows, checkedAt, error: null };
   } catch (error) {
     if (keepLastGood && shouldFailOnDatabaseError()) throw error;
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error("[repo-queries]", message);
     return { repos: [], checkedAt: null, error: message };
   }

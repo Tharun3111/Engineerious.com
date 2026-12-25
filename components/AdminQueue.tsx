@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import type { Digest, Item, Post, RepurposeJob, Submission } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { hostname } from "@/lib/dedupe";
 import { isHttpUrl } from "@/lib/editorial-safety";
 import { timeAgo } from "@/lib/time";
@@ -50,7 +51,7 @@ function useAction() {
       startTransition(() => router.refresh());
       return result;
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
       return undefined;
     } finally {
       setBusy(false);

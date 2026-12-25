@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { errorMessage } from "@/lib/error-message";
 import { authorizeCron } from "@/lib/auth";
 import { expireNow } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
     try {
       return await run();
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       console.error(`[cron/papers] ${step} failed:`, message);
       errors.push(`${step}: ${message}`);
       return null;

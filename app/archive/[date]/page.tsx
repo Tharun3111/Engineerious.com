@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { FeedList } from "@/components/FeedList";
+import { Row } from "@/components/Row";
 import type { Item, ItemType } from "@/db/schema";
 import { getArchiveDay } from "@/lib/content/archive";
 import { env } from "@/lib/env";
@@ -101,9 +101,11 @@ export default async function ArchiveDayPage({ params }: { params: Promise<{ dat
                 View all {section.label.toLowerCase()} →
               </Link>
             </div>
-            {/* Already grouped under a per-type heading above — the pill would
-             *  repeat it on every row. */}
-            <FeedList items={sectionItems} showType={false} />
+            <ol data-feed-state="ok" data-feed-count={sectionItems.length} className="space-y-2.5">
+              {sectionItems.map((item, index) => (
+                <Row key={item.id} item={item} rank={index + 1} />
+              ))}
+            </ol>
           </section>
         );
       })}

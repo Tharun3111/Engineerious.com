@@ -5,7 +5,6 @@ import {
   deriveSourceStatus,
   extractQueryRows,
   isDigestPublishable,
-  isDigestWriteRetryable,
   isHttpUrl,
   isPrimarySourceUrl,
 } from "@/lib/editorial-safety";
@@ -13,9 +12,6 @@ import { reviewBlockingIssues } from "@/lib/review";
 
 describe("editorial state safety", () => {
   it("keeps a human rejection terminal", () => {
-    expect(isDigestWriteRetryable("failed")).toBe(true);
-    expect(isDigestWriteRetryable("generating")).toBe(true);
-    expect(isDigestWriteRetryable("rejected")).toBe(false);
     expect(isDigestPublishable("rejected")).toBe(false);
   });
 

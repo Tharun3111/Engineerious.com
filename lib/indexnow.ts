@@ -1,4 +1,5 @@
 import { env } from "@/lib/env";
+import { errorMessage } from "@/lib/error-message";
 
 /**
  * IndexNow — tells Bing/Yandex a URL changed instead of waiting for a recrawl.
@@ -33,6 +34,6 @@ export async function submitUrls(urls: string[]): Promise<void> {
       console.error(`[indexnow] submit failed: ${res.status} ${await res.text()}`);
     }
   } catch (error) {
-    console.error("[indexnow] submit failed:", error instanceof Error ? error.message : error);
+    console.error("[indexnow] submit failed:", errorMessage(error));
   }
 }

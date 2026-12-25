@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 
 import { dailyEditions, papers, stories, storyExplanations, storyReports, type StoryExplanationContent } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { cachedRead } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { explanationsEnabled } from "@/lib/explain";
@@ -49,7 +50,7 @@ export async function getExplanation(story: StoryView): Promise<ExplanationView 
     const [old] = await cachedRead(["explanations", "story", String(story.id)], STORY_CACHE_TAG, () => readStored(eq(stories.id, story.id)));
     return view(old, story);
   } catch (error) {
-    console.error("[explanations]", error instanceof Error ? error.message : String(error));
+    console.error("[explanations]", errorMessage(error));
     return null;
   }
 }
@@ -87,7 +88,7 @@ async function readEditionList(): Promise<EditionSummary[]> {
 function describe(error: unknown): string {
   // During a build or in production, failing makes Next keep the last good page.
   if (shouldFailOnDatabaseError()) throw error;
-  const message = error instanceof Error ? error.message : String(error);
+  const message = errorMessage(error);
   console.error("[editions]", message);
   return message;
 }
@@ -133,7 +134,7 @@ export async function getOpenReports(): Promise<{ reports: OpenReport[]; enabled
     }));
     return { reports, enabled, error: null };
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error("[reports]", message);
     return { reports: [], enabled: false, error: message };
   }

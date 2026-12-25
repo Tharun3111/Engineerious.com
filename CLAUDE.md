@@ -199,7 +199,7 @@ publishing is manual. Do not add an automated publish path.
 
 ### Feed state is part of the contract, not just UI polish
 
-`FeedList`/section pages render `data-feed-state="ok" | "empty" | "error"` explicitly — "cron
+Section pages render `data-feed-state="ok" | "empty" | "error"` explicitly — "cron
 hasn't run yet" and "database unreachable" are different failure modes and both `qa:smoke` and the
 Playwright suite assert on which one fired. Keep new feed-rendering code emitting this attribute.
 

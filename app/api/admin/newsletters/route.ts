@@ -2,6 +2,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { digests } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { authorizeAdmin } from "@/lib/auth";
 import {
   factualContentHash,
@@ -55,7 +56,7 @@ function conflict(error: string, currentVersion?: number) {
 
 function configurationError(error: unknown) {
   return NextResponse.json(
-    { error: error instanceof Error ? error.message : "Newsletter delivery is not configured." },
+    { error: errorMessage(error) },
     { status: 503 },
   );
 }
@@ -63,7 +64,7 @@ function configurationError(error: unknown) {
 function artifactError(error: unknown) {
   if (error instanceof NewsletterConfigurationError) return configurationError(error);
   return NextResponse.json(
-    { error: error instanceof Error ? error.message : "The newsletter artifact failed validation." },
+    { error: errorMessage(error) },
     { status: 409 },
   );
 }
@@ -354,7 +355,7 @@ async function reopenNewsletter(db: ReturnType<typeof getDb>, digest: DigestRow,
 }
 
 function deliveryErrorMessage(error: unknown): string {
-  return (error instanceof Error ? error.message : String(error)).replace(/\s+/g, " ").slice(0, 1_000);
+  return errorMessage(error).replace(/\s+/g, " ").slice(0, 1_000);
 }
 
 async function recordSendingError(
@@ -554,7 +555,7 @@ async function sendNewsletter(db: ReturnType<typeof getDb>, digest: DigestRow, e
   if (digest.newsletterVersion !== expectedVersion) {
     return conflict("The newsletter changed in another session. Reload before sending.", digest.newsletterVersion);
   }
-  if (!currentArtifactIsApproved(digest) || !digest.newsletterApprovedHash) {
+  if (!digest.newsletterApprovedHash || !currentArtifactIsApproved(digest)) {
     return conflict("The exact deterministic newsletter artifact is not currently approved.", digest.newsletterVersion);
   }
   if (!newsletterDeliveryConfigured()) {
@@ -674,7 +675,7 @@ export async function POST(request: Request) {
   const parsed = newsletterActionSchema.safeParse(body.value);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "Invalid newsletter action." },
+      { error: parsed.error.issues[0].message },
       { status: 400 },
     );
   }

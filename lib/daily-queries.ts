@@ -2,6 +2,7 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 import { digests } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import {
@@ -54,7 +55,7 @@ export function publicDailyVisibilityPredicate() {
 }
 
 function describe(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = errorMessage(error);
   console.error("[daily-queries]", message);
   return message;
 }

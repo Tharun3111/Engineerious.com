@@ -17,10 +17,10 @@ import type { ItemType } from "@/db/schema";
  * primary action, not a footnote.
  */
 export async function ItemDetail({ id, expectedType }: { id: string; expectedType: ItemType }) {
-  const numericId = Number.parseInt(id, 10);
-  if (!Number.isFinite(numericId)) notFound();
+  // Digits only, and small enough for the database's integer column.
+  if (!/^\d{1,9}$/.test(id)) notFound();
 
-  const item = await getItem(numericId);
+  const item = await getItem(Number(id));
   if (!item || item.type !== expectedType || item.status !== "approved") notFound();
 
   const section = sectionFor(item.type);
@@ -72,7 +72,7 @@ export async function ItemDetail({ id, expectedType }: { id: string; expectedTyp
             rel="noopener noreferrer nofollow"
             className="btn btn-primary"
           >
-            Open on {hostname(item.url) || "source"} ↗
+            Open on {hostname(item.url)} ↗
           </a>
         ) : (
           <p className="text-[13px] text-muted">The stored source URL is unavailable.</p>

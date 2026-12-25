@@ -12,6 +12,7 @@ import { dailyEditions, digests, items, models, papers, posts, repos, stories, s
 import { parsePublishedDailyBrief } from "@/lib/daily-brief";
 import { buildStories } from "@/lib/story-build";
 import { urlHash } from "@/lib/dedupe";
+import { errorMessage } from "@/lib/error-message";
 import { syncModels } from "@/lib/model-sync";
 import { paperNews } from "@/lib/paper-source";
 import { savePapers } from "@/lib/paper-sync";
@@ -187,6 +188,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error("[e2e-seed]", error instanceof Error ? error.message : error);
+  console.error("[e2e-seed]", errorMessage(error));
   process.exit(1);
 });

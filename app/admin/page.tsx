@@ -15,6 +15,7 @@ import {
   NewsletterQueue,
   SubscriberDeliveryQueue,
 } from "@/components/NewsletterQueue";
+import { errorMessage } from "@/lib/error-message";
 import {
   factualContentHash,
   myTakeContentHash,
@@ -103,7 +104,7 @@ export default async function AdminPage({ searchParams }: Props) {
       ];
     } catch (error) {
       dailyErrors.push(
-        `Digest #${digest.id} has an invalid structured draft: ${error instanceof Error ? error.message : String(error)}`,
+        `Digest #${digest.id} has an invalid structured draft: ${errorMessage(error)}`,
       );
       return [];
     }

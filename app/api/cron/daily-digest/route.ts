@@ -1,7 +1,8 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 
 import { digests, items, researchRuns, stockQuotes } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { gatherResearch } from "@/lib/adapters/tavily";
 import { authorizeCron } from "@/lib/auth";
 import { getDb } from "@/lib/db";
@@ -50,7 +51,7 @@ async function claimDigestForResearch(
   if (inserted) return { ok: true, digestId: inserted.id };
 
   const [existing] = await db.select().from(digests).where(eq(digests.date, date)).limit(1);
-  if (!existing) return { ok: false, reason: "unreachable: insert conflicted but row not found" };
+  if (!existing) return { ok: false, reason: `the digest for ${date} was removed while it was being claimed` };
 
   const [existingRun] = await db
     .select({ id: researchRuns.id })
@@ -71,7 +72,7 @@ async function claimDigestForResearch(
     const [reclaimed] = await db
       .update(digests)
       .set({ status: "generating", error: "reclaimed from stale generating state", updatedAt: new Date() })
-      .where(and(eq(digests.id, existing.id), eq(digests.status, "generating"), sql`${digests.updatedAt} <= ${staleBefore}`))
+      .where(and(eq(digests.id, existing.id), eq(digests.status, "generating"), lte(digests.updatedAt, staleBefore)))
       .returning({ id: digests.id });
     if (!reclaimed) return { ok: false, reason: `lost the race to reclaim ${date}` };
     return { ok: true, digestId: reclaimed.id };
@@ -101,8 +102,6 @@ export async function GET(request: Request) {
   if (!claim.ok) return NextResponse.json({ ok: true, skipped: claim.reason });
   const { digestId } = claim;
 
-  let researchSaved = false;
-
   try {
     const since = new Date(Date.now() - LOOKBACK_HOURS * 3_600_000);
     const [recentItems, { gathered, creditsUsed, errors: tavilyErrors }, quotes] = await Promise.all([
@@ -121,7 +120,7 @@ export async function GET(request: Request) {
     // onConflictDoNothing on the unique digest_id constraint is the final backstop:
     // even if two invocations both somehow won a claim (shouldn't happen given the
     // guarded updates above), only one research_runs row can ever exist per digest.
-    const [savedRun] = await db
+    await db
       .insert(researchRuns)
       .values({
         digestId,
@@ -131,9 +130,7 @@ export async function GET(request: Request) {
         coverageNotes: research.coverageNotes ?? null,
         tavilyCreditsUsed: creditsUsed,
       })
-      .onConflictDoNothing({ target: researchRuns.digestId })
-      .returning({ id: researchRuns.id });
-    researchSaved = Boolean(savedRun);
+      .onConflictDoNothing({ target: researchRuns.digestId });
 
     const degraded = gathered.length === 0 && tavilyErrors.length > 0;
     if (degraded) {
@@ -169,7 +166,7 @@ export async function GET(request: Request) {
             },
           });
       } catch (error) {
-        stockError = error instanceof Error ? error.message : String(error);
+        stockError = errorMessage(error);
         console.error(`[cron/daily-digest] ${date}: stock quotes write failed (research already saved):`, stockError);
       }
     }
@@ -190,18 +187,14 @@ export async function GET(request: Request) {
       stockError,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error(`[cron/daily-digest] ${date}:`, message);
-    // Only mark the digest failed if research genuinely didn't complete — if it did
-    // (researchSaved) but something after it threw, that's already handled above and
-    // never reaches this catch, so this path is exclusively "research didn't happen."
-    if (!researchSaved) {
-      await db
-        .update(digests)
-        .set({ status: "failed", error: message, updatedAt: new Date() })
-        .where(eq(digests.id, digestId))
-        .catch((updateError) => console.error("[cron/daily-digest] could not record failure:", updateError));
-    }
+    // Saving research is the last step above that can throw, so research did not happen.
+    await db
+      .update(digests)
+      .set({ status: "failed", error: message, updatedAt: new Date() })
+      .where(and(eq(digests.id, digestId), eq(digests.status, "generating")))
+      .catch((updateError) => console.error("[cron/daily-digest] could not record failure:", updateError));
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }

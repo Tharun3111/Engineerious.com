@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, isNull } from "drizzle-orm";
 
 import { papers } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { cachedRead } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { explanationsEnabled } from "@/lib/explain";
@@ -23,7 +24,7 @@ async function withSwitch(rows: (Omit<PaperView, "publishedAt"> & { publishedAt:
 }
 
 function describe(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = errorMessage(error);
   console.error("[paper-queries]", message);
   return message;
 }

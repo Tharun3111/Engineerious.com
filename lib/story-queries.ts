@@ -2,6 +2,7 @@ import { and, desc, eq, gte, ilike, inArray, isNotNull, isNull, ne, or, sql, typ
 import { unstable_cache } from "next/cache";
 
 import { items, stories, storyExplanations } from "@/db/schema";
+import { errorMessage } from "@/lib/error-message";
 import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { GRAVITY, POINTS_OFFSET, STORY_AGE_OFFSET_HOURS, storyScore } from "@/lib/ranking";
@@ -29,7 +30,7 @@ const hasCoverage = sql`exists (select 1 from ${items} where ${items.storyId} = 
 const recentOnly = () => gte(stories.lastPublishedAt, new Date(Date.now() - VISIBLE_DAYS * 86_400_000));
 
 function describe(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = errorMessage(error);
   console.error("[story-queries]", message);
   return message;
 }

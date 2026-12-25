@@ -93,4 +93,19 @@ describe("public notebook source isolation", () => {
     expect(errorSpy).toHaveBeenCalledTimes(4);
     errorSpy.mockRestore();
   });
+
+  it("reports sources that answer with a problem, or fail without a real error", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.getPublishedWritingPosts.mockRejectedValue("disk gone");
+    mocks.getDailyBriefArchive.mockResolvedValue({ briefs: [], error: "one bad brief" });
+    mocks.getCuratedAiCorpus.mockResolvedValue({ signals: [], error: "one bad signal" });
+
+    expect(await getPublicNotebookCorpus()).toHaveLength(1);
+    expect(errorSpy.mock.calls.flat()).toEqual([
+      "[notebook-corpus] Writing unavailable: disk gone",
+      "[notebook-corpus] Daily validation issue: one bad brief",
+      "[notebook-corpus] AI signal validation issue: one bad signal",
+    ]);
+    errorSpy.mockRestore();
+  });
 });

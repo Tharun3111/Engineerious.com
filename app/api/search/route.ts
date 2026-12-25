@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { errorMessage } from "@/lib/error-message";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { getCuratedAiCorpus } from "@/lib/curated-ai-queries";
 import type { PublishedDailyBrief } from "@/lib/daily-brief";
@@ -36,7 +37,7 @@ const HANDBOOK_LABELS = {
 } as const satisfies Record<HandbookKind, string>;
 
 function reportSourceIssue(source: string, error: unknown): void {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = errorMessage(error);
   console.error(`[search] ${source} unavailable: ${message}`);
 }
 

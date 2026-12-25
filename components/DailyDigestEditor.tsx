@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { errorMessage } from "@/lib/error-message";
 import type {
   DailyBriefDraft,
   DailyStory,
@@ -417,7 +418,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
       if (!response.ok) throw new Error(result.error ?? "Could not load research evidence.");
       setEvidence(result);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : String(caught));
+      setError(errorMessage(caught));
     } finally {
       setEvidenceBusy(false);
     }

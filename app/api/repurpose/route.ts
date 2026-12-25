@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { errorMessage } from "@/lib/error-message";
 import { authorizeAdmin } from "@/lib/auth";
 import { getStoredPost, isPublished } from "@/lib/content/blog";
 import { llmConfigured } from "@/lib/llm";
@@ -88,7 +89,7 @@ export async function POST(request: Request) {
       next: `Review at /admin, approve the copy, then paste it into ${requestedPlatforms.join(" or ")} manually.`,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     console.error("[repurpose]", message);
     return NextResponse.json({ error: message }, { status: 500 });
   }

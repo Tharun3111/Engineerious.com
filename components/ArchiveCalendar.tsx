@@ -44,7 +44,7 @@ export function ArchiveCalendar({
   month: string;
   activeDates: Set<string>;
   /** Subset of activeDates that has a published blog post, not just ingested items. */
-  postDates?: Set<string>;
+  postDates: Set<string>;
   /** todayChicago() — used for the "today" marker and to cap forward navigation. */
   todayDate: string;
 }) {
@@ -110,7 +110,7 @@ export function ArchiveCalendar({
 
             const dayNumber = Number(date.slice(-2));
             const isActive = activeDates.has(date);
-            const hasPost = postDates?.has(date) ?? false;
+            const hasPost = postDates.has(date);
             const isToday = date === todayDate;
 
             if (!isActive) {

@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 
+import { errorMessage } from "@/lib/error-message";
 import { newsAdapters } from "@/lib/adapters";
 import { authorizeCron } from "@/lib/auth";
 import { getDb } from "@/lib/db";
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
   try {
     stories = await buildStories(getDb());
   } catch (error) {
-    storyError = error instanceof Error ? error.message : String(error);
+    storyError = errorMessage(error);
     console.error("[cron/news] grouping failed:", storyError);
   }
   // Also after a failure: grouping saves in batches, so some stories may have changed.

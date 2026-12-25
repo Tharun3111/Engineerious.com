@@ -6,70 +6,34 @@ import { isHttpUrl } from "@/lib/editorial-safety";
 import { sectionFor } from "@/lib/sections";
 import { timeAgo } from "@/lib/time";
 
-const TYPE_STYLE: Record<Item["type"], string> = {
-  news: "pill",
-  model: "pill pill-accent",
-  oss: "pill",
-};
-
 /** Matches lib/sources.ts's "4-5 = primary lab / first-party release" band. */
 const PRIMARY_SOURCE_THRESHOLD = 4;
 
 /**
- * The card for reviewed items in the archive, via FeedList. Stories, models, papers
- * and projects have their own lists.
+ * The card for reviewed items on /archive/[date], where a heading already names the
+ * type. Stories, models, papers and projects have their own lists.
  */
-export function Row({
-  item,
-  rank,
-  highlightRank = false,
-  showType = true,
-}: {
-  item: Item;
-  rank?: number;
-  /** Only meaningful when the list is actually score-sorted (sort=hot) — passing
-   *  this on a chronological list would badge "most recent" as "most important". */
-  highlightRank?: boolean;
-  /** False on the single-type section pages (/news, /models, /open-source), where
-   *  the pill would repeat the page's own title on all 50 rows. True on mixed
-   *  lists (home, /archive/[date]) where the type is the row's only type signal. */
-  showType?: boolean;
-}) {
+export function Row({ item, rank }: { item: Item; rank: number }) {
   const section = sectionFor(item.type);
   const safeItemUrl = isHttpUrl(item.url);
   const host = safeItemUrl ? hostname(item.url) : "";
   const rawDiscussion = (item.rawJson as { discussion?: unknown } | null)?.discussion;
   const discussion =
     typeof rawDiscussion === "string" && isHttpUrl(rawDiscussion) ? rawDiscussion : null;
-  const isTopRanked = highlightRank && rank !== undefined && rank <= 3;
   const isPrimarySource = item.sourceWeight >= PRIMARY_SOURCE_THRESHOLD;
 
   return (
     <li className="card card-hover flex gap-3 p-4">
-      {rank !== undefined && (
-        <span
-          aria-hidden
-          className={
-            isTopRanked
-              ? "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-strong font-mono text-[12px] font-bold tabular-nums text-accent-fg"
-              : "w-6 shrink-0 pt-0.5 text-right font-mono text-[13px] tabular-nums text-muted"
-          }
-        >
-          {rank}
-        </span>
-      )}
+      <span aria-hidden className="w-6 shrink-0 pt-0.5 text-right font-mono text-[13px] tabular-nums text-muted">
+        {rank}
+      </span>
 
       <div className="min-w-0 flex-1">
-        {(showType || isPrimarySource) && (
-          <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            {showType && <span className={TYPE_STYLE[item.type]}>{section.label}</span>}
-            {isPrimarySource && (
-              <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-positive">
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-positive" />
-                Primary source
-              </span>
-            )}
-          </div>
+        {isPrimarySource && (
+          <p className="mb-1.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-positive">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-positive" />
+            Primary source
+          </p>
         )}
 
         <p className="text-[17px] font-semibold leading-snug tracking-[-0.01em]">
@@ -95,10 +59,6 @@ export function Row({
           <p className="mt-1 line-clamp-2 text-[13.5px] text-muted">{item.summary}</p>
         )}
 
-        {/* item.source is the adapter slug ("news", "models") — on a section page
-         * it repeats the pill AND the page title, so `host` is the only origin
-         * worth a line here. Publisher first: it's what decides whether the row
-         * is worth a click. */}
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[12px] text-muted">
           {host && (
             <>
