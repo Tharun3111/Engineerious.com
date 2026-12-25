@@ -9,6 +9,8 @@ const EXPLORE = [
   { href: "/news", label: "News" },
   { href: "/daily", label: "Daily" },
   { href: "/models", label: "Models" },
+  { href: "/papers", label: "Papers" },
+  { href: "/open-source", label: "Open source" },
   { href: "/blog", label: "Writing" },
   { href: "/ai", label: "AI" },
   { href: "/about", label: "About" },

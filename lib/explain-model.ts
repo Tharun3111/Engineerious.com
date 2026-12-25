@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import type { z } from "zod";
 
 import { env } from "@/lib/env";
 import { draftSchema, type ReportInput } from "@/lib/explain-rules";
@@ -52,30 +53,34 @@ function cost(model: string, input: number, output: number): number {
   return Math.ceil(input * price.input + output * price.output);
 }
 
-function promptFor(reports: readonly ReportInput[], rejected: string | null): string {
-  const story = JSON.stringify({ reports });
-  return rejected ? `${story}\n\nAn earlier draft was discarded: ${rejected} Write a new one that avoids this.` : story;
-}
+const withFeedback = (prompt: string, rejected: string | null) =>
+  rejected ? `${prompt}\n\nAn earlier draft was discarded: ${rejected} Write a new one that avoids this.` : prompt;
+
+const promptFor = (reports: readonly ReportInput[]) => JSON.stringify({ reports });
 
 /** The most one call can cost. English runs near four characters a token, so two is a safe floor. */
+export function worstCaseCost(system: string, prompt: string, rejected: string | null): number {
+  return cost(env.explainModel, (system.length + withFeedback(prompt, rejected).length) / 2 + 1_000, MAX_OUTPUT_TOKENS);
+}
+
 export function worstCaseMicroUsd(reports: readonly ReportInput[], rejected: string | null): number {
-  return cost(env.explainModel, (SYSTEM.length + promptFor(reports, rejected).length) / 2 + 1_000, MAX_OUTPUT_TOKENS);
+  return worstCaseCost(SYSTEM, promptFor(reports), rejected);
 }
 
 /**
  * One call. Throws ExplainSetupError when the key, credit or model is wrong, since every
- * other story would fail the same way. `value` is null when the model gave no usable text.
+ * other call would fail the same way. `value` is null when the model gave no usable text.
  */
-export async function draftExplanation(reports: readonly ReportInput[], rejected: string | null): Promise<DraftResult> {
+export async function callModel(system: string, prompt: string, schema: z.ZodType, rejected: string | null): Promise<DraftResult> {
   const client = new Anthropic({ apiKey: env.anthropicApiKey, maxRetries: 1, timeout: TIMEOUT_MS });
   let response: Anthropic.Message;
   try {
     response = await client.messages.create({
       model: env.explainModel,
       max_tokens: MAX_OUTPUT_TOKENS,
-      system: SYSTEM,
-      messages: [{ role: "user", content: promptFor(reports, rejected) }],
-      output_config: { effort: "low", format: zodOutputFormat(draftSchema) },
+      system,
+      messages: [{ role: "user", content: withFeedback(prompt, rejected) }],
+      output_config: { effort: "low", format: zodOutputFormat(schema) },
     });
   } catch (error) {
     if (error instanceof Anthropic.APIError && [400, 401, 402, 403, 404].includes(error.status as number)) {
@@ -92,4 +97,8 @@ export async function draftExplanation(reports: readonly ReportInput[], rejected
   } catch {
     return { value: null, microUsd };
   }
+}
+
+export function draftExplanation(reports: readonly ReportInput[], rejected: string | null): Promise<DraftResult> {
+  return callModel(SYSTEM, promptFor(reports), draftSchema, rejected);
 }

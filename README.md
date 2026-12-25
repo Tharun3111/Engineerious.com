@@ -9,15 +9,16 @@ Public content surfaces:
 | --- | --- | --- |
 | AI desk | `/ai` | Immutable, human-curated snapshots from approved News, Model, and gated OSS candidates |
 | Topic maps | `/topics/rag`, `/topics/agents`, `/topics/mcp` | Active only with verified Writing or enough explicitly tagged reviewed signal |
-| Open Source | `/open-source` | Approved GitHub releases; gated by `PUBLIC_RESEARCH_ENABLED` |
+| Papers | `/papers` | Most voted on Hugging Face Papers, with AI-labelled summaries of the abstract |
+| Open source | `/open-source` | GitHub projects that pass fixed rules, ranked by recent star growth |
 | Daily | `/daily` | Human-reviewed, source-linked structured Daily Brief snapshots |
 | Writing | `/blog` | Verified MDX writing; automated Daily content is excluded |
 | Projects | `/projects` | Repository-backed case studies |
 | Models | `/models` | Catalogue, chooser and comparison from models.dev and Arena ratings |
 
 `/resources`
-is always closed while it contains placeholders. `/submit` and pillar
-routes use the same research launch gate as Open Source. Closed content is filtered
+is always closed while it contains placeholders. `/submit`, pillar routes and single
+`/open-source/*` item pages need `PUBLIC_RESEARCH_ENABLED=true`. Closed content is filtered
 from Archive data and omitted from the sitemap; route middleware is not the only
 visibility boundary.
 
@@ -125,6 +126,7 @@ unconfigured and is skipped.
 
 | Route | Schedule |
 | --- | --- |
+| `/api/cron/papers` | 07:00 UTC daily |
 | `/api/cron/news` | 08:00 UTC daily |
 | `/api/cron/models` | 08:15 UTC daily |
 | `/api/cron/oss` | 08:30 UTC daily |
@@ -241,13 +243,14 @@ app/
   daily/[date]/               one issue per date: a reviewed brief, or the automatic edition
   ai/                         immutable reviewed AI signal desk
   topics/[slug]/              evidence-threshold topic maps
-  news|models|open-source/    section feeds + item detail routes
+  news|models|papers/         lists + one page per story, model or paper
+  open-source/                project list
   blog/[slug]/                MDX article
   pillars/[pillar]/           pillar hubs
   admin/                      approval console (HTTP Basic via proxy.ts)
-  api/cron/{news,models,oss,rank,daily-digest,daily-write,edition}/
+  api/cron/{papers,news,models,oss,rank,daily-digest,daily-write,edition}/
   api/{search,repurpose,subscribe,submit}/
-  api/admin/{curated-ai,digests,items,newsletters,repurpose,subscribers,submissions}/
+  api/admin/{curated-ai,digests,items,listings,newsletters,repurpose,subscribers,submissions}/
 components/                   public desk, Daily Brief, feed, navigation, forms, and admin editors
 lib/
   daily-{brief,publish,queries}.ts curated-ai*.ts newsletter*.ts subscriber*.ts public-rate-limit.ts topics.ts search-index.ts ranking.ts dedupe.ts ingest.ts queries.ts auth.ts llm.ts env.ts

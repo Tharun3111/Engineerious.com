@@ -9,6 +9,7 @@ import {
 } from "@/components/AdminQueue";
 import { DailyDigestEditor } from "@/components/DailyDigestEditor";
 import { ExplanationControls } from "@/components/ExplanationControls";
+import { ListingControls } from "@/components/ListingControls";
 import { StoryQueue } from "@/components/StoryQueue";
 import {
   NewsletterQueue,
@@ -269,6 +270,14 @@ export default async function AdminPage({ searchParams }: Props) {
             emptyMessage={storySearch ? "No story matches that search." : "No stories in the last 30 days."}
           />
         </div>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="text-[15px] font-semibold">Papers and open-source projects</h2>
+        <p className="mb-3 mt-1 max-w-3xl text-[13px] leading-5 text-muted">
+          Both lists publish automatically. Paste an arXiv number, a paper link or a GitHub project to take it off the site at once.
+        </p>
+        <ListingControls />
       </section>
 
       <section className="card p-5">

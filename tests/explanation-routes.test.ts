@@ -75,6 +75,15 @@ describe("reporting a problem", () => {
     expect(m.insert).not.toHaveBeenCalled();
   });
 
+  it("takes a report on a paper, but only one subject at a time", async () => {
+    m.select.mockResolvedValue([{ id: "2612.00001" }]);
+    expect((await report(post({ paperId: "2612.00001", reason: "wrong" }))).status).toBe(200);
+    expect(m.insert).toHaveBeenCalledWith({ storyId: undefined, paperId: "2612.00001", reason: "wrong", note: null });
+    for (const subject of [{}, { storyId: 4, paperId: "2612.00001" }, { paperId: "../x" }]) {
+      expect((await report(post({ ...subject, reason: "wrong" }))).status, JSON.stringify(subject)).toBe(400);
+    }
+  });
+
   it("says when the story is gone", async () => {
     m.select.mockResolvedValue([]);
     expect((await report(post({ storyId: 4, reason: "wrong" }))).status).toBe(404);
@@ -86,7 +95,7 @@ describe("admin control of AI text", () => {
   it.each([["hide", true], ["restore", false]] as const)("%s takes effect at once", async (action, hidden) => {
     expect((await admin(post({ action, storyId: 4 }))).status).toBe(200);
     expect(m.set.mock.calls[0][0].hiddenAt instanceof Date).toBe(hidden);
-    expect(m.expire).toHaveBeenCalledWith(["stories"], ["/", "/daily", "/sitemap.xml"]);
+    expect(m.expire).toHaveBeenCalledWith(["stories", "papers"], ["/", "/daily", "/sitemap.xml"]);
   });
 
   it("switches every explanation off", async () => {

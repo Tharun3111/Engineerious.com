@@ -8,14 +8,18 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { asc, eq, like, sql } from "drizzle-orm";
 import { Pool } from "pg";
 
-import { dailyEditions, digests, items, models, posts, stories, storyExplanations } from "@/db/schema";
+import { dailyEditions, digests, items, models, papers, posts, repos, stories, storyExplanations } from "@/db/schema";
 import { parsePublishedDailyBrief } from "@/lib/daily-brief";
 import { buildStories } from "@/lib/story-build";
 import { urlHash } from "@/lib/dedupe";
 import { syncModels } from "@/lib/model-sync";
+import { paperNews } from "@/lib/paper-source";
+import { savePapers } from "@/lib/paper-sync";
+import { syncRepos } from "@/lib/repo-sync";
 import type { Database } from "@/lib/db";
 import { assertTestDatabase } from "@/lib/test-database";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
+import { makeCandidate, makeSourcePaper, makeSummary } from "@/tests/listing-fixtures";
 import { fixtureSources, ratingRow, sourceModel } from "@/tests/model-fixtures";
 
 const POST_COUNT = 23; // One more than a page of the archive (20), with room for the pager.
@@ -101,6 +105,37 @@ async function seedModels(db: Database) {
   return syncModels(db, new Date(), fixtureSources(catalogue({ input: 2, output: 10 }), ratings));
 }
 
+/** Listed today, so they lead "This week". The first has a summary and is also a news story. */
+async function seedPapers(db: Database, now: Date) {
+  const listedOn = now.toISOString().slice(0, 10);
+  const fixtures = [
+    makeSourcePaper("2612.00001", { title: "Fixture paper one: robots that fold cloth", votes: 90, listedOn, repoUrl: "https://github.com/acme/foldnet" }),
+    makeSourcePaper("2612.00002", { title: "Fixture paper two: smaller models that plan", votes: 30, listedOn }),
+  ];
+  await db.delete(papers);
+  await savePapers(db, fixtures);
+  await db.update(papers).set({ summary: makeSummary(), summaryModel: "fixture", summarisedAt: now }).where(eq(papers.id, "2612.00001"));
+
+  const url = "https://arxiv.org/abs/2612.00001";
+  await db.delete(stories).where(sql`${stories.id} in (select ${items.storyId} from ${items} where ${eq(items.url, url)})`);
+  await db.delete(items).where(eq(items.url, url));
+  const [news] = paperNews(fixtures, now);
+  await db.insert(items).values({ ...news, urlHash: urlHash(url), firstSeen: new Date(now.getTime() - 60 * HOUR_MS), rawJson: news.raw });
+  await buildStories(db, now);
+}
+
+/** Two syncs a week apart, so there is growth to show. */
+async function seedRepos(db: Database, now: Date) {
+  await db.delete(repos);
+  const recent = { createdAt: new Date(now.getTime() - 90 * 24 * HOUR_MS), pushedAt: now };
+  const found = (extra: number) => async () => [
+    makeCandidate(1, { ...recent, name: "acme/fixture-agents", stars: 2_000 + extra }),
+    makeCandidate(2, { ...recent, name: "acme/fixture-search", description: "Fixture retrieval over your own documents.", stars: 9_000 }),
+  ];
+  await syncRepos(db, new Date(now.getTime() - 7 * 24 * HOUR_MS), found(0));
+  await syncRepos(db, now, found(640));
+}
+
 /** Next keeps cached reads between builds; without this a rebuild shows the old rows. */
 const NEXT_DATA_CACHE = ".next/cache/fetch-cache";
 
@@ -142,7 +177,9 @@ async function main() {
       .onConflictDoNothing();
     const built = await seedStories(db as unknown as Database);
     const catalogue = await seedModels(db as unknown as Database);
-    console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief, ${built.created} stories and ${catalogue.models} models ready`);
+    await seedPapers(db as unknown as Database, new Date());
+    await seedRepos(db as unknown as Database, new Date());
+    console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief, ${built.created} stories, ${catalogue.models} models, 2 papers and 2 projects ready`);
     rmSync(NEXT_DATA_CACHE, { recursive: true, force: true });
   } finally {
     await pool.end();

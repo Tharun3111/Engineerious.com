@@ -516,14 +516,78 @@ export const storyReports = pgTable(
   "story_reports",
   {
     id: serial("id").primaryKey(),
-    storyId: integer("story_id").notNull().references(() => stories.id, { onDelete: "cascade" }),
+    /** Exactly one of these two is set. */
+    storyId: integer("story_id").references(() => stories.id, { onDelete: "cascade" }),
+    paperId: text("paper_id").references(() => papers.id, { onDelete: "cascade" }),
     reason: text("reason").notNull(),
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   },
-  (t) => [index("story_reports_open_idx").on(t.createdAt).where(sql`${t.resolvedAt} is null`)],
+  (t) => [
+    index("story_reports_open_idx").on(t.createdAt).where(sql`${t.resolvedAt} is null`),
+    check("story_reports_one_subject", sql`num_nonnulls(${t.storyId}, ${t.paperId}) = 1`),
+  ],
 );
+
+/** A research paper in plain words. Written by AI from the abstract alone. */
+export type PaperSummary = {
+  inShort: string;
+  problem: string;
+  approach: string;
+  found: string;
+  meaning: string;
+  caution: string | null;
+  terms: { term: string; meaning: string }[];
+};
+
+/** Papers people are voting for on Hugging Face, with arXiv's own (CC0) details. See lib/paper-sync.ts. */
+export const papers = pgTable(
+  "papers",
+  {
+    /** The arXiv id, such as "2612.39766". Also the page address. */
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    abstract: text("abstract").notNull(),
+    authors: jsonb("authors").$type<string[]>().notNull(),
+    publishedAt: timestamp("published_at", { withTimezone: true }).notNull(),
+    /** The day it was listed for voting. */
+    listedOn: date("listed_on").notNull(),
+    votes: integer("votes").notNull(),
+    repoUrl: text("repo_url"),
+    summary: jsonb("summary").$type<PaperSummary>(),
+    summaryModel: text("summary_model"),
+    summarisedAt: timestamp("summarised_at", { withTimezone: true }),
+    attempts: integer("attempts").notNull().default(0),
+    error: text("error"),
+    /** Set by an admin. A sync never clears it. */
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
+    firstSeen: timestamp("first_seen", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("papers_listed_idx").on(t.listedOn)],
+);
+
+export type StarPoint = { date: string; stars: number };
+
+/** Open-source projects that pass the published rules in lib/repos.ts. */
+export const repos = pgTable("repos", {
+  /** GitHub's own id, which survives a rename. */
+  id: bigint("id", { mode: "number" }).primaryKey(),
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  language: text("language"),
+  license: text("license").notNull(),
+  stars: integer("stars").notNull(),
+  /** One point a day, oldest first. */
+  starHistory: jsonb("star_history").$type<StarPoint[]>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+  pushedAt: timestamp("pushed_at", { withTimezone: true }).notNull(),
+  /** The last sync it passed the rules in. */
+  seenAt: timestamp("seen_at", { withTimezone: true }).notNull(),
+  hiddenAt: timestamp("hidden_at", { withTimezone: true }),
+});
 
 /** Switches an admin can flip without a deploy. */
 export const siteSettings = pgTable("site_settings", {

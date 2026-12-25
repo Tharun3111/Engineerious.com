@@ -91,6 +91,14 @@ export const GITHUB_TRACKED_REPOS = [
   "huggingface/transformers",
 ];
 
+/** Projects whose larger releases are news to readers, with the name they go by. */
+export const RELEASE_NEWS: Record<string, string> = {
+  "langchain-ai/langchain": "LangChain",
+  "run-llama/llama_index": "LlamaIndex",
+  "vllm-project/vllm": "vLLM",
+  "huggingface/transformers": "Hugging Face Transformers",
+};
+
 export const SOURCE_WEIGHTS = {
   hnAlgolia: 1,
   githubSearch: 2,
@@ -98,5 +106,6 @@ export const SOURCE_WEIGHTS = {
   huggingface: 3,
   productHunt: 2,
   newsApi: 1,
+  papers: 2,
   submission: 1,
 } as const;

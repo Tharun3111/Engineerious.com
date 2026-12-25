@@ -8,6 +8,7 @@ import { expireNow } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
 import { setExplanationsEnabled } from "@/lib/explain";
 import { adminUnauthorizedResponse, JSON_BODY_LIMITS, readBoundedJsonMutation } from "@/lib/request-safety";
+import { PAPER_CACHE_TAG } from "@/lib/paper-queries";
 import { STORY_CACHE_TAG } from "@/lib/story-queries";
 
 export const runtime = "nodejs";
@@ -22,7 +23,7 @@ const bodySchema = z.discriminatedUnion("action", [
 
 const missing = (what: string) => NextResponse.json({ error: `No such ${what}` }, { status: 404 });
 
-/** Take AI text off one story, or off the whole site, or close a reader's report. */
+/** Take AI text off one story, or off the whole site including papers, or close a reader's report. */
 export async function POST(request: Request) {
   if (!authorizeAdmin(request)) return adminUnauthorizedResponse();
 
@@ -52,6 +53,6 @@ export async function POST(request: Request) {
     if (!row) return missing("explanation");
   }
   // Every page that shows an explanation reads it through this tag.
-  expireNow([STORY_CACHE_TAG], ["/", "/daily", "/sitemap.xml"]);
+  expireNow([STORY_CACHE_TAG, PAPER_CACHE_TAG], ["/", "/daily", "/sitemap.xml"]);
   return NextResponse.json({ ok: true });
 }

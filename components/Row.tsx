@@ -16,9 +16,8 @@ const TYPE_STYLE: Record<Item["type"], string> = {
 const PRIMARY_SOURCE_THRESHOLD = 4;
 
 /**
- * The card primitive for the three section feeds (/news, /models, /open-source),
- * via SectionPage -> FeedList. Not used on home (its own lane cards) or in
- * /admin (needs inline approve/reject actions this component doesn't support).
+ * The card for reviewed items in the archive, via FeedList. Stories, models, papers
+ * and projects have their own lists.
  */
 export function Row({
   item,

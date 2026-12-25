@@ -47,7 +47,15 @@ The launch boundary has two tiers:
   drops items that are not about AI, and `lib/story-build.ts` groups the rest into stories.
   Pages show a headline, a short attributed excerpt, and links. Hide a story in `/admin` to take
   it down at once; rejecting an item removes it from its story.
-- `PUBLIC_RESEARCH_ENABLED` gates `/open-source`, `/submit`, and `/pillars/*`.
+- `/papers` publishes automatically. `/api/cron/papers` (07:00 UTC) reads the Hugging Face Papers
+  list, links each paper to arXiv, and summarises abstracts within 30% of the daily AI budget. If
+  the list is down the last papers stay and the run returns 502.
+- `/open-source` publishes automatically. `/api/cron/oss` lists GitHub projects that pass the rules
+  in `lib/repos.ts`. Star growth appears after three days of our own counts. `GITHUB_TOKEN` is
+  optional and raises GitHub's request limit.
+- Take down one paper or project in `/admin` under "Papers and open-source projects", by link or name. It stays
+  down through later runs.
+- `PUBLIC_RESEARCH_ENABLED` gates `/open-source/*` item pages, `/submit`, and `/pillars/*`.
   Only the exact value `true` opens them. The default and recommended pre-review
   setting is `false`.
 

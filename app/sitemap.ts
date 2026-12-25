@@ -11,7 +11,10 @@ import {
   type HandbookEntry,
 } from "@/lib/handbook";
 import { getModels, isIndexableModel } from "@/lib/model-queries";
+import { getPapers } from "@/lib/paper-queries";
+import { isIndexablePaper } from "@/lib/papers";
 import { projects } from "@/lib/projects";
+import { getRepos } from "@/lib/repo-queries";
 import { getStorySitemap } from "@/lib/story-queries";
 import {
   getActiveTopics,
@@ -106,14 +109,12 @@ function loadHandbookSitemapSafely(): HandbookEntry[] {
  * they are thin permalinks around an outbound link, and indexing tens of thousands of
  * them is how an aggregator earns a thin-content penalty.
  *
- * /open-source tracks the same PUBLIC_RESEARCH_ENABLED gate as proxy.ts and
- * app/robots.ts. Thin pillar pages are intentionally absent. /resources is deliberately absent even when
- * the gate is on: it is placeholder content and is always closed. /submit is a
+ * Thin pillar pages are intentionally absent. /resources is deliberately absent: it is placeholder content and is always closed. /submit is a
  * utility form, not a search landing page.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = env.siteUrl.replace(/\/$/, "");
-  const [posts, archiveDays, dailyArchive, curatedResult, handbook, stories, catalogue] = await Promise.all([
+  const [posts, archiveDays, dailyArchive, curatedResult, handbook, stories, catalogue, research, projectList] = await Promise.all([
     getPublishedWritingPosts(),
     getArchiveIndex(),
     getIssueArchive(),
@@ -121,15 +122,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     Promise.resolve().then(loadHandbookSitemapSafely),
     getStorySitemap(),
     getModels({ keepLastGood: true }),
+    getPapers({ keepLastGood: true }),
+    getRepos({ keepLastGood: true }),
   ]);
   const dailyEntries = buildDailySitemapEntries(site, dailyArchive.issues);
   const aiEntries = buildAiSitemapEntries(site, posts, curatedResult.signals, handbook);
-
-  const gated: MetadataRoute.Sitemap = env.publicResearchEnabled
-    ? [
-        { url: `${site}/open-source`, changeFrequency: "daily" as const, priority: 0.7 },
-      ]
-    : [];
 
   return [
     { url: `${site}/`, changeFrequency: "weekly", priority: 1 },
@@ -178,6 +175,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
+    ...(research.papers[0] ? [{ url: `${site}/papers`, changeFrequency: "daily" as const, priority: 0.8 }] : []),
+    ...research.papers.filter(isIndexablePaper).map((paper) => ({
+      url: `${site}/papers/${paper.id}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+    ...(projectList.repos[0] ? [{ url: `${site}/open-source`, changeFrequency: "daily" as const, priority: 0.8 }] : []),
     ...dailyEntries,
     ...aiEntries,
     { url: `${site}/projects`, changeFrequency: "monthly" as const, priority: 0.8 },
@@ -186,7 +190,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.75,
     })),
-    ...gated,
     { url: `${site}/about`, changeFrequency: "monthly" as const, priority: 0.8 },
     { url: `${site}/subscribe`, changeFrequency: "monthly" as const, priority: 0.7 },
     { url: `${site}/privacy`, changeFrequency: "yearly" as const, priority: 0.4 },

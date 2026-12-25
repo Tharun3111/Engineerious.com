@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import { items, stories, type NewStory } from "@/db/schema";
 import type { Database } from "@/lib/db";
@@ -61,7 +61,7 @@ export async function buildStories(db: Database, now = new Date()): Promise<Stor
   const loose = await db
     .select(storyItemSelection)
     .from(items)
-    .where(and(eq(items.type, "news"), ne(items.status, "rejected"), isNull(items.storyId), gte(published, since)))
+    .where(and(or(eq(items.type, "news"), eq(items.sourceSlug, "github-releases")), ne(items.status, "rejected"), isNull(items.storyId), gte(published, since)))
     .orderBy(sql`${published} desc`)
     .limit(MAX_CANDIDATES);
   const relevant = loose.filter(isAiStory);

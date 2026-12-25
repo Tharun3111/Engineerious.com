@@ -1,5 +1,6 @@
 import { env } from "@/lib/env";
-import { GITHUB_TOPICS, GITHUB_TRACKED_REPOS, SOURCE_WEIGHTS } from "@/lib/sources";
+import type { RepoCandidate } from "@/lib/repos";
+import { GITHUB_TOPICS, GITHUB_TRACKED_REPOS, RELEASE_NEWS, SOURCE_WEIGHTS } from "@/lib/sources";
 import type { IngestAdapter, RawItem } from "@/lib/adapters/types";
 
 /**
@@ -24,6 +25,7 @@ const API = "https://api.github.com";
 const MIN_STARS = 25;
 const PER_TOPIC = 30;
 const CREATED_WITHIN_DAYS = 180;
+const MAX_NOTES_CHARS = 1_500;
 
 type Repo = {
   full_name: string;
@@ -33,6 +35,7 @@ type Repo = {
   language: string | null;
   created_at: string;
   pushed_at: string;
+  license: { spdx_id: string | null } | null;
   owner: { login: string };
   topics?: string[];
 };
@@ -125,6 +128,46 @@ export const githubSearchAdapter: IngestAdapter = {
   },
 };
 
+/**
+ * Projects for /open-source: well-known ones still being worked on, and new ones rising
+ * fast. Plain words in a query do accept OR, unlike `topic:`, so two requests cover every
+ * topic; without a token GitHub allows ten searches a minute, and the search above uses seven.
+ */
+export async function searchProjects(now: Date): Promise<RepoCandidate[]> {
+  const day = (daysAgo: number) => new Date(now.getTime() - daysAgo * 86_400_000).toISOString().slice(0, 10);
+  const about = 'llm OR agents OR rag OR mcp OR "ai-agents" in:topics archived:false';
+  const queries = [`${about} stars:>=2000 pushed:>=${day(30)}`, `${about} stars:>=500 created:>=${day(120)}`];
+  const found = new Map<number, RepoCandidate>();
+  for (const q of queries) {
+    const body = await gh<{ items?: (Repo & { id: number })[] }>(`/search/repositories?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=100`);
+    for (const repo of body.items ?? []) {
+      found.set(repo.id, {
+        id: repo.id,
+        name: repo.full_name,
+        url: repo.html_url,
+        description: repo.description?.replace(/\s+/g, " ").trim() ?? null,
+        topics: repo.topics ?? [],
+        language: repo.language,
+        license: repo.license?.spdx_id ?? null,
+        stars: repo.stargazers_count,
+        createdAt: new Date(repo.created_at),
+        pushedAt: new Date(repo.pushed_at),
+      });
+    }
+  }
+  if (found.size === 0) throw new Error("GitHub returned no projects");
+  return [...found.values()];
+}
+
+/** "vLLM 0.12.0 released" for a release that is news, and the plain tag for the rest. */
+function releaseTitle(repo: string, release: Release): string {
+  const version = /(?:^|[^\d.])(\d+\.\d+\.0)$/.exec(release.tag_name)?.[1];
+  const name = RELEASE_NEWS[repo];
+  // LangChain also tags its many small packages: "langchain-core==1.2.0".
+  const isMain = /^(?:v|langchain==)?\d/.test(release.tag_name);
+  return name && version && isMain && !release.prerelease ? `${name} ${version} released` : `${repo} ${release.tag_name}`;
+}
+
 export const githubReleasesAdapter: IngestAdapter = {
   slug: "github-releases",
   name: "GitHub Releases",
@@ -140,7 +183,7 @@ export const githubReleasesAdapter: IngestAdapter = {
           if (release.draft) continue;
           items.push({
             type: "oss",
-            title: `${repo} ${release.tag_name}`,
+            title: releaseTitle(repo, release),
             url: release.html_url,
             summary: truncate(release.body),
             source: "GitHub Releases",
@@ -149,7 +192,12 @@ export const githubReleasesAdapter: IngestAdapter = {
             author: release.author?.login ?? repo.split("/")[0],
             points: 0,
             publishedAt: release.published_at ? new Date(release.published_at) : null,
-            raw: { repo, tag: release.tag_name, prerelease: release.prerelease },
+            raw: {
+              repo,
+              tag: release.tag_name,
+              prerelease: release.prerelease,
+              feedText: release.body?.replace(/\s+/g, " ").trim().slice(0, MAX_NOTES_CHARS) || undefined,
+            },
           });
         }
       } catch (error) {

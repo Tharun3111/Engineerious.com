@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 
-import { and, desc, eq, gte, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 
-import { aiSpend, items, siteSettings, stories, storyExplanations } from "@/db/schema";
+import { items, siteSettings, stories, storyExplanations } from "@/db/schema";
+import { refundSpend, reserveSpend } from "@/lib/ai-budget";
 import type { Database } from "@/lib/db";
 import { env } from "@/lib/env";
 import { draftExplanation, ExplainSetupError, worstCaseMicroUsd } from "@/lib/explain-model";
@@ -63,30 +64,6 @@ function hashReports(reports: readonly ReportInput[]): string {
   return createHash("sha256").update(JSON.stringify([...reports].sort((a, b) => a.id - b.id))).digest("hex");
 }
 
-/**
- * Takes `amount` out of today's budget, or returns false. One statement, so parallel
- * calls and overlapping runs cannot spend past the cap between them.
- */
-async function reserve(db: Database, day: string, amount: number): Promise<boolean> {
-  const cap = Math.round(env.explainDailyBudgetUsd * 1_000_000);
-  if (amount > cap) return false;
-  const rows = await db
-    .insert(aiSpend)
-    .values({ day, microUsd: amount })
-    .onConflictDoUpdate({
-      target: aiSpend.day,
-      set: { microUsd: sql`${aiSpend.microUsd} + ${amount}` },
-      setWhere: sql`${aiSpend.microUsd} + ${amount} <= ${cap}`,
-    })
-    .returning({ day: aiSpend.day });
-  return rows.length > 0;
-}
-
-/** Gives back what a call turned out not to cost. */
-async function refund(db: Database, day: string, amount: number): Promise<void> {
-  await db.update(aiSpend).set({ microUsd: sql`${aiSpend.microUsd} - ${amount}` }).where(eq(aiSpend.day, day));
-}
-
 type Candidate = { storyId: number; reports: ReportInput[]; inputHash: string; attempts: number };
 
 async function findCandidates(db: Database, now: Date): Promise<Candidate[]> {
@@ -135,10 +112,10 @@ export async function explainStories(db: Database, { now = new Date(), deadline 
     let rejected: string | null = null;
     for (let draft = 0; draft < DRAFTS_PER_RUN; draft += 1) {
       const reserved = worstCaseMicroUsd(reports, rejected);
-      if (Date.now() >= deadline || !(await reserve(db, day, reserved))) return false;
+      if (Date.now() >= deadline || !(await reserveSpend(db, day, reserved))) return false;
       // If the call dies midway we cannot know what it cost, so the reservation stands.
       const { value, microUsd } = await draftExplanation(reports, rejected);
-      await refund(db, day, reserved - microUsd);
+      await refundSpend(db, day, reserved - microUsd);
 
       const check = checkDraft(value, reports);
       const row = { inputHash, model: env.explainModel, updatedAt: new Date() };

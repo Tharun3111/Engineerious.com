@@ -50,6 +50,12 @@ export default function EditorialStandardsPage() {
           once or turn all of them off.
         </p>
         <p>
+          Popular research papers get a plain-language summary the same way, with the same checks.
+          The AI reads only the title and the abstract its authors wrote, not the full paper.
+          Open-source projects are picked by fixed rules, listed on{" "}
+          <Link href="/open-source">their page</Link>. No AI writes about them.
+        </p>
+        <p>
           The daily edition lists the top stories of the last day and a half, ranked by the
           formula below. When the editor publishes a reviewed brief for a date, it replaces
           the automatic edition.
@@ -108,7 +114,7 @@ export default function EditorialStandardsPage() {
 
         <h2>Ranking and sourcing</h2>
         <p>
-          The news, model, and open-source feeds are ranked with a variant of Hacker
+          News is ranked with a variant of Hacker
           News&rsquo;s ranking formula, weighted by source authority so a primary
           announcement from a lab can outrank a rewrite of it before either has a
           single vote. Stories show headlines, a short credited excerpt or an AI explanation,

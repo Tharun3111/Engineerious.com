@@ -94,12 +94,11 @@ test("deferred research routes move together behind PUBLIC_RESEARCH_ENABLED", as
   request,
 }) => {
   const endpoints = [
-    ["/open-source", "Open-source releases worth evaluating."],
     ["/submit", "Suggest a link for review"],
     ["/pillars/eval-first", null],
   ] as const;
 
-  const gateProbe = await request.get("/open-source");
+  const gateProbe = await request.get("/submit");
   const expectedStatus = gateProbe.status();
   expect([200, 404]).toContain(expectedStatus);
 

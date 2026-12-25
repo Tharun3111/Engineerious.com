@@ -99,6 +99,13 @@
       "when": 1798162608693,
       "tag": "0013_lethal_slyde",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798174848843,
+      "tag": "0014_woozy_living_tribunal",
+      "breakpoints": true
     }
   ]
 }

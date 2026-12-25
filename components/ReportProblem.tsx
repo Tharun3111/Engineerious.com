@@ -9,8 +9,8 @@ type Status = "idle" | "sending" | "sent" | "failed";
 
 const FAILED = "Your report could not be sent.";
 
-/** Lets a reader flag a story without an account or an email address. */
-export function ReportProblem({ storyId }: { storyId: number }) {
+/** Lets a reader flag a story or a paper without an account or an email address. */
+export function ReportProblem({ about }: { about: { storyId: number } | { paperId: string } }) {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState(FAILED);
 
@@ -22,7 +22,7 @@ export function ReportProblem({ storyId }: { storyId: number }) {
       const response = await fetch("/api/report", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...fields, storyId }),
+        body: JSON.stringify({ ...fields, ...about }),
       });
       const body = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) setError(body.error ?? FAILED);

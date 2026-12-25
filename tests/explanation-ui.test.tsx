@@ -73,7 +73,7 @@ describe("the automatic edition", () => {
 
 describe("reporting a problem", () => {
   const send = () => {
-    render(<ReportProblem storyId={7} />);
+    render(<ReportProblem about={{ storyId: 7 }} />);
     fireEvent.click(screen.getByLabelText("Something here is wrong"));
     fireEvent.change(screen.getByRole("textbox", { name: /Details/ }), { target: { value: "Wrong year" } });
     fireEvent.submit(screen.getByRole("button", { name: "Send report" }).closest("form")!);
@@ -105,8 +105,8 @@ describe("reporting a problem", () => {
 
 describe("admin controls", () => {
   const reports: OpenReport[] = [
-    { id: 5, storyId: 1, title: "Story A", slug: "a", reason: "wrong", note: "No.", createdAt: new Date() },
-    { id: 6, storyId: 2, title: "Story B", slug: "b", reason: "retired", note: null, createdAt: new Date() },
+    { id: 5, title: "Story A", href: "/news/a", reason: "wrong", note: "No.", createdAt: new Date() },
+    { id: 6, title: "Story B", href: "/papers/2612.00001", reason: "retired", note: null, createdAt: new Date() },
   ];
   const body = () => JSON.parse(m.fetch.mock.lastCall![1].body);
 

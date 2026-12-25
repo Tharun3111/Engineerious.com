@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ posts: vi.fn(), days: vi.fn(), daily: vi.fn(), curated: vi.fn(), handbook: vi.fn(), stories: vi.fn(), models: vi.fn(), env: { siteUrl: "https://x.dev/", publicResearchEnabled: false } }));
+const m = vi.hoisted(() => ({ posts: vi.fn(), days: vi.fn(), daily: vi.fn(), curated: vi.fn(), handbook: vi.fn(), stories: vi.fn(), models: vi.fn(), papers: vi.fn(), repos: vi.fn(), env: { siteUrl: "https://x.dev/" } }));
 vi.mock("@/lib/env", async (original) => ({ env: Object.assign(m.env, { ...(await original<typeof import("@/lib/env")>()).env, ...m.env }) }));
 vi.mock("@/lib/content/blog", () => ({ getPublishedWritingPosts: m.posts }));
 vi.mock("@/lib/content/archive", () => ({ getArchiveIndex: m.days }));
@@ -8,11 +8,14 @@ vi.mock("@/lib/daily-queries", () => ({ getDailyBriefArchive: m.daily }));
 vi.mock("@/lib/explanation-queries", () => ({ getEditionList: async () => ({ editions: [], error: null }) }));
 vi.mock("@/lib/curated-ai-queries", () => ({ getCuratedAiCorpus: m.curated }));
 vi.mock("@/lib/model-queries", async (original) => ({ ...(await original<typeof import("@/lib/model-queries")>()), getModels: m.models }));
+vi.mock("@/lib/paper-queries", () => ({ getPapers: m.papers }));
+vi.mock("@/lib/repo-queries", () => ({ getRepos: m.repos }));
 vi.mock("@/lib/story-queries", () => ({ getStorySitemap: m.stories }));
 vi.mock("@/lib/handbook", async (original) => ({ ...(await original<typeof import("@/lib/handbook")>()), getPublishedHandbookEntries: m.handbook }));
 
 import sitemap, { buildAiSitemapEntries } from "@/app/sitemap";
 import * as topics from "@/lib/topics";
+import { makePaper, makeRepo, makeSummary } from "@/tests/listing-fixtures";
 import { makeModel } from "@/tests/model-fixtures";
 
 const day = (n: number) => new Date(Date.UTC(2026, 7, n));
@@ -20,7 +23,6 @@ const urls = async () => (await sitemap()).map((entry) => entry.url.replace("htt
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  m.env.publicResearchEnabled = false;
   m.posts.mockResolvedValue([]);
   m.days.mockResolvedValue([]);
   m.daily.mockResolvedValue({ briefs: [] });
@@ -28,13 +30,15 @@ beforeEach(() => {
   m.handbook.mockReturnValue([]);
   m.stories.mockResolvedValue([]);
   m.models.mockResolvedValue({ models: [], error: null });
+  m.papers.mockResolvedValue({ papers: [], error: null });
+  m.repos.mockResolvedValue({ repos: [], checkedAt: null, error: null });
 });
 
 describe("sitemap", () => {
   it("lists only pages with something on them", async () => {
     const list = await urls();
     expect(list).toContain("/about");
-    for (const path of ["/news", "/models", "/daily", "/ai", "/open-source"]) expect(list, path).not.toContain(path);
+    for (const path of ["/news", "/models", "/daily", "/ai", "/papers", "/open-source"]) expect(list, path).not.toContain(path);
     expect((await sitemap()).find((entry) => entry.url.endsWith("/blog"))).not.toHaveProperty("lastModified");
   });
 
@@ -43,7 +47,6 @@ describe("sitemap", () => {
     const post = (slug: string, n: number) => ({ slug, date: day(n), tags: [], draft: false, authenticityStatus: "pending", origin: "human" });
     m.posts.mockResolvedValue([post("new", 5), post("old", 4)]);
     m.days.mockResolvedValue([{ date: "2026-08-05", posts: [post("old", 4), post("new", 5)] }, { date: "2026-08-01", posts: [] }]);
-    m.env.publicResearchEnabled = true;
     const entries = new Map((await sitemap()).map((entry) => [entry.url.replace("https://x.dev", ""), entry.lastModified]));
     expect(entries.get("/news")).toEqual(day(9));
     expect(entries.get("/news/a-01234567")).toEqual(day(8));
@@ -51,7 +54,6 @@ describe("sitemap", () => {
     expect(entries.get("/archive/2026-08-05")).toEqual(day(5));
     expect(entries.has("/archive/2026-08-01")).toBe(true);
     expect(entries.get("/archive/2026-08-01")).toBeUndefined();
-    expect(entries.has("/open-source")).toBe(true);
     expect(new Set(entries.keys()).size).toBe((await sitemap()).length);
   });
 
@@ -61,6 +63,15 @@ describe("sitemap", () => {
     expect(list).toEqual(expect.arrayContaining(["/models", "/models/gpt-9"]));
     expect(list).not.toContain("/models/gone");
     expect(m.models).toHaveBeenCalledWith({ keepLastGood: true });
+  });
+
+  it("adds papers we explain and the project list", async () => {
+    m.papers.mockResolvedValue({ papers: [makePaper("2612.00001", { summary: makeSummary() }), makePaper("2612.00002")], error: null });
+    m.repos.mockResolvedValue({ repos: [makeRepo()], checkedAt: null, error: null });
+    const list = await urls();
+    expect(list).toEqual(expect.arrayContaining(["/papers", "/papers/2612.00001", "/open-source"]));
+    expect(list).not.toContain("/papers/2612.00002");
+    for (const read of [m.papers, m.repos]) expect(read).toHaveBeenCalledWith({ keepLastGood: true });
   });
 
   it("still publishes when the handbook cannot be read", async () => {

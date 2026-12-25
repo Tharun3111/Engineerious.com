@@ -4,7 +4,8 @@
  * CLOSED: not ready, and not re-openable by flipping an env var. /resources is a set of
  * placeholder cards, not a reader-ready library. A launch flag must never make
  * placeholder claims indexable. /news and /models were closed while they showed raw
- * feeds, and reopened as grouped stories and as the lib/model-sync.ts catalogue.
+ * feeds, and reopened as grouped stories and as the lib/model-sync.ts catalogue. /open-source
+ * reopened the same way, as projects picked by the rules in lib/repos.ts.
  *
  * DEFERRED: implemented surfaces waiting on a launch decision, gated on
  * PUBLIC_RESEARCH_ENABLED. A deferred route opens only for the exact value "true".
@@ -28,6 +29,8 @@ export function isClosedPublicPath(pathname: string): boolean {
 }
 
 export function isDeferredPublicPath(pathname: string): boolean {
+  // The list itself is public; only the old per-item pages under it wait.
+  if (pathname === "/open-source" || pathname === "/open-source/") return false;
   return matchesPrefix(pathname, DEFERRED_PUBLIC_PREFIXES);
 }
 
@@ -66,6 +69,12 @@ export function isInvalidStoryPath(pathname: string): boolean {
 export function isInvalidModelPath(pathname: string): boolean {
   if (pathname === "/models/" || !pathname.startsWith("/models/")) return false;
   return !/^\/models\/(?!\d+\/?$)[a-z0-9]+(?:[.-]+[a-z0-9]+)*\/?$/.test(pathname);
+}
+
+/** Paper pages are addressed by arXiv number. */
+export function isInvalidPaperPath(pathname: string): boolean {
+  if (pathname === "/papers/" || !pathname.startsWith("/papers/")) return false;
+  return !/^\/papers\/\d{4}\.\d{4,5}\/?$/.test(pathname);
 }
 
 /**

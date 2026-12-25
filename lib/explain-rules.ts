@@ -44,7 +44,7 @@ export function hasEnoughText(reports: readonly ReportInput[]): boolean {
   return [...texts].reduce((total, text) => total + text.length, 0) >= MIN_SOURCE_CHARS;
 }
 
-function normalise(text: string): string {
+export function normalise(text: string): string {
   return text
     .normalize("NFKC")
     .replace(/[“”„]/g, '"')
@@ -109,6 +109,22 @@ const FORBIDDEN: [RegExp, string][] = [
   [/\b(?:fact[- ]checked|human[- ]reviewed|independently verified|we tested)\b/i, "It must not claim to be checked or tested."],
 ];
 
+/** The first reason a text cannot be published, judged against the source text it came from. */
+export function findFault(texts: readonly string[], sources: readonly string[]): string | null {
+  const all = texts.join("\n");
+  for (const [pattern, reason] of FORBIDDEN) if (pattern.test(all)) return reason;
+
+  const supported = amounts(sources.join("\n"));
+  const invented = [...amounts(all)].filter((amount) => !supported.has(amount));
+  if (invented.length > 0) return `These amounts are not in the cited reports: ${invented.join(", ")}.`;
+
+  const haystack = normalise(sources.join("\n"));
+  const misquoted = texts.flatMap(quotations).find((quote) => !haystack.includes(quote));
+  if (misquoted !== undefined) return `This quotation is not in the cited reports: "${misquoted}".`;
+
+  return texts.some((text) => copiesSource(text, sources)) ? "It copies a long passage. Use new wording." : null;
+}
+
 export type CheckResult = { ok: true; content: StoryExplanationContent } | { ok: false; reason: string };
 
 /** Accepts a draft only if every claim that can be checked mechanically is in the reports. */
@@ -136,19 +152,8 @@ export function checkDraft(value: unknown, reports: readonly ReportInput[]): Che
   const sources = cited.flatMap((report) => [report.title, report.text]);
   const { whatHappened, whyItMatters, engineers, leaders, everyone, tryThis } = content;
   const texts = [whatHappened, whyItMatters, engineers, leaders, everyone, tryThis].filter((text) => text !== null);
-  const all = texts.join("\n");
-
-  for (const [pattern, reason] of FORBIDDEN) if (pattern.test(all)) return { ok: false, reason };
-
-  const supported = amounts(sources.join("\n"));
-  const invented = [...amounts(all)].filter((amount) => !supported.has(amount));
-  if (invented.length > 0) return { ok: false, reason: `These amounts are not in the cited reports: ${invented.join(", ")}.` };
-
-  const haystack = normalise(sources.join("\n"));
-  const misquoted = texts.flatMap(quotations).find((quote) => !haystack.includes(quote));
-  if (misquoted !== undefined) return { ok: false, reason: `This quotation is not in the cited reports: "${misquoted}".` };
-
-  if (texts.some((text) => copiesSource(text, sources))) return { ok: false, reason: "It copies a long passage. Use new wording." };
+  const fault = findFault(texts, sources);
+  if (fault) return { ok: false, reason: fault };
   return { ok: true, content };
 }
 

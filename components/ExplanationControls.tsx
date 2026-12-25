@@ -52,7 +52,7 @@ export function ExplanationControls({ enabled, reports }: { enabled: boolean; re
           {reports.map((report) => (
             <li key={report.id} className="flex flex-wrap items-start gap-3 py-3">
               <div className="min-w-[12rem] flex-1 text-[14.5px]">
-                <a href={`/news/${report.slug}`} className="text-accent underline underline-offset-2">{report.title}</a>
+                <a href={report.href} className="text-accent underline underline-offset-2">{report.title}</a>
                 <p className="mt-1">{REPORT_REASONS[report.reason as keyof typeof REPORT_REASONS] ?? report.reason}</p>
                 {report.note && <p className="mt-1 whitespace-pre-line break-words text-muted">{report.note}</p>}
               </div>

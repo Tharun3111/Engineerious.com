@@ -12,6 +12,8 @@ import { ShareActions } from "@/components/ShareActions";
 import { StoryFeed } from "@/components/StoryFeed";
 import { env } from "@/lib/env";
 import { getExplanation } from "@/lib/explanation-queries";
+import { getPaper } from "@/lib/paper-queries";
+import { paperIdFromUrl } from "@/lib/papers";
 import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { getStories, getStory } from "@/lib/story-queries";
 import { isStoryTopic, storyTopicLabel } from "@/lib/story-topics";
@@ -74,6 +76,8 @@ export default async function StoryPage({ params }: Props) {
 
   const topic = story.topics.find(isStoryTopic);
   const [more, explanation] = await Promise.all([getStories({ topic, limit: RELATED + 1 }), getExplanation(story)]);
+  const paperId = story.coverage.map(({ url }) => paperIdFromUrl(url)).find((id) => id !== null);
+  const paper = paperId ? (await getPaper(paperId)).paper : null;
   const related = more.stories.filter((other) => other.id !== story.id).slice(0, RELATED);
   const several = story.coverage.length > 1;
 
@@ -117,6 +121,14 @@ export default async function StoryPage({ params }: Props) {
 
       {explanation && <Explanation explanation={explanation} />}
 
+      {paper && (
+        <p className="mt-8 max-w-[46rem] text-[16px] leading-7">
+          <Link href={`/papers/${paper.id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
+            {paper.summary ? "Read the paper in plain words" : "See the paper behind this story"}
+          </Link>
+        </p>
+      )}
+
       <section aria-labelledby="coverage-title" className="mt-12 max-w-[46rem]">
         <h2 id="coverage-title" className="font-display text-[20px] font-semibold">
           {several ? "Who reported it, in order" : "Source"}
@@ -134,7 +146,7 @@ export default async function StoryPage({ params }: Props) {
       </section>
 
       <div className="mt-10 max-w-[46rem]">
-        <ReportProblem storyId={story.id} />
+        <ReportProblem about={{ storyId: story.id }} />
       </div>
 
       {related.length > 0 && (

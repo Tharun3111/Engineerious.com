@@ -11,7 +11,7 @@
  */
 import { readFileSync } from "node:fs";
 
-const FEEDS = ["news", "models", "oss", "rank", "daily-digest", "daily-write", "edition"];
+const FEEDS = ["papers", "news", "models", "oss", "rank", "daily-digest", "daily-write", "edition"];
 
 function loadEnvFile(path) {
   try {

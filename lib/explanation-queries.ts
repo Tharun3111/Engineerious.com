@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 
-import { dailyEditions, stories, storyExplanations, storyReports, type StoryExplanationContent } from "@/db/schema";
+import { dailyEditions, papers, stories, storyExplanations, storyReports, type StoryExplanationContent } from "@/db/schema";
 import { cachedRead } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { explanationsEnabled } from "@/lib/explain";
@@ -21,7 +21,7 @@ type Stored = { storyId: number; content: StoryExplanationContent; updatedAt: st
 export type EditionStory = { story: StoryView; explanation: ExplanationView | null };
 export type Edition = { date: string; createdAt: string; stories: EditionStory[] };
 export type EditionSummary = { date: string; createdAt: string; storyCount: number; explainedCount: number; headlines: string[] };
-export type OpenReport = { id: number; storyId: number; title: string; slug: string; reason: string; note: string | null; createdAt: Date };
+export type OpenReport = { id: number; title: string; href: string; reason: string; note: string | null; createdAt: Date };
 
 async function readStored(filter: SQL | undefined): Promise<Stored[]> {
   const db = getDb();
@@ -112,19 +112,25 @@ export async function getEditionList(): Promise<{ editions: EditionSummary[]; er
 /** Never cached: an admin must see a report as soon as it arrives. */
 export async function getOpenReports(): Promise<{ reports: OpenReport[]; enabled: boolean; error: string | null }> {
   try {
-    const [reports, enabled] = await Promise.all([
+    const [rows, enabled] = await Promise.all([
       getDb()
         .select({
-          id: storyReports.id, storyId: storyReports.storyId, title: stories.title, slug: stories.slug,
+          id: storyReports.id, paperId: papers.id, paperTitle: papers.title, storyTitle: stories.title, slug: stories.slug,
           reason: storyReports.reason, note: storyReports.note, createdAt: storyReports.createdAt,
         })
         .from(storyReports)
-        .innerJoin(stories, eq(stories.id, storyReports.storyId))
+        .leftJoin(stories, eq(stories.id, storyReports.storyId))
+        .leftJoin(papers, eq(papers.id, storyReports.paperId))
         .where(isNull(storyReports.resolvedAt))
         .orderBy(desc(storyReports.createdAt))
         .limit(ARCHIVE_LIMIT),
       explanationsEnabled(getDb()),
     ]);
+    // The database allows only a story or a paper, so one title is always there.
+    const reports = rows.map(({ paperId, paperTitle, storyTitle, slug, ...report }): OpenReport => ({
+      ...report,
+      ...(paperId ? { title: paperTitle!, href: `/papers/${paperId}` } : { title: storyTitle!, href: `/news/${slug}` }),
+    }));
     return { reports, enabled, error: null };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

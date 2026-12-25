@@ -59,8 +59,8 @@ QA workflow and DOM assertions the gate relies on: `gstack/README.md`.
 ### Launch gate — the site is deliberately smaller than the codebase
 
 `proxy.ts` always closes placeholder `/resources`; it also
-closes `/open-source`, `/submit`, and `/pillars/*` unless
-`PUBLIC_RESEARCH_ENABLED=true`. Every closed response is a 404 with
+closes `/open-source/*` item pages, `/submit`, and `/pillars/*` unless
+`PUBLIC_RESEARCH_ENABLED=true`. The `/open-source` list itself is live. Every closed response is a 404 with
 `X-Robots-Tag: noindex, nofollow`. Query and sitemap boundaries mirror the route gate.
 `docs/launch-runbook.md` is the source of truth for what's live vs. deferred and the pre-promote
 checklist (`qa:smoke` + `test:e2e` + a 404/noindex check on the deferred paths).
@@ -104,6 +104,18 @@ statement; price, limit and rating history live on the row. `lib/model-data.ts` 
 models only and matches Arena ratings by exact name: an unmatched model shows "Not rated", never a
 guess. Slugs are permanent. The credits in `components/ModelCredits.tsx` are a licence condition.
 Never use OpenRouter data: its terms ban it.
+
+### Papers at `/papers`, projects at `/open-source`
+
+`/api/cron/papers` runs before the news run: it saves the Hugging Face Papers list
+(`lib/paper-sync.ts`), sends the most voted papers to the news as items, then writes summaries
+(`lib/paper-explain.ts`). Summaries come from the abstract only, pass `checkPaperDraft`
+(`lib/paper-rules.ts`), and may use at most `PAPER_BUDGET_SHARE` of the daily AI budget. The page
+links to arXiv and never hosts the PDF. A changed abstract drops its summary.
+
+`/api/cron/oss` also calls `syncRepos` (`lib/repo-sync.ts`). Nobody reviews the picks, so
+`passesRules` (`lib/repos.ts`) decides, and `/open-source` states those rules: change both together.
+Growth shows only from our own daily star counts. `/admin` can take down a paper or project.
 
 ### Explanations and the daily edition: published without review
 

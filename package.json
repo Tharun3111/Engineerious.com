@@ -35,6 +35,7 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "cron:news": "node scripts/run-cron.mjs news",
+    "cron:papers": "node scripts/run-cron.mjs papers",
     "cron:models": "node scripts/run-cron.mjs models",
     "cron:oss": "node scripts/run-cron.mjs oss",
     "cron:rank": "node scripts/run-cron.mjs rank",

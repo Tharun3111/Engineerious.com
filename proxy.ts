@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   isInvalidDailyDatePath,
   isInvalidModelPath,
+  isInvalidPaperPath,
   isInvalidStoryPath,
   isInvalidTopicPath,
   shouldCloseResearchPath,
@@ -41,6 +42,7 @@ export function proxy(request: NextRequest) {
     isInvalidDailyDatePath(request.nextUrl.pathname) ||
     isInvalidStoryPath(request.nextUrl.pathname) ||
     isInvalidModelPath(request.nextUrl.pathname) ||
+    isInvalidPaperPath(request.nextUrl.pathname) ||
     isInvalidTopicPath(request.nextUrl.pathname)
   ) {
     return new NextResponse("Not found.", {
@@ -99,6 +101,7 @@ export const config = {
     "/daily/:path*",
     "/news/:path*",
     "/models/:path*",
+    "/papers/:path*",
     "/open-source/:path*",
     "/resources/:path*",
     "/submit/:path*",

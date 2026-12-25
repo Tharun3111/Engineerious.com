@@ -38,9 +38,9 @@ test("topic, sort, and page controls keep each other's choice", async ({ page })
   const first = await cards.getByRole("heading").allTextContents();
   await page.getByRole("link", { name: "More stories →" }).click();
   await expect(page).toHaveURL("/news?sort=new&page=2");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(5);
   const second = await cards.getByRole("heading").allTextContents();
-  expect(new Set([...first, ...second]).size).toBe(28);
+  expect(new Set([...first, ...second]).size).toBe(29);
 
   await page.getByRole("navigation", { name: "Topics" }).getByRole("link", { name: "Models" }).click();
   await expect(page).toHaveURL("/news?topic=models&sort=new");

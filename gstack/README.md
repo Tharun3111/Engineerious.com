@@ -45,7 +45,7 @@ if this passes.
 /qa-only https://<preview>.vercel.app
 ```
 
-Cover, in order: home feed → `/news` → `/models` → `/open-source` → a `/blog/[slug]` →
+Cover, in order: home feed → `/news` → `/models` → `/papers` → `/open-source` → a `/blog/[slug]` →
 `/subscribe`. What must hold:
 
 - Every feed page renders **populated rows**. The pages emit `data-feed-state="ok|empty|error"` and

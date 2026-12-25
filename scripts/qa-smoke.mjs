@@ -19,6 +19,9 @@ const ROUTES = [
   { path: "/news", contains: "AI news", feed: true },
   { path: "/models", contains: "Which AI model should you use?", feed: true },
   { path: "/models/compare", contains: "Compare models" },
+  { path: "/papers", contains: "AI papers people are voting for", feed: true },
+  { path: "/papers/1", expect: 404 },
+  { path: "/open-source", contains: "How projects are picked", feed: true },
   // Retired numeric item URLs and guesses; real permalinks end in an 8-character id.
   { path: "/news/1", expect: 404 },
   { path: "/models/1", expect: 404 },
@@ -36,13 +39,12 @@ const ROUTES = [
   // list assumes the deployment under test has the same state as QA_GATE_CLOSED.
   ...(process.env.QA_GATE_CLOSED === "true"
     ? [
-        { path: "/open-source", expect: 404 },
+        { path: "/open-source/1", expect: 404 },
         { path: "/pillars/eval-first", expect: 404 },
         { path: "/submit", expect: 404 },
         { path: "/api/submit", method: "POST", body: {}, expect: 404 },
       ]
     : [
-        { path: "/open-source", contains: "Open-source releases worth evaluating." },
         { path: "/pillars/eval-first" },
         { path: "/submit", contains: "Suggest a link for review" },
         // Invalid input proves the endpoint is reachable without writing a row.
@@ -63,10 +65,12 @@ const ROUTES = [
   { path: "/api/admin/digests", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/curated-ai", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/stories", method: "POST", body: {}, expectOneOf: [401, 503] },
+  { path: "/api/admin/listings", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/explanations", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/report", method: "POST", body: {}, expect: 400 },
   { path: "/api/admin/newsletters", method: "POST", body: {}, expectOneOf: [401, 503] },
   { path: "/api/admin/subscribers", method: "POST", body: {}, expectOneOf: [401, 503] },
+  { path: "/api/cron/papers", expect: 401 },
   { path: "/api/cron/news", expect: 401 },
   { path: "/api/cron/models", expect: 401 },
   { path: "/api/cron/oss", expect: 401 },

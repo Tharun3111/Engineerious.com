@@ -54,7 +54,7 @@ async function addStory({ hours = 2, weight = 3, texts = [TEXT] as (string | nul
     type: "news" as const, title: `Story ${n} report ${i}`, url: `https://s${n}-${i}.dev/a`, urlHash: `${n}-${i}`.padEnd(64, "0"), summary,
     source: `Site ${i}`, sourceSlug, sourceWeight: 2, firstSeen: NOW, publishedAt: ago(hours), storyId: id,
   }))).returning({ id: items.id });
-  return { id, itemIds: added.map((item) => item.id) };
+  return { id, slug: `story-${n}`, title: `Story ${n}`, itemIds: added.map((item) => item.id) };
 }
 const explain = (storyId: number, sourceIds: number[], overrides: Partial<typeof storyExplanations.$inferInsert> = {}) =>
   getDb().insert(storyExplanations).values({ storyId, content: makeContent({ sourceIds }), inputHash: "h", model: "m", ...overrides });
@@ -327,7 +327,7 @@ const saved = async (id: number) => (await getDb().select().from(storyExplanatio
       const [shown, hidden, none] = [await addExplained(), await addExplained(), await addStory()];
       await getDb().update(storyExplanations).set({ hiddenAt: NOW }).where(eq(storyExplanations.storyId, hidden.id));
       await getDb().insert(storyReports).values([{ storyId: shown.id, reason: "wrong", note: "No." }, { storyId: none.id, reason: "other", resolvedAt: NOW }]);
-      expect(await getOpenReports()).toMatchObject({ reports: [{ storyId: shown.id, reason: "wrong", note: "No.", slug: expect.any(String) }], enabled: true, error: null });
+      expect(await getOpenReports()).toMatchObject({ reports: [{ title: shown.title, href: `/news/${shown.slug}`, reason: "wrong", note: "No." }], enabled: true, error: null });
       const state = new Map((await getAdminStories()).stories.map((story) => [story.id, story.explanation]));
       expect([shown, hidden, none].map((story) => state.get(story.id))).toEqual(["shown", "hidden", null]);
       for (const [cause, error] of [[new Error("down"), "down"], ["odd", "odd"]] as const) {
@@ -342,7 +342,7 @@ const saved = async (id: number) => (await getDb().select().from(storyExplanatio
         method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ storyId, reason: "grouping", note: "Two events." }),
       }))).status;
       expect([await send(shown.id), await send(hidden.id), await send(2_000_000_000)]).toEqual([200, 404, 404]);
-      expect((await getOpenReports()).reports).toMatchObject([{ storyId: shown.id, reason: "grouping", note: "Two events." }]);
+      expect((await getOpenReports()).reports).toMatchObject([{ href: `/news/${shown.slug}`, reason: "grouping", note: "Two events." }]);
     });
 
     it("asks for nothing when given no stories", async () => {

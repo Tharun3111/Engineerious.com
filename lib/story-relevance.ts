@@ -4,9 +4,9 @@
  */
 
 /** Feeds where every post is about the publisher's own AI work. */
-const TRUSTED_SOURCES = new Set(["openai-news", "deepmind", "hf-blog", "google-ai-blog", "meta-engineering"]);
+const TRUSTED_SOURCES = new Set(["openai-news", "deepmind", "hf-blog", "google-ai-blog", "meta-engineering", "hf-papers"]);
 
-/** Papers arrive by the hundred each day and get their own section. */
+/** The daily firehose of papers. The few that readers vote up arrive as "hf-papers" instead. */
 const PAPER_SOURCES = /^arxiv-/;
 
 const STRONG = new RegExp(
@@ -34,6 +34,7 @@ export type RelevanceInput = { title: string; summary: string | null; sourceSlug
 
 export function isAiStory({ title, summary, sourceSlug }: RelevanceInput): boolean {
   if (PAPER_SOURCES.test(sourceSlug)) return false;
+  if (sourceSlug === "github-releases") return title.endsWith(" released");
   if (TRUSTED_SOURCES.has(sourceSlug)) return true;
   if (STRONG.test(title)) return true;
   // A passing mention in the excerpt is not enough; the headline must hint at it too.

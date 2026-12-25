@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   story: { story: null, error: null } as { story: unknown; error: string | null },
   getStories: vi.fn(),
   explanation: null as unknown,
+  paper: vi.fn(),
   refresh: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({
@@ -22,6 +23,7 @@ vi.mock("@/lib/story-queries", () => ({
   getStory: () => Promise.resolve(m.story),
 }));
 
+vi.mock("@/lib/paper-queries", () => ({ getPaper: m.paper }));
 vi.mock("@/lib/explanation-queries", () => ({ getExplanation: () => Promise.resolve(m.explanation) }));
 
 import NewsPage, { generateMetadata as newsMetadata } from "@/app/news/page";
@@ -30,6 +32,7 @@ import { CoverageTimeline } from "@/components/CoverageTimeline";
 import { coverageLine, StoryCard } from "@/components/StoryCard";
 import { StoryQueue } from "@/components/StoryQueue";
 import { makeExplanation } from "@/tests/explanation-fixtures";
+import { makePaper, makeSummary } from "@/tests/listing-fixtures";
 
 const coverage = (id: number, publisher: string, minute: number, more: Partial<CoverageView> = {}): CoverageView => ({
   id, publisher, title: `${publisher} headline`, url: `https://${publisher.toLowerCase()}.dev/${id}`, isPrimary: false,
@@ -57,6 +60,24 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe("a story about a paper", () => {
+  const about = () => story({ coverage: [coverage(1, "Alpha", 0), coverage(2, "arXiv", 5, { url: "https://arxiv.org/abs/2612.00001v2" })] });
+  it("links to the paper page, and says whether it has a plain summary", async () => {
+    m.story = { story: about(), error: null };
+    m.paper.mockResolvedValue({ paper: makePaper("2612.00001", { summary: makeSummary() }), error: null });
+    expect(await page()).toMatch(/href="\/papers\/2612\.00001"[^>]*>Read the paper in plain words/);
+    expect(m.paper).toHaveBeenCalledWith("2612.00001");
+    m.paper.mockResolvedValue({ paper: makePaper(), error: null });
+    expect(await page()).toContain("See the paper behind this story");
+    m.paper.mockResolvedValue({ paper: null, error: null });
+    expect(await page()).not.toContain("/papers/");
+  });
+  it("does not look for one otherwise", async () => {
+    await page();
+    expect(m.paper).not.toHaveBeenCalled();
+  });
 });
 
 describe("news page", () => {

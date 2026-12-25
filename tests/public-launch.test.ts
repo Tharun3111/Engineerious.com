@@ -7,13 +7,15 @@ import {
   isInvalidModelPath,
   isInvalidStoryPath,
   isInvalidTopicPath,
+  isInvalidPaperPath,
   isPublicItemType,
   shouldCloseResearchPath,
 } from "@/lib/public-launch";
 
 describe("public launch gate", () => {
   it("recognizes exact and nested deferred paths", () => {
-    expect(isDeferredPublicPath("/open-source")).toBe(true);
+    expect(isDeferredPublicPath("/open-source")).toBe(false);
+    expect(isDeferredPublicPath("/open-source/")).toBe(false);
     expect(isDeferredPublicPath("/open-source/123")).toBe(true);
     expect(isDeferredPublicPath("/about")).toBe(false);
     // Closed and deferred are separate lists — neither leaks into the other.
@@ -42,7 +44,7 @@ describe("public launch gate", () => {
 
   it("opens deferred routes only with an explicit true value", () => {
     expect(shouldCloseResearchPath("/open-source", "true")).toBe(false);
-    expect(shouldCloseResearchPath("/open-source", "false")).toBe(true);
+    expect(shouldCloseResearchPath("/open-source", "false")).toBe(false);
   });
 
   it("keeps placeholder resources shut even when the research flag is on", () => {
@@ -53,6 +55,11 @@ describe("public launch gate", () => {
   it("accepts named model pages, and rejects retired item numbers and malformed names", () => {
     for (const valid of ["/models", "/models/", "/models/compare", "/models/gpt-6.3-astra", "/models/gpt-6.3-astra/", "/models/glm-4.6v", "/modelships/x"]) expect(isInvalidModelPath(valid), valid).toBe(false);
     for (const invalid of ["/models/1", "/models/123/", "/models/GPT-6", "/models/a/b", "/models/-a", "/models/a.", "/models/a_b", "/models/%20"]) expect(isInvalidModelPath(invalid), invalid).toBe(true);
+  });
+
+  it("accepts only arXiv numbers as paper pages", () => {
+    for (const valid of ["/papers", "/papers/", "/papers/2612.39766", "/papers/2612.39766/", "/papers/0704.0001", "/papersmith/x"]) expect(isInvalidPaperPath(valid), valid).toBe(false);
+    for (const invalid of ["/papers/1", "/papers/2612.39766v2", "/papers/2612.39766/x", "/papers/abc", "/papers/%20"]) expect(isInvalidPaperPath(invalid), invalid).toBe(true);
   });
 
   it("leaves the routes the site actually publishes alone", () => {

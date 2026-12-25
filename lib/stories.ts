@@ -1,6 +1,7 @@
 import type { Item, Story } from "@/db/schema";
 import { hostname } from "@/lib/dedupe";
 import { isHttpUrl, isPrimarySourceUrl } from "@/lib/editorial-safety";
+import { paperIdFromUrl } from "@/lib/papers";
 import { storyWeight } from "@/lib/ranking";
 import { cleanHeadline } from "@/lib/story-cluster";
 import { classifyTopics } from "@/lib/story-topics";
@@ -122,13 +123,20 @@ export type StoryFacts = Pick<
   "title" | "topics" | "publisherCount" | "rankWeight" | "firstPublishedAt" | "lastPublishedAt"
 >;
 
+/** A paper is research whatever its title says. */
+function topicsOf(members: readonly StoryItem[]): string[] {
+  const topics = classifyTopics(members.map((member) => member.title));
+  const isPaper = members.some((member) => paperIdFromUrl(member.url) !== null);
+  return isPaper && !topics.includes("research") ? ["research", ...topics.slice(0, 2)] : topics;
+}
+
 /** Everything stored on a story row, derived only from its (non-empty) members. */
 export function describeStory(members: readonly StoryItem[]): StoryFacts {
   const ordered = [...members].sort(byTime);
   const publisherCount = new Set(members.map(publisherKey)).size;
   return {
     title: cleanHeadline(pickLead(members).title),
-    topics: classifyTopics(members.map((member) => member.title)),
+    topics: topicsOf(members),
     publisherCount,
     rankWeight: storyWeight({
       sourceWeight: Math.max(...members.map((member) => member.sourceWeight)),

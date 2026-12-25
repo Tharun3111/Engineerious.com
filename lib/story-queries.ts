@@ -125,6 +125,16 @@ export async function getStory(slug: string): Promise<StoryResult> {
   }
 }
 
+/** Recent stories with a report at an address that `matches`, newest first. Empty when they cannot be read. */
+export async function getStoriesLinking(matches: (url: string) => boolean): Promise<StoryView[]> {
+  try {
+    return (await loadIndex()).map(({ story }) => story).filter((story) => story.coverage.some(({ url }) => matches(url)));
+  } catch (error) {
+    describe(error);
+    return [];
+  }
+}
+
 /** Only stories with several publishers: a lone link is too thin to offer search engines. */
 export async function getStorySitemap(): Promise<StorySitemapRow[]> {
   try {
