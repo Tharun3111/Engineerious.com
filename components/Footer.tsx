@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeSelect } from "@/components/ThemeSelect";
 import { env } from "@/lib/env";
+import { ROLES } from "@/lib/roles";
 import { contactHref, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 const EXPLORE = [
@@ -12,7 +13,7 @@ const EXPLORE = [
   { href: "/papers", label: "Papers" },
   { href: "/open-source", label: "Open source" },
   { href: "/blog", label: "Writing" },
-  { href: "/ai", label: "AI" },
+  { href: "/ai", label: "AI desk" },
   { href: "/about", label: "About" },
 ] as const;
 
@@ -28,7 +29,7 @@ export function Footer() {
 
   return (
     <footer className="mt-20 border-t border-fg bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr] lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:grid-cols-[minmax(0,1.4fr)_1fr_1fr_1fr] lg:px-8">
         <div className="max-w-md">
           <Link href="/" aria-label="Engineerious home" className="inline-flex items-center gap-3">
             <BrandMark size="lg" />
@@ -51,6 +52,24 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="AI news by role">
+          <p className="section-label">AI news for</p>
+          <ul className="mt-2 grid grid-cols-2 gap-x-4 md:grid-cols-1">
+            {ROLES.map(({ slug, readers }) => (
+              <li key={slug}>
+                <Link href={`/for/${slug}`} className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+                  {readers.charAt(0).toUpperCase() + readers.slice(1)}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/you" className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+                You
+              </Link>
+            </li>
           </ul>
         </nav>
 

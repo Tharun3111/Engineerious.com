@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { FollowTopic } from "@/components/ReaderChoices";
 import { StoryFeed } from "@/components/StoryFeed";
 import { getStories, type StorySort } from "@/lib/story-queries";
 import { isStoryTopic, STORY_TOPICS, storyTopicLabel, type StoryTopic } from "@/lib/story-topics";
@@ -93,6 +94,8 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
           ))}
         </nav>
       </div>
+
+      {topic && <FollowTopic key={topic} topic={topic} />}
 
       <StoryFeed
         feed={feed}

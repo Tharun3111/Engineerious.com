@@ -47,6 +47,8 @@ The launch boundary has two tiers:
   drops items that are not about AI, and `lib/story-build.ts` groups the rest into stories.
   Pages show a headline, a short attributed excerpt, and links. Hide a story in `/admin` to take
   it down at once; rejecting an item removes it from its story.
+- `/for/[role]` pages publish with the news and ask search engines to index them only once three of
+  their stories have AI notes. `/you` is never indexed: it shows what is stored in the visitor's browser.
 - `/papers` publishes automatically. `/api/cron/papers` (07:00 UTC) reads the Hugging Face Papers
   list, links each paper to arXiv, and summarises abstracts within 30% of the daily AI budget. If
   the list is down the last papers stay and the run returns 502.

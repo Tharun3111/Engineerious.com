@@ -9,6 +9,8 @@ Public content surfaces:
 | --- | --- | --- |
 | AI desk | `/ai` | Immutable, human-curated snapshots from approved News, Model, and gated OSS candidates |
 | Topic maps | `/topics/rag`, `/topics/agents`, `/topics/mcp` | Active only with verified Writing or enough explicitly tagged reviewed signal |
+| For your role | `/for/engineer`, `/for/tech-lead`, `/for/manager`, `/for/curious` | Top stories ordered and explained for that reader |
+| For you | `/you` | Role, topics and saved stories, kept only in the browser |
 | Papers | `/papers` | Most voted on Hugging Face Papers, with AI-labelled summaries of the abstract |
 | Open source | `/open-source` | GitHub projects that pass fixed rules, ranked by recent star growth |
 | Daily | `/daily` | Human-reviewed, source-linked structured Daily Brief snapshots |

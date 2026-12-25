@@ -1,14 +1,18 @@
 import { StoryCard } from "@/components/StoryCard";
+import type { StoryNote } from "@/lib/reader-feed";
 import type { StoryFeed as Feed } from "@/lib/story-queries";
 
 /** Keeps the data-feed-state contract: loading failure and "nothing yet" never look alike. */
 export function StoryFeed({
   feed,
+  notes,
   featureFirst = false,
   emptyMessage,
   headingLevel = "h2",
 }: {
   feed: Feed;
+  /** What stories mean for one kind of reader, by story id. */
+  notes?: Readonly<Record<number, StoryNote[]>>;
   featureFirst?: boolean;
   emptyMessage: string;
   headingLevel?: "h2" | "h3";
@@ -34,7 +38,7 @@ export function StoryFeed({
         const lead = featureFirst && index === 0;
         return (
           <li key={story.id} className={lead ? "sm:col-span-2 lg:col-span-3" : undefined}>
-            <StoryCard story={story} lead={lead} headingLevel={headingLevel} />
+            <StoryCard story={story} notes={notes?.[story.id]} lead={lead} headingLevel={headingLevel} />
           </li>
         );
       })}

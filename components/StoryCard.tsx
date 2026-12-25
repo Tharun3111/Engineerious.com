@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { AiLabel } from "@/components/Explanation";
+import type { StoryNote } from "@/lib/reader-feed";
 import { storyTopicLabel } from "@/lib/story-topics";
 import type { StoryView } from "@/lib/stories";
 import { timeAgo } from "@/lib/time";
@@ -18,10 +20,13 @@ export function coverageLine(story: StoryView): string {
 
 export function StoryCard({
   story,
+  notes = [],
   lead = false,
   headingLevel: Heading = "h2",
 }: {
   story: StoryView;
+  /** Written by AI. They replace the excerpt, which covers the same ground. */
+  notes?: readonly StoryNote[];
   /** The first card on a page: larger, and always shows its excerpt. */
   lead?: boolean;
   headingLevel?: "h2" | "h3";
@@ -41,7 +46,14 @@ export function StoryCard({
           {story.title}
         </Link>
       </Heading>
-      {story.excerpt && (
+      {notes.map(({ label, text }) => (
+        <p key={label} className={`mt-3 ${lead ? "max-w-[64ch] text-[16px] leading-7" : "text-[14.5px] leading-6"}`}>
+          <strong className="font-semibold">{label}: </strong>
+          {text}
+        </p>
+      ))}
+      {notes.length > 0 && <p className="mt-3"><AiLabel /></p>}
+      {story.excerpt && notes.length === 0 && (
         <p className={`mt-3 text-muted ${lead ? "max-w-[64ch] text-[16px] leading-7" : "line-clamp-3 text-[14.5px] leading-6"}`}>
           {story.excerpt}
         </p>

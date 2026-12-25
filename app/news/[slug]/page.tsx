@@ -7,6 +7,7 @@ import { CoverageTimeline } from "@/components/CoverageTimeline";
 import { Explanation } from "@/components/Explanation";
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { SaveStory } from "@/components/ReaderChoices";
 import { ReportProblem } from "@/components/ReportProblem";
 import { ShareActions } from "@/components/ShareActions";
 import { StoryFeed } from "@/components/StoryFeed";
@@ -103,9 +104,12 @@ export default async function StoryPage({ params }: Props) {
             <figcaption className="mt-2 text-[14px] text-muted">Excerpt from {story.lead.publisher}</figcaption>
           </figure>
         )}
-        <a href={story.lead.url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary mt-6">
-          Read it on {story.lead.publisher} <span aria-hidden="true">↗</span>
-        </a>
+        <div className="mt-6 flex flex-wrap items-start gap-3">
+          <a href={story.lead.url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary btn-sm">
+            Read it on {story.lead.publisher} <span aria-hidden="true">↗</span>
+          </a>
+          <SaveStory story={{ slug: story.slug, title: story.title }} />
+        </div>
         {story.topics.length > 0 && (
           <ul aria-label="Topics" className="mt-6 flex flex-wrap gap-2">
             {story.topics.filter(isStoryTopic).map((slug) => (

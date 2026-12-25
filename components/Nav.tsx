@@ -15,7 +15,7 @@ const LINKS = [
   { href: "/papers", label: "Papers" },
   { href: "/open-source", label: "Open source" },
   { href: "/blog", label: "Writing" },
-  { href: "/ai", label: "AI" },
+  { href: "/you", label: "For you" },
   { href: "/about", label: "About" },
 ] as const;
 

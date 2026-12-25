@@ -20,7 +20,7 @@ vi.mock("@/lib/db", async (original) => {
 
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { buildStories, refreshStory } from "@/lib/story-build";
-import { getAdminStories, getStories, getStory, getStorySitemap } from "@/lib/story-queries";
+import { getAdminStories, getStories, getStory, getStorySitemap, getTopStories } from "@/lib/story-queries";
 import { eq, sql } from "drizzle-orm";
 
 const NOW = new Date();
@@ -148,6 +148,9 @@ const allStories = () => getDb().select().from(stories).orderBy(stories.id);
     expect(new Set(pages.flatMap((result) => result.stories.map((story) => story.id))).size).toBe(5);
     expect((await getStories({ topic: "policy" })).stories).toEqual([]);
     expect((await getStories({ limit: 0 })).stories).toHaveLength(1);
+    const { entries } = await getTopStories({ limit: 3 });
+    expect(entries.map(({ story }) => story.id)).toEqual((await getStories({ limit: 3 })).stories.map(({ id }) => id));
+    expect(entries.every(({ rankWeight }) => rankWeight > 0)).toBe(true);
     expect((await getStories({ limit: 9_999 })).stories).toHaveLength(6);
   });
 
@@ -224,6 +227,8 @@ const allStories = () => getDb().select().from(stories).orderBy(stories.id);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.mocked(getDb).mockImplementation(() => { throw new Error("down"); });
     expect(await getStories()).toEqual({ stories: [], hasMore: false, error: "down" });
+    vi.mocked(getDb).mockImplementationOnce(() => { throw new Error("down"); });
+    expect(await getTopStories({ limit: 5, keepLastGood: true })).toEqual({ entries: [], error: "down" });
     expect(await getStory("x")).toEqual({ story: null, error: "down" });
     expect(await getStorySitemap()).toEqual([]);
     expect(await getAdminStories()).toEqual({ stories: [], error: "down" });
@@ -232,8 +237,9 @@ const allStories = () => getDb().select().from(stories).orderBy(stories.id);
 
     vi.mocked(shouldFailOnDatabaseError).mockReturnValue(true);
     // Cached pages keep their last good copy; pages built per request show the error state.
-    for (const run of [() => getStories({ keepLastGood: true }), () => getStorySitemap()]) await expect(run()).rejects.toBe("text");
+    for (const run of [() => getStories({ keepLastGood: true }), () => getTopStories({ limit: 5, keepLastGood: true }), () => getStorySitemap()]) await expect(run()).rejects.toBe("text");
     expect((await getStories()).error).toBe("text");
+    expect((await getTopStories({ limit: 5 })).error).toBe("text");
     expect((await getStory("x")).error).toBe("text");
     vi.mocked(getDb).mockReset();
   });

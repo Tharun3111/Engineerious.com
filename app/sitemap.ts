@@ -14,7 +14,10 @@ import { getModels, isIndexableModel } from "@/lib/model-queries";
 import { getPapers } from "@/lib/paper-queries";
 import { isIndexablePaper } from "@/lib/papers";
 import { projects } from "@/lib/projects";
+import { isIndexableRole } from "@/lib/reader-feed";
+import { getReaderFeed } from "@/lib/reader-feed-queries";
 import { getRepos } from "@/lib/repo-queries";
+import { ROLES } from "@/lib/roles";
 import { getStorySitemap } from "@/lib/story-queries";
 import {
   getActiveTopics,
@@ -114,7 +117,7 @@ function loadHandbookSitemapSafely(): HandbookEntry[] {
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = env.siteUrl.replace(/\/$/, "");
-  const [posts, archiveDays, dailyArchive, curatedResult, handbook, stories, catalogue, research, projectList] = await Promise.all([
+  const [posts, archiveDays, dailyArchive, curatedResult, handbook, stories, catalogue, research, projectList, readerFeed] = await Promise.all([
     getPublishedWritingPosts(),
     getArchiveIndex(),
     getIssueArchive(),
@@ -124,6 +127,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getModels({ keepLastGood: true }),
     getPapers({ keepLastGood: true }),
     getRepos({ keepLastGood: true }),
+    getReaderFeed({ keepLastGood: true }),
   ]);
   const dailyEntries = buildDailySitemapEntries(site, dailyArchive.issues);
   const aiEntries = buildAiSitemapEntries(site, posts, curatedResult.signals, handbook);
@@ -168,6 +172,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(story.lastPublishedAt),
       changeFrequency: "daily" as const,
       priority: 0.6,
+    })),
+    ...ROLES.filter(({ slug }) => isIndexableRole(readerFeed.feed, slug)).map(({ slug }) => ({
+      url: `${site}/for/${slug}`,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
     })),
     ...(catalogue.models[0] ? [{ url: `${site}/models`, changeFrequency: "daily" as const, priority: 0.9 }] : []),
     ...catalogue.models.filter(isIndexableModel).map((model) => ({

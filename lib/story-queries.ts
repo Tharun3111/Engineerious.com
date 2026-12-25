@@ -54,7 +54,7 @@ export async function readStoriesById(ids: number[]): Promise<StoryView[]> {
   return ids.flatMap((id) => views.find((story) => story.id === id) ?? []);
 }
 
-type IndexedStory = { story: StoryView; rankWeight: number };
+export type IndexedStory = { story: StoryView; rankWeight: number };
 
 /**
  * Every story /news can reach, in one cache entry. Ranking, filtering and paging then
@@ -78,6 +78,26 @@ async function loadIndex(): Promise<IndexedStory[]> {
   )();
 }
 
+const byRank = (index: IndexedStory[], sort: StorySort, now: Date): IndexedStory[] =>
+  index
+    .map((entry) => ({
+      entry,
+      rank: sort === "new" ? Date.parse(entry.story.firstPublishedAt) : storyScore(entry.rankWeight, new Date(entry.story.firstPublishedAt), now),
+    }))
+    // The id breaks ties, so pages never repeat or skip a story.
+    .sort((a, b) => b.rank - a.rank || b.entry.story.id - a.entry.story.id)
+    .map(({ entry }) => entry);
+
+/** The top stories with their weights, for ordering again to suit a reader. Fails like getStories. */
+export async function getTopStories({ limit, keepLastGood = false }: { limit: number; keepLastGood?: boolean }): Promise<{ entries: IndexedStory[]; error: string | null }> {
+  try {
+    return { entries: byRank(await loadIndex(), "hot", new Date()).slice(0, limit), error: null };
+  } catch (error) {
+    if (keepLastGood && shouldFailOnDatabaseError()) throw error;
+    return { entries: [], error: describe(error) };
+  }
+}
+
 /**
  * Returns an error rather than throwing, so "nothing yet" and "database down" look
  * different. Statically cached pages pass `keepLastGood`: there, throwing on a
@@ -86,15 +106,8 @@ async function loadIndex(): Promise<IndexedStory[]> {
 export async function getStories({ topic, sort = "hot", limit = 20, offset = 0, keepLastGood = false }: StoryQuery = {}): Promise<StoryFeed> {
   const size = Math.min(Math.max(Math.trunc(limit), 1), MAX_LIMIT);
   try {
-    const now = new Date();
-    const ranked = (await loadIndex())
-      .filter(({ story }) => !topic || story.topics.includes(topic))
-      .map(({ story, rankWeight }) => ({
-        story,
-        rank: sort === "new" ? Date.parse(story.firstPublishedAt) : storyScore(rankWeight, new Date(story.firstPublishedAt), now),
-      }))
-      // The id breaks ties, so pages never repeat or skip a story.
-      .sort((a, b) => b.rank - a.rank || b.story.id - a.story.id);
+    const index = (await loadIndex()).filter(({ story }) => !topic || story.topics.includes(topic));
+    const ranked = byRank(index, sort, new Date());
     return { stories: ranked.slice(offset, offset + size).map(({ story }) => story), hasMore: ranked.length > offset + size, error: null };
   } catch (error) {
     if (keepLastGood && shouldFailOnDatabaseError()) throw error;

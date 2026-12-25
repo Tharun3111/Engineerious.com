@@ -69,7 +69,7 @@ test("the 320px shell uses an accessible menu without horizontal overflow", asyn
   await menuButton.click();
   const mobileMenu = page.locator("#mobile-primary-menu");
   await expect(mobileMenu).toBeVisible();
-  for (const label of ["News", "Daily", "Models", "Writing", "AI", "About", "Subscribe"]) {
+  for (const label of ["News", "Daily", "Models", "Writing", "For you", "About", "Subscribe"]) {
     await expect(mobileMenu.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 

@@ -1,24 +1,11 @@
 import Link from "next/link";
 
-import { AUDIENCES, type ExplanationView } from "@/lib/explanations";
+import { AudienceNotes } from "@/components/AudienceNotes";
+import type { ExplanationView } from "@/lib/explanations";
 
 /** Shown wherever explanations appear: nobody reviews them before they publish. */
 export function AiLabel() {
   return <span className="pill pill-accent">AI-generated</span>;
-}
-
-/** The same news for each kind of reader. */
-export function AudienceNotes({ explanation }: { explanation: ExplanationView }) {
-  return (
-    <dl className="divide-y divide-rule border-y border-rule">
-      {AUDIENCES.map(({ key, label }) => (
-        <div key={key} className="grid gap-1 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
-          <dt className="text-[14.5px] font-semibold leading-7">{label}</dt>
-          <dd className="text-[16px] leading-7">{explanation[key]}</dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 /** What a story means, written by AI from the reports it cites. */

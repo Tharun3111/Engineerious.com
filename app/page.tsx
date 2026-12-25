@@ -8,6 +8,7 @@ import { AiLabel } from "@/components/Explanation";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PostList } from "@/components/PostList";
 import { ScopeBlock } from "@/components/ScopeBlock";
+import { ReaderStories } from "@/components/ReaderStories";
 import { StoryFeed } from "@/components/StoryFeed";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { featuredPosts } from "@/lib/content/related";
@@ -181,17 +182,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="top-stories-title">
-        <h2 id="top-stories-title" className="font-display mb-5 text-[21px] font-semibold">
-          Top stories
-        </h2>
+      <ReaderStories count={HOME_STORIES}>
         <StoryFeed
           feed={topStories}
           featureFirst
           headingLevel="h3"
           emptyMessage="No stories yet. New ones appear here after the next news update."
         />
-      </section>
+      </ReaderStories>
 
       <section
         aria-labelledby="daily-home-title"

@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           Engineerious measures which public pages are useful and keeps the private editorial desk out of analytics. It does not run advertising or behavior-tracking profiles.
         </p>
         <p className="mt-5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted">
-          Effective <time dateTime="2026-12-24">December 24, 2026</time>
+          Effective <time dateTime="2026-12-25">December 25, 2026</time>
         </p>
       </header>
 
@@ -43,6 +43,13 @@ export default function PrivacyPage() {
           <h2 id="privacy-consent" className="font-display text-[20px] font-semibold">Consent and cookies</h2>
           <p className="mt-3 text-[15.5px] leading-7 text-muted">
             The current analytics setup is cookie-free, so there is no analytics consent banner. If Engineerious later adds advertising, session replay, nonessential cookies, or behavior-level tracking, this policy and the consent flow must change before those tools go live.
+          </p>
+        </section>
+
+        <section aria-labelledby="privacy-for-you" className="py-7">
+          <h2 id="privacy-for-you" className="font-display text-[20px] font-semibold">Your role, topics, and saved stories</h2>
+          <p className="mt-3 text-[15.5px] leading-7 text-muted">
+            These choices, and your light or dark appearance, are kept in your browser and never sent to Engineerious. Every reader downloads the same stories, and your own browser puts them in order. Clear them at any time on <Link className="text-accent underline underline-offset-2" href="/you">For you</Link>; clearing your browser data removes them too.
           </p>
         </section>
 

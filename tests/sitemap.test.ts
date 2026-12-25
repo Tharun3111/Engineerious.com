@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ posts: vi.fn(), days: vi.fn(), daily: vi.fn(), curated: vi.fn(), handbook: vi.fn(), stories: vi.fn(), models: vi.fn(), papers: vi.fn(), repos: vi.fn(), env: { siteUrl: "https://x.dev/" } }));
+const m = vi.hoisted(() => ({ posts: vi.fn(), days: vi.fn(), daily: vi.fn(), curated: vi.fn(), handbook: vi.fn(), stories: vi.fn(), models: vi.fn(), papers: vi.fn(), repos: vi.fn(), reader: vi.fn(), env: { siteUrl: "https://x.dev/" } }));
 vi.mock("@/lib/env", async (original) => ({ env: Object.assign(m.env, { ...(await original<typeof import("@/lib/env")>()).env, ...m.env }) }));
 vi.mock("@/lib/content/blog", () => ({ getPublishedWritingPosts: m.posts }));
 vi.mock("@/lib/content/archive", () => ({ getArchiveIndex: m.days }));
@@ -9,12 +9,14 @@ vi.mock("@/lib/explanation-queries", () => ({ getEditionList: async () => ({ edi
 vi.mock("@/lib/curated-ai-queries", () => ({ getCuratedAiCorpus: m.curated }));
 vi.mock("@/lib/model-queries", async (original) => ({ ...(await original<typeof import("@/lib/model-queries")>()), getModels: m.models }));
 vi.mock("@/lib/paper-queries", () => ({ getPapers: m.papers }));
+vi.mock("@/lib/reader-feed-queries", () => ({ getReaderFeed: m.reader }));
 vi.mock("@/lib/repo-queries", () => ({ getRepos: m.repos }));
 vi.mock("@/lib/story-queries", () => ({ getStorySitemap: m.stories }));
 vi.mock("@/lib/handbook", async (original) => ({ ...(await original<typeof import("@/lib/handbook")>()), getPublishedHandbookEntries: m.handbook }));
 
 import sitemap, { buildAiSitemapEntries } from "@/app/sitemap";
 import * as topics from "@/lib/topics";
+import { makeStory } from "@/tests/explanation-fixtures";
 import { makePaper, makeRepo, makeSummary } from "@/tests/listing-fixtures";
 import { makeModel } from "@/tests/model-fixtures";
 
@@ -32,6 +34,7 @@ beforeEach(() => {
   m.models.mockResolvedValue({ models: [], error: null });
   m.papers.mockResolvedValue({ papers: [], error: null });
   m.repos.mockResolvedValue({ repos: [], checkedAt: null, error: null });
+  m.reader.mockResolvedValue({ feed: { createdAt: "2026-12-25T00:00:00Z", entries: [] }, error: null });
 });
 
 describe("sitemap", () => {
@@ -72,6 +75,15 @@ describe("sitemap", () => {
     expect(list).toEqual(expect.arrayContaining(["/papers", "/papers/2612.00001", "/open-source"]));
     expect(list).not.toContain("/papers/2612.00002");
     for (const read of [m.papers, m.repos]) expect(read).toHaveBeenCalledWith({ keepLastGood: true });
+  });
+
+  it("adds role pages once enough stories are explained for them", async () => {
+    expect(await urls()).not.toContain("/for/engineer");
+    const notes = { engineers: "E", leaders: "L", everyone: "P" };
+    m.reader.mockResolvedValue({ feed: { createdAt: "2026-12-25T00:00:00Z", entries: [1, 2, 3].map((id) => ({ story: makeStory(id), rankWeight: 5, notes })) }, error: null });
+    expect(await urls()).toEqual(expect.arrayContaining(["/for/engineer", "/for/tech-lead", "/for/manager", "/for/curious"]));
+    expect(await urls()).not.toContain("/you");
+    expect(m.reader).toHaveBeenCalledWith({ keepLastGood: true });
   });
 
   it("still publishes when the handbook cannot be read", async () => {

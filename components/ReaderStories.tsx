@@ -1,0 +1,83 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { RolePicker } from "@/components/ReaderChoices";
+import { StoryFeed } from "@/components/StoryFeed";
+import { useReader } from "@/components/useReader";
+import { hasPreferences, type Reader } from "@/lib/reader";
+import { notesFor, rankForReader, type ReaderFeed } from "@/lib/reader-feed";
+import { getRole } from "@/lib/roles";
+import { storyTopicLabel } from "@/lib/story-topics";
+
+const list = new Intl.ListFormat("en");
+
+function describeOrder({ role, topics }: Reader): string {
+  const readers = role && `Ordered for ${getRole(role).readers}`;
+  if (topics.length === 0) return `${readers}.`;
+  const names = list.format(topics.map((topic) => storyTopicLabel(topic)!));
+  return readers ? `${readers}, with more on ${names}.` : `Ordered with more on ${names}.`;
+}
+
+/**
+ * The home page's stories. Everyone is sent the same top stories (`children`); a reader
+ * who has chosen a role or topics gets them reordered here, in their own browser.
+ */
+export function ReaderStories({ count, children }: { count: number; children: ReactNode }) {
+  const reader = useReader();
+  const personal = hasPreferences(reader);
+  const [feed, setFeed] = useState<ReaderFeed | "failed" | null>(null);
+
+  useEffect(() => {
+    if (!personal || feed) return;
+    const request = new AbortController();
+    fetch("/api/reader-feed", { signal: request.signal })
+      .then((response) => (response.ok ? (response.json() as Promise<ReaderFeed>) : Promise.reject(new Error(String(response.status)))))
+      .then(setFeed)
+      .catch(() => {
+        if (!request.signal.aborted) setFeed("failed");
+      });
+    return () => request.abort();
+  }, [personal, feed]);
+
+  const picks = personal && feed !== null && feed !== "failed" ? rankForReader(feed, reader, count) : [];
+  const ready = picks.length > 0;
+  const status = !personal
+    ? "Choose one and stories that matter to you come first."
+    : feed === null
+      ? "Loading your stories…"
+      : ready
+        ? describeOrder(reader)
+        : feed === "failed"
+          ? "Your stories could not load, so these are the top stories."
+          : "Your choice is saved. There are no stories to put in order yet.";
+
+  return (
+    <section aria-labelledby="top-stories-title">
+      <h2 id="top-stories-title" className="font-display text-[21px] font-semibold">
+        {ready ? "Top stories for you" : "Top stories"}
+      </h2>
+      <div className="mb-6 mt-4">
+        <RolePicker />
+        <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[14.5px] text-muted">
+          <span role="status">{status}</span>
+          <Link href="/you" className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
+            Choose topics
+          </Link>
+        </p>
+      </div>
+      {ready ? (
+        <StoryFeed
+          feed={{ stories: picks.map(({ story }) => story), hasMore: false, error: null }}
+          notes={reader.role ? notesFor(picks, [getRole(reader.role).audiences[0]]) : undefined}
+          featureFirst
+          headingLevel="h3"
+          emptyMessage=""
+        />
+      ) : (
+        children
+      )}
+    </section>
+  );
+}

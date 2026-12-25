@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { AiLabel, AudienceNotes } from "@/components/Explanation";
+import { AudienceNotes } from "@/components/AudienceNotes";
+import { AiLabel } from "@/components/Explanation";
 import { ShareActions } from "@/components/ShareActions";
 import { coverageLine } from "@/components/StoryCard";
 import { describeIssue } from "@/lib/daily-issues";

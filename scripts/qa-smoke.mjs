@@ -23,6 +23,10 @@ const ROUTES = [
   { path: "/papers/1", expect: 404 },
   { path: "/open-source", contains: "How projects are picked", feed: true },
   // Retired numeric item URLs and guesses; real permalinks end in an 8-character id.
+  { path: "/for/engineer", contains: "AI news for engineers", feed: true },
+  { path: "/for/not-a-role", expect: 404 },
+  { path: "/you", contains: "only in this browser" },
+  { path: "/api/reader-feed", contains: '"entries"' },
   { path: "/news/1", expect: 404 },
   { path: "/models/1", expect: 404 },
   // Placeholder library: unlike the deferred routes below, this stays shut even

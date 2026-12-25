@@ -117,6 +117,13 @@ links to arXiv and never hosts the PDF. A changed abstract drops its summary.
 `passesRules` (`lib/repos.ts`) decides, and `/open-source` states those rules: change both together.
 Growth shows only from our own daily star counts. `/admin` can take down a paper or project.
 
+### Made for you: choices never leave the browser
+
+Role, followed topics and saved stories live in `localStorage` (`lib/reader.ts`). `/privacy` promises
+they are never sent, so do not add them to a request, a URL or analytics. `/api/reader-feed` is one
+static file for every reader; `rankForReader` (`lib/reader-feed.ts`) orders it in the browser and on
+the server for `/for/[role]`. Roles, their topics and which notes they see are in `lib/roles.ts`.
+
 ### Explanations and the daily edition: published without review
 
 `/api/cron/edition` runs `explainStories` (`lib/explain.ts`) and then `buildEdition`
