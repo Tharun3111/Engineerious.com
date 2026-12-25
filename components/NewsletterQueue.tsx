@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 
+import { errorMessage } from "@/lib/error-message";
 import type { NewsletterQueueRecord } from "@/lib/newsletter-queries";
 import type { NewsletterActionRequest, NewsletterActionResult } from "@/lib/newsletter";
 import type { SubscriberDeliveryRecord } from "@/lib/subscriber-queries";
@@ -53,7 +54,6 @@ function NewsletterCard({ record }: { record: NewsletterQueueRecord }) {
     (status === "sending" || status === "queued" || status === "approved");
 
   async function run(action: NewsletterAction) {
-    if (busyAction) return;
     setBusyAction(action);
     setMessage(null);
     setError(null);
@@ -81,11 +81,7 @@ function NewsletterCard({ record }: { record: NewsletterQueueRecord }) {
       );
       startTransition(() => router.refresh());
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Newsletter action failed. Reload the queue and try again.",
-      );
+      setError(errorMessage(caught));
     } finally {
       setBusyAction(null);
     }
@@ -346,7 +342,6 @@ function SubscriberRepairCard({ subscriber }: { subscriber: SubscriberDeliveryRe
   const [error, setError] = useState<string | null>(null);
 
   async function retry() {
-    if (busy) return;
     if (!window.confirm(`Retry provider contact sync for ${subscriber.email}?`)) {
       return;
     }
@@ -369,11 +364,7 @@ function SubscriberRepairCard({ subscriber }: { subscriber: SubscriberDeliveryRe
       setMessage("Contact synced for delivery.");
       startTransition(() => router.refresh());
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Contact sync failed. Check provider setup and try again.",
-      );
+      setError(errorMessage(caught));
     } finally {
       setBusy(false);
     }

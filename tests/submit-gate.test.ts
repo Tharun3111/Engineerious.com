@@ -147,6 +147,30 @@ describe("public submission launch gate", () => {
     error.mockRestore();
   });
 
+  it.each([
+    ["the limiter breaks", "Submissions are temporarily unavailable."],
+    ["the link cannot be saved", "We couldn't submit this link. Try again in a few minutes."],
+  ])("asks for another try when %s", async (name, message) => {
+    process.env.PUBLIC_RESEARCH_ENABLED = "true";
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const broken = new Error("internal detail");
+    if (name === "the limiter breaks") dbMocks.enforcePublicMutationRateLimit.mockRejectedValue(broken);
+    else dbMocks.getDb.mockReturnValue({ insert: () => ({ values: vi.fn().mockRejectedValue(broken) }) });
+
+    const response = await POST(
+      new Request("http://localhost/api/submit", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...validBody, note: "Why it matters", submitterEmail: "reader@example.com" }),
+      }),
+    );
+
+    expect(response.status).toBe(503);
+    await expect(response.json()).resolves.toEqual({ ok: false, error: message });
+    expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+
   it("rejects non-HTTP links and oversized JSON before database work", async () => {
     process.env.PUBLIC_RESEARCH_ENABLED = "true";
 

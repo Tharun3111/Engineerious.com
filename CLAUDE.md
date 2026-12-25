@@ -45,8 +45,9 @@ npm run post:ship -- <slug> --by "Name"   # human-only: draft:false + verified +
 ```
 
 **Coverage gate**: `vitest.config.mts` enforces **100% statements/branches/functions/lines** on the
-files in its `coverage.include` list. Add every file you create or edit to that list; do not use
-ignore comments to reach the number. Other files are not tracked yet.
+whole codebase, scripts included. Do not add ignore comments or exclusions; if a branch cannot be
+reached, remove it. Set `TEST_DATABASE_URL` (local, name ends in `_test`): without it the database
+tests skip and the gate fails. `tests/race-db.ts` slips a change in just before a chosen SQL statement.
 
 **E2E data**: seed, then build with `DATABASE_URL` set to the same database, or tests that need
 articles fail.

@@ -28,7 +28,6 @@ async function post(path: string, body: unknown) {
   });
   const json = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) throw new Error(json.error ?? `${res.status} ${res.statusText}`);
-  return json;
 }
 
 function useAction() {
@@ -42,17 +41,14 @@ function useAction() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const run = async <T,>(fn: () => Promise<T>): Promise<T | undefined> => {
-    if (busy) return undefined;
+  const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     try {
-      const result = await fn();
+      await fn();
       startTransition(() => router.refresh());
-      return result;
     } catch (e) {
       setError(errorMessage(e));
-      return undefined;
     } finally {
       setBusy(false);
     }
@@ -185,36 +181,40 @@ export function RepurposeQueue({ jobs }: { jobs: RepurposeJob[] }) {
 
               {job.error && <p className="mt-1 text-[12.5px] text-accent-strong">{job.error}</p>}
 
-              {!locked && (
+              {job.status !== "published" && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() =>
-                      run(() =>
-                        post("/api/admin/repurpose", {
-                          id: job.id,
-                          action: "approve",
-                          draft: value,
-                        }),
-                      )
-                    }
-                    className="btn btn-primary btn-sm disabled:opacity-60"
-                  >
-                    Approve copy
-                  </button>
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() =>
-                      run(() =>
-                        post("/api/admin/repurpose", { id: job.id, action: "save", draft: value }),
-                      )
-                    }
-                    className="btn btn-secondary btn-sm disabled:opacity-60"
-                  >
-                    Save edits
-                  </button>
+                  {!locked && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() =>
+                          run(() =>
+                            post("/api/admin/repurpose", {
+                              id: job.id,
+                              action: "approve",
+                              draft: value,
+                            }),
+                          )
+                        }
+                        className="btn btn-primary btn-sm disabled:opacity-60"
+                      >
+                        Approve copy
+                      </button>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() =>
+                          run(() =>
+                            post("/api/admin/repurpose", { id: job.id, action: "save", draft: value }),
+                          )
+                        }
+                        className="btn btn-secondary btn-sm disabled:opacity-60"
+                      >
+                        Save edits
+                      </button>
+                    </>
+                  )}
                   <button
                     type="button"
                     disabled={pending}
@@ -333,9 +333,11 @@ export function DigestQueue({ rows }: { rows: Array<{ digest: Digest; post: Post
       {error && <p className="mb-2 text-[13px] text-accent-strong">{error}</p>}
       <ul className="space-y-4">
         {rows.map(({ digest, post: postRow }) => {
-          const review = (digest.reviewReport as ReviewReport | null) ?? null;
+          const review = digest.reviewReport as ReviewReport | null;
           const isOpen = expanded === digest.id;
-          const issueCount = (review?.groundingViolations.length ?? 0) + (review?.voiceViolations.length ?? 0);
+          const issueCount = review
+            ? review.groundingViolations.length + review.voiceViolations.length
+            : 0;
           const publishBlocked =
             !review || issueCount > 0 || review.readsAsGenericAiContent || !postRow;
 
@@ -350,7 +352,11 @@ export function DigestQueue({ rows }: { rows: Array<{ digest: Digest; post: Post
                   {postRow?.dek && <p className="text-[13.5px] text-muted">{postRow.dek}</p>}
                 </div>
                 <span className={issueCount > 0 ? "pill pill-accent" : "pill"}>
-                  {issueCount > 0 ? `${issueCount} review flag${issueCount === 1 ? "" : "s"}` : "no flags"}
+                  {!review
+                    ? "not reviewed"
+                    : issueCount > 0
+                      ? `${issueCount} review flag${issueCount === 1 ? "" : "s"}`
+                      : "no flags"}
                 </span>
               </div>
 
@@ -387,17 +393,17 @@ export function DigestQueue({ rows }: { rows: Array<{ digest: Digest; post: Post
                       <span className="font-semibold">TL;DR:</span> {postRow.tldr}
                     </p>
                   )}
-                  {postRow?.keyFacts && (postRow.keyFacts as string[]).length > 0 && (
+                  {postRow?.keyFacts && postRow.keyFacts.length > 0 && (
                     <ul className="field space-y-1 text-[13px] leading-relaxed">
-                      {(postRow.keyFacts as string[]).map((fact, i) => (
+                      {postRow.keyFacts.map((fact, i) => (
                         <li key={i}>• {fact}</li>
                       ))}
                     </ul>
                   )}
-                  {postRow?.relevantTickers && (postRow.relevantTickers as string[]).length > 0 && (
+                  {postRow?.relevantTickers && postRow.relevantTickers.length > 0 && (
                     <p className="field font-mono text-[12.5px]">
                       <span className="font-semibold">Tickers:</span>{" "}
-                      {(postRow.relevantTickers as string[]).join(", ")}
+                      {postRow.relevantTickers.join(", ")}
                     </p>
                   )}
                   {postRow?.diagram && (
@@ -439,7 +445,7 @@ export function DigestQueue({ rows }: { rows: Array<{ digest: Digest; post: Post
                   }
                   className="btn btn-primary btn-sm disabled:opacity-60"
                   aria-disabled={publishBlocked}
-                  title={publishBlocked ? "Resolve review flags before publishing." : undefined}
+                  title={publishBlocked ? "Needs a post and a clean review before publishing." : undefined}
                 >
                   Approve &amp; publish
                 </button>

@@ -254,7 +254,7 @@ describe("diagrams", () => {
     await waitFor(() => expect(console.error).toHaveBeenCalledWith("[Diagram] render failed:", expect.any(Error)));
     expect(container.innerHTML).toBe("");
 
-    let finish = (_: { svg: string }) => {};
+    let finish: (drawing: { svg: string }) => void = () => {};
     m.mermaid.render.mockReset().mockReturnValue(new Promise((resolve) => { finish = resolve; }));
     const closing = render(<Diagram spec={spec()} />);
     await waitFor(() => expect(m.mermaid.render).toHaveBeenCalled());

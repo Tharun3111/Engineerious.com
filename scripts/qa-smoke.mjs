@@ -166,7 +166,7 @@ for (const warning of warnings) console.warn(`⚠ ${warning}`);
 if (failures.length > 0) {
   console.error(`\n${failures.length} check(s) failed:`);
   for (const failure of failures) console.error(`  ✗ ${failure}`);
-  process.exit(1);
+  process.exitCode = 1;
+} else {
+  console.log(`\nAll ${ROUTES.length} checks passed against ${baseUrl}.`);
 }
-
-console.log(`\nAll ${ROUTES.length} checks passed against ${baseUrl}.`);

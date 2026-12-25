@@ -93,6 +93,34 @@ describe("public subscriber capture", () => {
     error.mockRestore();
   });
 
+  it("gives the same receipt, and saves nothing, when the limiter breaks", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.enforcePublicMutationRateLimit.mockRejectedValue(new Error("boom"));
+
+    const response = await POST(request({ email: "reader@example.com" }));
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ ok: true });
+    expect(mocks.captureAndSyncSubscriber).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith("[subscribe] public mutation rate limit failed");
+    error.mockRestore();
+  });
+
+  it("asks for another try when the address could not be saved", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    mocks.captureAndSyncSubscriber.mockRejectedValue(new Error("connection string leaked"));
+
+    const response = await POST(request({ email: "reader@example.com" }));
+
+    expect(response.status).toBe(502);
+    await expect(response.json()).resolves.toEqual({
+      ok: false,
+      error: "We couldn't save this email. Try again in a few minutes.",
+    });
+    expect(error).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+
   it("does not expose provider degradation after durable capture", async () => {
     mocks.captureAndSyncSubscriber.mockResolvedValue({
       outcome: "pending",

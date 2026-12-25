@@ -21,40 +21,28 @@
  *
  * Requires DATABASE_URL. Against Neon, use the pooled connection string.
  */
-import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import pg from "pg";
 
-function loadEnv() {
-  if (process.env.DATABASE_URL) return;
-  for (const file of [".env.local", ".env"]) {
-    try {
-      for (const line of readFileSync(file, "utf8").split("\n")) {
-        const match = line.match(/^\s*DATABASE_URL\s*=\s*(.+)\s*$/);
-        if (match) {
-          process.env.DATABASE_URL = match[1].replace(/^["']|["']$/g, "");
-          return;
-        }
-      }
-    } catch {
-      // Next candidate.
-    }
+for (const file of [".env.local", ".env"]) {
+  try {
+    process.loadEnvFile(join(process.cwd(), file)); // Never replaces a value that is already set.
+  } catch {
+    // Next candidate.
   }
-}
-
-function fail(message) {
-  console.error(`\n  ${message}\n`);
-  process.exit(1);
 }
 
 const apply = process.argv.includes("--apply");
 
-loadEnv();
-if (!process.env.DATABASE_URL) fail("DATABASE_URL is not set (checked env, .env.local, .env).");
+if (!process.env.DATABASE_URL) {
+  console.error("\n  DATABASE_URL is not set (checked env, .env.local, .env).\n");
+  process.exit(1);
+}
 
 const client = new pg.Client({
   connectionString: process.env.DATABASE_URL,
-  ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) ? false : { rejectUnauthorized: false },
+  ssl: !/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL),
 });
 
 // Noon UTC keeps the rendered calendar day stable either side of the Chicago
@@ -62,14 +50,14 @@ const client = new pg.Client({
 const SELECT = `
   SELECT p.slug,
          p.published_at                      AS current_published_at,
-         (d.date + TIME '12:00')::timestamptz AS editorial_at,
-         d.date                              AS editorial_date
+         (d.date + TIME '12:00') AT TIME ZONE 'UTC' AS editorial_at
     FROM digests d
     JOIN posts   p ON p.slug = d.blog_post_slug
-   WHERE d.blog_post_slug IS NOT NULL
-     AND p.published_at IS DISTINCT FROM (d.date + TIME '12:00')::timestamptz
+   WHERE p.published_at IS DISTINCT FROM (d.date + TIME '12:00') AT TIME ZONE 'UTC'
    ORDER BY d.date
 `;
+
+const day = (value) => value?.toISOString().slice(0, 10) ?? "null";
 
 try {
   await client.connect();
@@ -77,43 +65,35 @@ try {
 
   if (rows.length === 0) {
     console.log("\n  Nothing to change — every post already carries its digest's editorial date.\n");
-    process.exit(0);
+  } else {
+    console.log(`\n  ${rows.length} post(s) would change:\n`);
+    for (const row of rows) {
+      console.log(`    ${row.slug}`);
+      console.log(`      ${day(row.current_published_at)}  ->  ${day(row.editorial_at)}`);
+    }
   }
 
-  console.log(`\n  ${rows.length} post(s) would change:\n`);
-  for (const row of rows) {
-    const from = row.current_published_at ? new Date(row.current_published_at).toISOString().slice(0, 10) : "null";
-    const to = new Date(row.editorial_at).toISOString().slice(0, 10);
-    console.log(`    ${row.slug}`);
-    console.log(`      ${from}  ->  ${to}`);
-  }
-
-  if (!apply) {
+  if (rows.length > 0 && !apply) {
     console.log("\n  Dry run. Re-run with --apply to write these changes.\n");
-    process.exit(0);
+  } else if (rows.length > 0) {
+    // Single statement, so a failure part-way cannot leave the table half-migrated.
+    const { rowCount } = await client.query(`
+      UPDATE posts p
+         SET published_at = (d.date + TIME '12:00') AT TIME ZONE 'UTC',
+             updated_at   = now()
+        FROM digests d
+       WHERE d.blog_post_slug = p.slug
+         AND p.published_at IS DISTINCT FROM (d.date + TIME '12:00') AT TIME ZONE 'UTC'
+    `);
+    console.log(`\n  Updated ${rowCount} post(s).`);
+    console.log("  Public pages keep the old dates for up to a day, or until the next deploy.\n");
   }
-
-  // Single statement, so a failure part-way cannot leave the table half-migrated.
-  const { rowCount } = await client.query(`
-    UPDATE posts p
-       SET published_at = (d.date + TIME '12:00')::timestamptz,
-           updated_at   = now()
-      FROM digests d
-     WHERE d.blog_post_slug = p.slug
-       AND d.blog_post_slug IS NOT NULL
-       AND p.published_at IS DISTINCT FROM (d.date + TIME '12:00')::timestamptz
-  `);
-  console.log(`\n  Updated ${rowCount} post(s).`);
-  console.log("  Redeploy or wait for revalidate (300s) for /blog, RSS and the sitemap to catch up.\n");
 } catch (error) {
-  // node-postgres surfaces connection failures as an AggregateError whose own
-  // `.message` is the empty string — the real causes hang off `.errors`. Reporting
-  // `error.message` alone prints "Backfill failed:" and nothing else.
-  const detail =
-    error instanceof AggregateError && error.errors?.length
-      ? error.errors.map((e) => e.message || e.code).join("; ")
-      : error.message || error.code || String(error);
-  fail(`Backfill failed: ${detail}`);
+  // node-postgres reports a refused connection as an AggregateError with an empty
+  // message; the real causes hang off `.errors`.
+  const causes = error instanceof AggregateError ? error.errors : [error];
+  console.error(`\n  Backfill failed: ${causes.map((cause) => cause.message).join("; ")}\n`);
+  process.exitCode = 1;
 } finally {
   await client.end().catch(() => {});
 }

@@ -9,26 +9,17 @@
  * Reads CRON_SECRET from .env.local / .env so you do not paste it into a shell
  * history. Exits non-zero if any adapter in the run failed — usable as a CI step.
  */
-import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 const FEEDS = ["papers", "news", "models", "oss", "rank", "daily-digest", "daily-write", "edition"];
 
-function loadEnvFile(path) {
+for (const file of [".env.local", ".env"]) {
   try {
-    for (const line of readFileSync(path, "utf8").split("\n")) {
-      const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(line);
-      if (!match) continue;
-      const [, key, rawValue] = match;
-      if (process.env[key]) continue;
-      process.env[key] = rawValue.replace(/^["']|["']$/g, "");
-    }
+    process.loadEnvFile(join(process.cwd(), file)); // Never replaces a value that is already set.
   } catch {
-    // No env file is fine — the value may come from the real environment.
+    // No env file is fine: the value may come from the real environment.
   }
 }
-
-loadEnvFile(".env.local");
-loadEnvFile(".env");
 
 const target = process.argv[2] ?? "all";
 const baseUrl = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -49,36 +40,23 @@ let failed = false;
 
 for (const feed of feeds) {
   const url = `${baseUrl}/api/cron/${feed}`;
-  process.stdout.write(`→ ${url}\n`);
+  console.log(`→ ${url}`);
 
   const started = Date.now();
   try {
     const res = await fetch(url, { headers: { authorization: `Bearer ${secret}` } });
-    const body = await res.json().catch(() => ({}));
+    const { results = [], ...summary } = await res.json().catch(() => ({}));
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
 
-    if (!res.ok) {
+    // Each run reports its own fields, so print them as they are.
+    if (res.ok) {
+      console.log(`  ✓ (${seconds}s)`, JSON.stringify(summary));
+    } else {
       failed = true;
-      console.error(`  ✗ ${res.status} ${res.statusText} (${seconds}s)`, body);
-      continue;
+      console.error(`  ✗ ${res.status} ${res.statusText} (${seconds}s)`, JSON.stringify(summary));
     }
 
-    if (feed === "rank") {
-      console.log(`  ✓ rescored ${body.rescored ?? "?"} items (${seconds}s)`);
-      continue;
-    }
-
-    if (feed === "daily-digest" || feed === "daily-write") {
-      const detail = body.skipped ? `skipped: ${body.skipped}` : body.status ?? "completed";
-      console.log(`  ✓ ${detail} (${seconds}s)`);
-      continue;
-    }
-
-    console.log(
-      `  ✓ ${body.ok}/${body.adapters} adapters, ${body.fetched} fetched, ${body.written} written (${seconds}s)`,
-    );
-
-    for (const result of body.results ?? []) {
+    for (const result of results) {
       if (!result.ok) {
         failed = true;
         console.error(`    ✗ ${result.slug}: ${result.error}`);
@@ -92,4 +70,4 @@ for (const feed of feeds) {
   }
 }
 
-process.exit(failed ? 1 : 0);
+if (failed) process.exitCode = 1;

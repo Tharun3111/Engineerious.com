@@ -15,7 +15,7 @@ import { submitUrls } from "@/lib/indexnow";
 import { GITHUB_TOPICS, GITHUB_TRACKED_REPOS } from "@/lib/sources";
 import { isoDate, longDate, timeAgo, toChicagoDate, todayChicago } from "@/lib/time";
 
-const reply = vi.fn((_url: URL, _init: RequestInit): unknown => ({}));
+const reply = vi.fn<(url: URL, init: RequestInit) => unknown>(() => ({}));
 const request = (call = 0) => ({ url: reply.mock.calls[call][0], init: reply.mock.calls[call][1], headers: new Headers(reply.mock.calls[call][1].headers) });
 
 beforeEach(() => {

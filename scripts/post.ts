@@ -19,6 +19,7 @@ import {
   slugify,
   type PostFormat,
 } from "@/lib/content/post-workflow";
+import { errorMessage } from "@/lib/error-message";
 import { PILLAR_SLUGS } from "@/lib/pillars";
 
 const BLOG_DIR = join(process.cwd(), "content", "blog");
@@ -29,8 +30,14 @@ function flag(args: string[], name: string): string | undefined {
   return i >= 0 ? args[i + 1] : undefined;
 }
 
-function positional(args: string[]): string[] {
-  return args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--")));
+/** The first word that is neither a flag nor a flag's value. */
+function subject(args: string[]): string | undefined {
+  return args.find((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
+}
+
+/** Accepts "my-post" and "my-post.mdx". */
+function slugArg(args: string[]): string | undefined {
+  return subject(args)?.replace(/\.mdx$/, "");
 }
 
 function fail(message: string): never {
@@ -39,13 +46,13 @@ function fail(message: string): never {
 }
 
 function fileFor(slug: string): string {
-  const path = join(BLOG_DIR, `${slug.replace(/\.mdx$/, "")}.mdx`);
+  const path = join(BLOG_DIR, `${slug}.mdx`);
   if (!existsSync(path)) fail(`No post at content/blog/${slug}.mdx`);
   return path;
 }
 
 function cmdNew(args: string[]) {
-  const [title] = positional(args);
+  const title = subject(args);
   if (!title) fail('Usage: npm run post:new -- "Title" --pillar <slug> [--format article]');
   const pillar = flag(args, "pillar") ?? "rag-mlops";
   if (!isPillarSlug(pillar)) fail(`--pillar must be one of: ${PILLAR_SLUGS.join(", ")}`);
@@ -70,9 +77,9 @@ function report(slug: string): boolean {
 }
 
 function cmdCheck(args: string[]) {
-  const [slug] = positional(args);
+  const slug = slugArg(args);
   const slugs = slug
-    ? [slug.replace(/\.mdx$/, "")]
+    ? [slug]
     : readdirSync(BLOG_DIR).filter((f) => f.endsWith(".mdx")).map((f) => f.replace(/\.mdx$/, ""));
   if (slugs.length === 0) return console.log("No posts in content/blog yet. Start one: npm run post:new");
   const ok = slugs.map(report).every(Boolean);
@@ -80,7 +87,7 @@ function cmdCheck(args: string[]) {
 }
 
 function cmdShip(args: string[]) {
-  const [slug] = positional(args);
+  const slug = slugArg(args);
   const by = flag(args, "by");
   if (!slug || !by) fail('Usage: npm run post:ship -- <slug> --by "Your Name"');
   const path = fileFor(slug);
@@ -88,7 +95,7 @@ function cmdShip(args: string[]) {
   try {
     writeFileSync(path, shipPost(readFileSync(path, "utf8"), `content/blog/${slug}.mdx`, by, new Date()));
   } catch (error) {
-    fail((error as Error).message);
+    fail(errorMessage(error));
   }
   console.log(`\nShipped ${slug}: draft:false, verified, reviewedBy "${by}".`);
   console.log("Next: npm run build && git commit && git push  →  then /admin → Repurpose for LinkedIn + X.");

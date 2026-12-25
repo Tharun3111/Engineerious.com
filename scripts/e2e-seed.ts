@@ -187,7 +187,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+export const finished = main().catch((error) => {
   console.error("[e2e-seed]", errorMessage(error));
-  process.exit(1);
+  process.exitCode = 1;
 });
