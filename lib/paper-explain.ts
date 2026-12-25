@@ -37,7 +37,8 @@ Accuracy rules. A program checks these and discards the draft if one is broken:
 - Put words in quotation marks only when they are copied exactly from the abstract.
 - Otherwise use your own wording. Do not repeat long passages.
 - Plain text: no links, markdown or HTML.
-- Do not write as "I" or "we", and do not say the paper was reviewed, verified or tested.`;
+- Do not write as "I" or "we", and do not say the paper was reviewed, verified or tested.
+- Readers cannot see this JSON. Never mention "the provided abstract", "the text" or similar. Name the authors or the paper instead.`;
 
 /**
  * Summarises the most popular recent papers that have no summary yet. Stops early, keeping

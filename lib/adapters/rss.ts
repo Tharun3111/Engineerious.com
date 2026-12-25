@@ -33,12 +33,16 @@ const MAX_ITEMS_PER_FEED = 60;
 /** Kept privately so explanations have something to work from. Pages show only `summary`. */
 const FEED_TEXT_CHARS = 1_500;
 
+/** Tags that sit inside a sentence, so taking them out must not leave a gap before the comma. */
+const INLINE_TAG = /<\/?(?:a|abbr|b|cite|code|em|i|mark|small|span|strong|sub|sup|u)\b[^>]*>/gi;
+
 /** Strip HTML and collapse whitespace — feed descriptions are full of markup. */
 function toPlainText(html: string | undefined, max = 320): string | null {
   if (!html) return null;
   const text = html
     .replace(/<script[\s\S]*?<\/script>/gi, "")
     .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(INLINE_TAG, "")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")

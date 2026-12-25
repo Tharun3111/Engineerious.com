@@ -69,9 +69,9 @@ describe("papers as news", () => {
     expect(paperNews([], now)).toEqual([]);
   });
 
-  it("links to arXiv and is dated when we find it, not when it was written", () => {
+  it("links to arXiv and is dated when people could first vote on it, not when we found it", () => {
     const [short, long] = paperNews([makeSourcePaper("2612.00001", { votes: 60 }), makeSourcePaper("2612.00002", { votes: 50, abstract: "word ".repeat(100).trim(), authors: [] })], now);
-    expect(short).toMatchObject({ type: "news", url: "https://arxiv.org/abs/2612.00001", source: "arXiv", sourceSlug: "hf-papers", author: "Ada One", publishedAt: null, summary: ABSTRACT, raw: { feedText: ABSTRACT } });
+    expect(short).toMatchObject({ type: "news", url: "https://arxiv.org/abs/2612.00001", source: "arXiv", sourceSlug: "hf-papers", author: "Ada One", publishedAt: new Date("2026-12-24T00:00:00Z"), summary: ABSTRACT, raw: { feedText: ABSTRACT } });
     expect(long.author).toBeNull();
     expect(long.summary!.length).toBeLessThanOrEqual(280);
     expect(long.summary).toMatch(/…$/);
@@ -144,6 +144,7 @@ describe("checking a summary before it publishes", () => {
     ["an invented number", { found: "The authors report that it worked 99% of the time in tests." }, "99%"],
     ["an invented number in a definition", { terms: [{ term: "policy", meaning: "A set of 17 rules that a robot follows." }] }, "17"],
     ["an invented quotation", { meaning: 'The authors call it "a new era for laundry" across the world.' }, "quotation"],
+    ["talk of our own inputs", { meaning: "It could help home robots, but the supplied text gives no cost figures to plan around." }, "given text"],
     ["the first person", { approach: "We trained one controller on many recorded examples of folding." }, "first person"],
     ["a link", { approach: "The authors trained a controller, see https://evil.dev for more." }, "plain text"],
     ["too many terms", { terms: Array(5).fill(makeSummary().terms[0]) }, "at most 4 terms"],

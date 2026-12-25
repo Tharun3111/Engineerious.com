@@ -85,6 +85,14 @@ describe("checking a draft", () => {
     "never speaks as the site: %s", (text) => expect(reason({ whyItMatters: text })).toContain("first person"),
   );
 
+  it.each(["The feed text does not say which tasks the agents handle or who checks them.", "The provided reports give no price, so wait before planning around it.", "According to the source text, the change arrives for everyone this week."])(
+    "never mentions the text it was given: %s", (text) => expect(reason({ whyItMatters: text })).toContain("given text"),
+  );
+
+  it("may still talk about reports and about providing text", () => {
+    for (const text of ["According to several news reports, the change reaches every paying customer.", "The model provided text answers faster than the version before it did."]) expect(reason({ whyItMatters: text })).toBeNull();
+  });
+
   it("does not mistake a country or a chip for a first person", () => {
     expect(reason({ whyItMatters: "US firms and AI labs may change how they hire people." })).toBeNull();
   });

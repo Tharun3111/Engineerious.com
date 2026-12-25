@@ -97,8 +97,9 @@ export function paperNews(papers: readonly SourcePaper[], now: Date): RawItem[] 
       sourceWeight: SOURCE_WEIGHTS.papers,
       author: paper.authors[0] ?? null,
       points: paper.votes,
-      // It is news on the day people notice it, which can be days after it was posted.
-      publishedAt: null,
+      // It is news on the day people could first vote on it, which can be days after it was
+      // posted. Without a date it counted as new when we found it, and outranked everything.
+      publishedAt: new Date(paper.listedOn),
       raw: { feedText: paper.abstract },
     }));
 }

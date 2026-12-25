@@ -8,11 +8,16 @@ import { bestRating, TASKS, type ModelChange, type ModelRatings, type ModelSpec,
 
 const CATALOGUE_URL = "https://models.dev/api.json";
 const RATINGS_URL = "https://datasets-server.huggingface.co/filter";
-const TIMEOUT_MS = 20_000;
-/** The ratings server is slow to answer its first request after a quiet spell. */
-const ATTEMPTS = 2;
+/**
+ * The ratings server can take over ten seconds for a page, or say it is busy, after a quiet
+ * spell or a new leaderboard. One lost page loses every rating, so this is patient: at worst
+ * two rounds of requests take 220 seconds, inside the route's 300.
+ */
+const TIMEOUT_MS = 30_000;
+const ATTEMPTS = 3;
+const RETRY_DELAY_MS = 10_000;
 const PAGE = 100;
-/** Per task. The list is about 430 entries long; this only stops a runaway loop. */
+/** Per task. The list is about 430 entries long; this only stops a runaway total. */
 const MAX_PAGES = 20;
 
 const DAY_MS = 86_400_000;
@@ -34,6 +39,7 @@ async function getJson(url: string, attempts = ATTEMPTS): Promise<unknown> {
     return await getJsonOnce(url);
   } catch (error) {
     if (attempts <= 1) throw error;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
     return getJson(url, attempts - 1);
   }
 }
@@ -49,18 +55,21 @@ const ratingsPage = z.object({
   rows: z.array(z.object({ row: z.looseObject({ leaderboard_publish_date: z.string().regex(/^\d{4}-\d{2}-\d{2}/) }) })).min(1),
 });
 
+async function fetchPage(category: string, page: number) {
+  const query = new URLSearchParams({
+    dataset: "lmarena-ai/leaderboard-dataset", config: "text", split: "latest",
+    where: `"category"='${category}'`, offset: String(page * PAGE), length: String(PAGE),
+  });
+  const body = ratingsPage.parse(await getJson(`${RATINGS_URL}?${query}`));
+  return { total: body.num_rows_total, rows: body.rows.map(({ row }) => row) };
+}
+
+/** The first page says how many there are. The rest load together, to bound the time taken. */
 async function fetchTask(category: string) {
-  const rows: z.infer<typeof ratingsPage>["rows"][number]["row"][] = [];
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    const query = new URLSearchParams({
-      dataset: "lmarena-ai/leaderboard-dataset", config: "text", split: "latest",
-      where: `"category"='${category}'`, offset: String(page * PAGE), length: String(PAGE),
-    });
-    const body = ratingsPage.parse(await getJson(`${RATINGS_URL}?${query}`));
-    rows.push(...body.rows.map(({ row }) => row));
-    if (rows.length >= body.num_rows_total) break;
-  }
-  return rows;
+  const first = await fetchPage(category, 0);
+  const pages = Math.min(MAX_PAGES, Math.ceil(first.total / PAGE));
+  const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => fetchPage(category, i + 1)));
+  return [first, ...rest].flatMap(({ rows }) => rows);
 }
 
 export const liveSources: ModelSources = {

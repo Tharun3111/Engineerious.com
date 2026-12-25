@@ -193,7 +193,11 @@ describe("getModels when the database is down", () => {
 
 describe("liveSources", () => {
   const page = (rows: unknown[], total: number) => Response.json({ num_rows_total: total, rows: rows.map((row) => ({ row })) });
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
 
   it("reads the catalogue", async () => {
     const fetch = vi.fn(async () => Response.json(catalogueOf({ openai: [GPT] })));
@@ -202,13 +206,40 @@ describe("liveSources", () => {
     expect(fetch).toHaveBeenCalledWith("https://models.dev/api.json", expect.objectContaining({ cache: "no-store" }));
   });
 
-  it("tries once more, then gives up", async () => {
-    const fetch = vi.fn().mockResolvedValueOnce(new Response("", { status: 503 })).mockResolvedValueOnce(Response.json({ ok: 1 }));
+  it("waits and tries twice more, then gives up", async () => {
+    vi.useFakeTimers();
+    const busy = () => new Response("", { status: 503 });
+    const fetch = vi.fn().mockResolvedValueOnce(busy()).mockResolvedValueOnce(busy()).mockResolvedValueOnce(Response.json({ ok: 1 }));
     vi.stubGlobal("fetch", fetch);
-    expect(await liveSources.catalogue()).toEqual({ ok: 1 });
-    fetch.mockResolvedValue(new Response("", { status: 503 }));
-    await expect(liveSources.catalogue()).rejects.toThrow("models.dev answered 503");
-    expect(fetch).toHaveBeenCalledTimes(4);
+    const recovered = liveSources.catalogue();
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(11_000);
+    expect(await recovered).toEqual({ ok: 1 });
+    fetch.mockImplementation(async () => busy());
+    const failed = expect(liveSources.catalogue()).rejects.toThrow("models.dev answered 503");
+    await vi.advanceTimersByTimeAsync(20_000);
+    await failed;
+    expect(fetch).toHaveBeenCalledTimes(6);
+  });
+
+  it("gives up well inside the five minutes a run may take, however slow the ratings are", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      const slow = new AbortController();
+      setTimeout(() => slow.abort(new Error("too slow")), ms);
+      return slow.signal;
+    });
+    const never = (signal: AbortSignal) => new Promise<Response>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+    const tries = new Map<string, number>();
+    vi.stubGlobal("fetch", vi.fn(async (url: string, { signal }: { signal: AbortSignal }) => {
+      tries.set(url, (tries.get(url) ?? 0) + 1);
+      // The first page answers at the last attempt, and the pages after it never do.
+      return new URL(url).searchParams.get("offset") === "0" && tries.get(url) === 3 ? page([ratingRow("GPT-9", "openai", 1500)], 500) : never(signal);
+    }));
+    const failed = expect(liveSources.ratings()).rejects.toThrow("too slow");
+    await vi.advanceTimersByTimeAsync(240_000);
+    await failed;
   });
 
   it("reads every page of every task", async () => {
@@ -216,7 +247,7 @@ describe("liveSources", () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
       const query = new URL(url).searchParams;
       asked.push(`${query.get("where")} ${query.get("offset")}`);
-      return page([ratingRow("GPT-9", "openai", 1500)], query.get("where")!.includes("coding") ? 2 : 1);
+      return page([ratingRow("GPT-9", "openai", 1500)], query.get("where")!.includes("coding") ? 101 : 100);
     }));
     const { rows, publishedOn } = await liveSources.ratings();
     expect([rows.length, publishedOn]).toEqual([7, "2026-12-23"]);

@@ -153,7 +153,7 @@ export default async function ModelPage({ params }: Props) {
       <section aria-labelledby="ratings-title" className="max-w-[46rem]">
         <h2 id="ratings-title" className={H2}>What people think of its answers</h2>
         {rated.length === 0 ? (
-          <p className="text-muted">Not rated. Arena has no votes for a model with this exact name, so we show nothing rather than guess.</p>
+          <p className="text-muted">Not rated. We have no Arena rating under this exact name, and we do not guess.</p>
         ) : (
           <>
           <p className="mb-6 text-[15px] leading-7 text-muted">Each bar runs from the lowest to the highest rated model for that task.</p>

@@ -155,7 +155,7 @@ describe("model page", () => {
 
   it("admits what is not known", async () => {
     const html = text(await page("bare"));
-    expect(html).toContain("Not rated. Arena has no votes");
+    expect(html).toContain("Not rated. We have no Arena rating");
     expect(html.match(/No list price/g)).toHaveLength(2);
     expect(html).toContain("Thinks and uses tools Neither");
     expect(html).not.toMatch(/released|Closest rivals/);

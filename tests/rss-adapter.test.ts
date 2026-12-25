@@ -22,6 +22,13 @@ describe("RSS adapter", () => {
     expect(options?.signal).toBeInstanceOf(AbortSignal);
   });
 
+  it("leaves no gap where a link or bold text ended, but keeps paragraphs apart", async () => {
+    // An Atom summary reaches us as raw HTML. The parser cleans the other fields itself.
+    const html = "<p>Two <a href='https://x.dev'>new models</a>, both <STRONG>fast</STRONG>.</p><p>Out<br/>now</p>";
+    serve(`<feed xmlns="http://www.w3.org/2005/Atom"><title>t</title><entry><title>A</title><link href="https://s.dev/A"/><summary type="html"><![CDATA[${html}]]></summary></entry></feed>`);
+    expect((await createRssAdapter(source).fetch())[0].summary).toBe("Two new models, both fast. Out now");
+  });
+
   it("keeps the newest 60, tolerating missing and broken dates", async () => {
     const dated = Array.from({ length: 61 }, (_, i) => entry(`n${i}`, new Date(Date.UTC(2026, 0, 1 + i)).toUTCString()));
     serve(feed([entry("undated"), entry("broken", "not a date"), entry("undated too"), ...dated, "<item><title>no link</title></item>"].join("")));

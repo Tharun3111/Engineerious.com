@@ -39,6 +39,7 @@ Accuracy rules. A program checks these and discards the draft if one is broken:
 - Otherwise use your own wording. Do not repeat long passages.
 - Plain text: no links, markdown or HTML.
 - Do not write as "I" or "we", and do not say the text was reviewed, verified or tested.
+- Readers cannot see this JSON. Never mention "the feed text", "the reports provided" or similar. Name the publisher instead.
 - Mention what the reports leave out only when it changes what a reader should do.
 - When reports disagree or something is unconfirmed, say that.
 - Describe allegations about people or companies as allegations, with their source.`;

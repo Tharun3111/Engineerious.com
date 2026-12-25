@@ -106,6 +106,8 @@ const FORBIDDEN: [RegExp, string][] = [
   [/https?:|www\.|[<>`]|\]\(|\*\*|^#/m, "It must be plain text with no links or formatting."],
   // Never in the editor's voice, or the publication's.
   [/\b(?:I|I['’](?:m|ve|ll|d)|[Ww]e|[Ww]e['’](?:re|ve|ll|d)|[Oo]urs?|[Mm]y)\b/, "It must not speak in the first person."],
+  // Readers never see our inputs, so "the feed text does not say" means nothing to them.
+  [/\b(?:the|this|these) (?:feed|source|input|supplied|provided|given) (?:text|reports?|excerpts?|summary|abstract)\b/i, "It must not mention the given text. Name the publisher or the authors instead."],
   [/\b(?:fact[- ]checked|human[- ]reviewed|independently verified|we tested)\b/i, "It must not claim to be checked or tested."],
 ];
 
