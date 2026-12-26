@@ -32,7 +32,7 @@ Write these fields in plain, direct English:
 - everyone: 1 or 2 sentences, at most 350 characters, for someone with no technical background. Explain any term you need.
 - tryThis: one small thing a reader could do now that the reports support, at most 220 characters, or null. Prefer null to a generic suggestion.
 - sourceIds: the ids of the reports you relied on.
-- enough: false when the reports say too little to explain the story without guessing. Then leave the text fields as empty strings.
+- enough: true when the reports state at least one concrete fact, such as who released, decided or found what. One clear sentence is enough: write shorter fields that stay within it. False only when they are a teaser, advert or question that states no news. Then leave the text fields as empty strings.
 
 Accuracy rules. A program checks these and discards the draft if one is broken:
 - Use only what the reports say. Background knowledge may explain a term, but it must not add facts about this story.
@@ -43,7 +43,8 @@ Accuracy rules. A program checks these and discards the draft if one is broken:
 - Do not write as "I" or "we", and do not say the text was reviewed, verified or tested.
 - Readers cannot see this JSON. Never mention "the feed text", "the reports provided" or similar. Name the publisher instead.
 - Every sentence must be about this story. Leave out advice that would be just as true without it, such as "check the price before you subscribe".
-- Mention what the reports leave out only when it changes what a reader should do.
+- Mention what the reports leave out only when it changes what a reader should do, and in one field at most.
+- Do not call a source anonymous, leaked, official or unconfirmed unless a report does.
 - When reports disagree or something is unconfirmed, say that.
 - Describe allegations about people or companies as allegations, with their source.`;
 
