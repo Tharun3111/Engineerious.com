@@ -38,6 +38,8 @@ export function parseReader(raw: string | null): Reader {
 /** Choosing the current role again clears it. */
 export const toggleRole = (reader: Reader, role: RoleSlug): Reader => ({ ...reader, role: reader.role === role ? null : role });
 
+export const chooseRole = (reader: Reader, role: RoleSlug): Reader => ({ ...reader, role });
+
 export const toggleTopic = (reader: Reader, topic: StoryTopic): Reader => ({
   ...reader,
   topics: reader.topics.includes(topic) ? reader.topics.filter((other) => other !== topic) : [...reader.topics, topic],

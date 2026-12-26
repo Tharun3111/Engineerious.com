@@ -39,11 +39,11 @@ export function ModelRows({ entries, scale }: { entries: Ranked[]; scale: Scale 
               </div>
               <div>
                 <span className={CELL_LABEL}>Per 1,000 questions</span>
-                {cost === null ? <span className="text-[14px] text-muted">No list price</span> : <span className="font-mono text-[14px]">{formatPrice(cost)}</span>}
+                {cost === null ? <span className="text-[14px] text-muted">No list price</span> : <span className="text-[14px]">{formatPrice(cost)}</span>}
               </div>
               <div>
                 <span className={CELL_LABEL}>Reads up to</span>
-                <span className="font-mono text-[14px]">{formatTokens(model.contextTokens)}</span>
+                <span className="text-[14px]">{formatTokens(model.contextTokens)}</span>
                 <span className="text-[13px] text-muted"> tokens</span>
               </div>
             </div>

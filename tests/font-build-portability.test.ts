@@ -17,15 +17,12 @@ describe("production font loading", () => {
   });
 
   it("self-hosts a font for every role globals.css declares", () => {
-    // Assert the ROLES are covered rather than one hardcoded family, so
-    // swapping a typeface doesn't fail a test whose real subject is "no
-    // network fetch at build time." The stack has changed twice already —
-    // IBM Plex Sans + Source Serif 4 (Reproduction Log), then Instrument Sans
-    // + Martian Mono (this redesign) — the portability guarantee did not.
+    // Check the roles rather than one family, so changing the typeface does not fail a
+    // test about the build. Code uses the reader's own monospaced font, so nothing loads for it.
     const layout = readLayout();
     const css = readGlobals();
 
-    for (const token of ["--font-sans", "--font-display", "--font-mono"]) {
+    for (const token of ["--font-sans", "--font-display"]) {
       const declared = css.match(new RegExp(`${token}:\\s*"([^"]+)"`));
       expect(declared, `${token} must name a specific family first`).not.toBeNull();
 
@@ -36,5 +33,6 @@ describe("production font loading", () => {
       const slug = declared![1].replace(/ Variable$/, "").toLowerCase().replaceAll(" ", "-");
       expect(layout).toMatch(new RegExp(`@fontsource(-variable)?/${slug}/`));
     }
+    expect(css).toMatch(/--font-mono:\s*ui-monospace/);
   });
 });

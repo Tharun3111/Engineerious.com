@@ -65,7 +65,7 @@ export default async function ModelsPage({ searchParams }: Props) {
                 <div className="mt-auto">
                   <RatingRange rating={rating} scale={scale} />
                   <p className="mt-4 text-[14px] text-muted">
-                    {cost === null ? "No list price" : <><span className="font-mono text-fg">{formatPrice(cost)}</span> per 1,000 questions</>}
+                    {cost === null ? "No list price" : <><span className="text-fg">{formatPrice(cost)}</span> per 1,000 questions</>}
                   </p>
                 </div>
               </li>

@@ -56,7 +56,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
       <header className="border-b border-fg pb-10">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-muted">
+          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
             <li>
               <Link href="/projects" className="inline-flex min-h-11 items-center hover:text-accent">
                 Projects
@@ -176,7 +176,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <footer className="border-t-2 border-fg pt-6">
         <Link
           href="/projects"
-          className="inline-flex min-h-11 items-center font-mono text-[13px] font-medium text-accent hover:underline"
+          className="inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
         >
           <span aria-hidden>←&nbsp;</span> All projects
         </Link>

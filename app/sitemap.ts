@@ -174,6 +174,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily" as const,
       priority: 0.6,
     })),
+    ...(stories[0] ? [{ url: `${site}/calendar`, changeFrequency: "daily" as const, priority: 0.9 }] : []),
     ...ROLES.filter(({ slug }) => isIndexableRole(readerFeed.feed, slug)).map(({ slug }) => ({
       url: `${site}/for/${slug}`,
       changeFrequency: "daily" as const,

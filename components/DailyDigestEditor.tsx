@@ -205,11 +205,11 @@ function StoryEditor({
   const prefix = `story-${story.id}-${index}`;
   return (
     <fieldset className="rounded-md border border-rule p-4">
-      <legend className="px-1 font-mono text-[11px] text-muted">
+      <legend className="px-1 text-[13px] text-muted">
         Story {String(index + 1).padStart(2, "0")}
       </legend>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
-        <span className="min-w-0 truncate font-mono text-[11px] text-muted">{story.id}</span>
+        <span className="min-w-0 truncate text-[13px] text-muted">{story.id}</span>
         <div className="flex flex-wrap gap-2" aria-label={`Reorder story ${index + 1}`}>
           <button
             type="button"
@@ -457,7 +457,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
       <header className="border-b border-rule bg-surface-2 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-mono text-[11px] text-muted">
+            <p className="text-[13px] text-muted">
               {record.date} · digest #{record.id} · revision {version}
             </p>
             <h3 className="mt-1 text-[18px] font-semibold">{draft.title}</h3>
@@ -517,7 +517,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
                 Ordered for the public brief and its 60-second view.
               </p>
             </div>
-            <span className="font-mono text-[11px] text-muted">{draft.stories.length}/10 stories</span>
+            <span className="text-[13px] text-muted">{draft.stories.length}/10 stories</span>
           </div>
           {draft.stories.map((story, index) => (
             <StoryEditor
@@ -858,7 +858,7 @@ export function DailyDigestEditor({ record }: { record: EditorRecord }) {
             <h4 id={`brief-${record.id}-review`} className="section-label">
               Review report
             </h4>
-            <span className="font-mono text-[11px] text-muted">
+            <span className="text-[13px] text-muted">
               {record.reviewedAt ? `last reviewed ${record.reviewedAt}` : "not reviewed"}
             </span>
           </div>

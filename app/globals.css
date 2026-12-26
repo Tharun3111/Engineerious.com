@@ -2,90 +2,130 @@
 
 /* Engineerious: AI, explained for the work you do. */
 :root {
-  /* Daylight technical — picked from a 16-specimen style board
-   * (C-05 palette / T-01+T-04 type / U-01 table / U-03 tiles / U-06 command
-   * palette). Replaces the achromatic Reproduction Log palette, which was
-   * rejected outright ("i dont like it") along with the whole agent-security
-   * framing it served.
-   *
-   * One accent — --accent, a working blue — used on links, refs, the active
-   * nav state, and nothing else. Values below are the exact hexes verified
-   * against a WCAG contrast sweep at 375/768/1440, light and dark. */
-  --bg: #f7f8fa;
+  /* Ink and lamp: a deep blue on pale blue paper, one yellow, and a colour for each
+   * topic. Every text pair passes WCAG AA in both themes (tests/palette.test.ts). */
+  --bg: #f4f6ff;
   --surface: #ffffff;
-  --surface-2: #f1f3f7;
-  --fg: #0f1729;
-  --muted: #4a5468;
-  --rule: #e2e6ec;
-  --rule-strong: #cfd5df;
-  /* Form-control boundary. rule/rule-strong are decorative separators (1.5:1);
-   * an input's edge must hit WCAG 1.4.11's 3:1 against its surface. 3.77:1. */
-  --border-input: #7a8496;
+  --surface-2: #ebeffe;
+  --fg: #0d1238;
+  --muted: #4a5179;
+  --rule: #dce1f6;
+  --rule-strong: #c1c9ea;
+  /* Form-control boundary: an input's edge needs 3:1 (WCAG 1.4.11). */
+  --border-input: #747ca6;
 
-  --accent: #0b57d0;
-  --accent-strong: #083e9e;
-  --accent-tint: #e8f0fe;
+  --accent: #2331dc;
+  --accent-strong: #161f9e;
+  --accent-tint: #e4e8ff;
   --accent-fg: #ffffff;
+  /* The large blue areas. White text sits on them, so they stay dark in both themes. */
+  --field: #2331dc;
+  --field-deep: #141c93;
+  --field-muted: #d3d9ff;
+  /* Lamp yellow: only on the blue areas, and to mark today. */
+  --sun: #ffc93c;
+  --sun-fg: #0d1238;
 
-  /* Reserved for a real danger/error state (form validation, a broken build) —
-   * not spent on content classification. The old palette burned red on
-   * "unpatched," which doesn't exist as a concept here any more. */
+  /* For errors only, never to classify content. */
   --alarm: #b3261e;
-  --positive: #176b45;
-  --positive-tint: #e8f5ee;
+  --positive: #14693f;
+  --positive-tint: #e2f5ea;
   --negative: #9b2c1f;
   --ring: var(--accent);
+  --lift: 0 1px 2px rgb(13 18 56 / 0.05), 0 10px 28px -12px rgb(13 18 56 / 0.22);
 
-  /* One reading measure for the whole site, in rem not ch — `ch` is relative to
-   * the current font's zero-width, so 68ch in two different faces is two
-   * different widths. Every block on a record shares this so nothing sits on
-   * its own left edge. */
+  /* A topic keeps its colour across the site: on cards, in the calendar, in lists.
+   * --topic-* is for text and marks on a surface, --fill-* for areas under text: white, or dark on the two bright ones. */
+  --topic-models: #2331dc;
+  --topic-agents: #7b22c9;
+  --topic-tools: #00696e;
+  --topic-research: #a34400;
+  --topic-business: #0f6b36;
+  --topic-policy: #b0145f;
+  --topic-security: #bf2a16;
+  --topic-hardware: #6b5600;
+  --fill-models: #2331dc;
+  --fill-agents: #7b22c9;
+  --fill-tools: #00696e;
+  --fill-research: #ff9d42;
+  --fill-business: #0f6b36;
+  --fill-policy: #b0145f;
+  --fill-security: #bf2a16;
+  --fill-hardware: #c8de4c;
+
+  /* One reading width for the whole site, in rem so it does not change with the font. */
   --measure: 42rem;
   color-scheme: light;
 }
 
-/* Dark palette: same roles, own values (replica/design/tokens-dark.json, 0 AA
- * failures via contrast.py). An explicit choice wins: data-theme="dark" forces
- * it, data-theme="light" opts out, no attribute follows the OS. The attribute is
- * set before first paint by the inline script in app/layout.tsx. */
+/* An explicit choice wins: data-theme="dark" forces it, data-theme="light" opts out, and
+ * no attribute follows the system. app/layout.tsx sets it before first paint. */
 :root[data-theme="dark"] {
-  --bg: #0c111d;
-  --surface: #131a2b;
-  --surface-2: #1a2236;
-  --fg: #e7eaf1;
-  --muted: #a4adc0;
-  --rule: #252f47;
-  --rule-strong: #33405e;
-  --border-input: #6f7c99;
-  --accent: #7fa9ff;
-  --accent-strong: #aac6ff;
-  --accent-tint: #182849;
-  --accent-fg: #0c111d;
+  --bg: #090d26;
+  --surface: #121838;
+  --surface-2: #1b224a;
+  --fg: #eceeff;
+  --muted: #abb3dc;
+  --rule: #262e5c;
+  --rule-strong: #3a447c;
+  --border-input: #7680b2;
+  --accent: #9ba7ff;
+  --accent-strong: #c0c8ff;
+  --accent-tint: #1f285e;
+  --accent-fg: #0a0e2b;
+  --field: #1c27b0;
+  --field-deep: #10176d;
+  --field-muted: #cdd4ff;
+  --sun: #ffc93c;
+  --sun-fg: #0d1238;
   --alarm: #ff8f85;
   --positive: #72d6a2;
   --positive-tint: #11301f;
   --negative: #ffa293;
+  --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 30px -12px rgb(0 0 0 / 0.7);
+  --topic-models: #9ba7ff;
+  --topic-agents: #d0a0ff;
+  --topic-tools: #5ed3d3;
+  --topic-research: #ffb56b;
+  --topic-business: #76d998;
+  --topic-policy: #ff9bc6;
+  --topic-security: #ff9d8c;
+  --topic-hardware: #e6cb55;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0c111d;
-    --surface: #131a2b;
-    --surface-2: #1a2236;
-    --fg: #e7eaf1;
-    --muted: #a4adc0;
-    --rule: #252f47;
-    --rule-strong: #33405e;
-    --border-input: #6f7c99;
-    --accent: #7fa9ff;
-    --accent-strong: #aac6ff;
-    --accent-tint: #182849;
-    --accent-fg: #0c111d;
+    --bg: #090d26;
+    --surface: #121838;
+    --surface-2: #1b224a;
+    --fg: #eceeff;
+    --muted: #abb3dc;
+    --rule: #262e5c;
+    --rule-strong: #3a447c;
+    --border-input: #7680b2;
+    --accent: #9ba7ff;
+    --accent-strong: #c0c8ff;
+    --accent-tint: #1f285e;
+    --accent-fg: #0a0e2b;
+    --field: #1c27b0;
+    --field-deep: #10176d;
+    --field-muted: #cdd4ff;
+    --sun: #ffc93c;
+    --sun-fg: #0d1238;
     --alarm: #ff8f85;
     --positive: #72d6a2;
     --positive-tint: #11301f;
     --negative: #ffa293;
+    --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 30px -12px rgb(0 0 0 / 0.7);
+    --topic-models: #9ba7ff;
+    --topic-agents: #d0a0ff;
+    --topic-tools: #5ed3d3;
+    --topic-research: #ffb56b;
+    --topic-business: #76d998;
+    --topic-policy: #ff9bc6;
+    --topic-security: #ff9d8c;
+    --topic-hardware: #e6cb55;
     color-scheme: dark;
   }
 }
@@ -109,19 +149,16 @@
   --color-negative: var(--negative);
   --color-ring: var(--ring);
 
-  /* Two faces, three semantic roles — the register is dense, technical, and
-   * information-rich without turning every word into code.
-   *
-   * Display (headlines only): Martian Mono. Deliberately not a serif or a safe
-   * grotesk — distinctive enough that a screenshot is recognisable.
-   * Body (default, prose, UI labels): Instrument Sans — carries long-form
-   * reading, which a display mono cannot do at paragraph length.
-   * Data (dates, refs, table cells, metadata): Martian Mono at utility scale.
-   * This is a SEMANTIC role, not a texture — it means "this value is exact."
-   * The display and data roles share a family but never a scale or weight. */
-  --font-sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Martian Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
-  --font-mono: "Martian Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --color-field: var(--field);
+  --color-field-muted: var(--field-muted);
+  --color-sun: var(--sun);
+  --color-sun-fg: var(--sun-fg);
+
+  /* One family, drawn for newspapers, carries headlines and text. Its serifed capital I
+   * keeps "AI" from reading as "Al". Monospace is for code alone, from the system. */
+  --font-sans: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 /*
@@ -145,6 +182,8 @@
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.6;
+    /* Full-width bands reach past the page column; clip, unlike hidden, keeps sticky working. */
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -172,18 +211,20 @@
 .card {
   background: var(--surface);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 14px;
 }
 
 .card-hover {
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .card-hover:hover {
   border-color: var(--rule-strong);
-  background: var(--surface-2);
+  box-shadow: var(--lift);
+  transform: translateY(-3px);
 }
 
 .btn {
@@ -192,9 +233,9 @@
   justify-content: center;
   gap: 0.4rem;
   min-height: 44px;
-  border-radius: 7px;
-  font-weight: 600;
-  font-size: 14px;
+  border-radius: 10px;
+  font-weight: 650;
+  font-size: 15px;
   line-height: 1;
   padding: 0.7rem 1.1rem;
   transition:
@@ -239,14 +280,14 @@
 
 .btn-sm {
   min-height: 44px;
-  padding: 0.65rem 0.9rem;
-  font-size: 14px;
+  padding: 0.65rem 0.95rem;
+  font-size: 14.5px;
 }
 
 .field {
   width: 100%;
   min-height: 46px;
-  border-radius: 7px;
+  border-radius: 10px;
   border: 1px solid var(--border-input);
   background: var(--surface);
   padding: 0.55rem 0.8rem;
@@ -266,14 +307,14 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  border-radius: 5px;
+  gap: 0.35rem;
+  border-radius: 999px;
   border: 1px solid var(--rule);
   background: var(--surface);
-  padding: 0.2rem 0.65rem;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.01em;
+  padding: 0.15rem 0.7rem;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -283,26 +324,19 @@
   color: var(--accent-strong);
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
+.eyebrow,
 .section-label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
   color: var(--muted);
 }
 
+/* Unlayered, so headlines share one weight whatever utility a page adds. */
 .font-display {
   font-family: var(--font-display);
+  font-weight: 780;
+  letter-spacing: -0.028em;
 }
 
 /*
@@ -326,7 +360,7 @@
   margin-top: 1.15em;
 }
 
-/* In-body section headers are a mono uppercase label, not a second display
+/* In-body section headers are a small label, not a second display
  * size — structure as information: a reader scanning for the next section
  * sees a data-shaped marker, consistent with the table headers and metadata
  * strip elsewhere on the same page. */
@@ -489,11 +523,8 @@
 }
 
 .artifact-cap {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
   color: var(--muted);
   margin-bottom: 0.7rem;
 }
@@ -501,7 +532,6 @@
 /* Version strings, identifiers, dates, table data. Tabular so numbers align
  * down a column. */
 .ver {
-  font-family: var(--font-mono);
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -554,11 +584,8 @@
 
 .evidence-rail__signals dt {
   color: var(--accent-strong);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .evidence-rail__signals dd {
@@ -635,11 +662,8 @@
 }
 
 .scope-title {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   margin: 0 0 9px;
   color: var(--fg);
 }
@@ -720,15 +744,11 @@
 }
 
 .tiles .tile-k {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .tiles .tile-v {
-  font-family: var(--font-mono);
   font-size: 19px;
   margin-top: 3px;
   font-variant-numeric: tabular-nums;
@@ -758,10 +778,7 @@
 }
 
 .entry-table th {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
+  font-size: 13px;
   color: var(--muted);
   text-align: left;
   padding: 10px 14px;
@@ -794,8 +811,7 @@
 /* components/CommandPalette.tsx for behaviour.                            */
 /* ---------------------------------------------------------------------- */
 .kbd {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   border: 1px solid var(--rule-strong);
   border-bottom-width: 2px;
   border-radius: 4px;
@@ -807,7 +823,7 @@
 .cmdk-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 41, 0.34);
+  background: rgb(9 13 38 / 0.5);
   z-index: 60;
 }
 
@@ -822,7 +838,7 @@
   border-radius: 11px;
   z-index: 61;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(15, 23, 41, 0.22);
+  box-shadow: 0 24px 70px rgb(9 13 38 / 0.35);
 }
 
 .cmdk-head {
@@ -862,7 +878,6 @@
   border: 0;
   border-bottom: 1px solid var(--rule);
   padding: 15px 17px;
-  font-family: var(--font-mono);
   font-size: 14.5px;
   background: transparent;
   color: var(--fg);
@@ -905,8 +920,7 @@
 }
 
 .cmdk-item .g {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -933,14 +947,237 @@
   padding: 8px 13px;
   display: flex;
   gap: 14px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .cmdk-empty {
   padding: 22px 17px;
-  font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--muted);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Topics. One colour each, the same on every page.                        */
+/* ---------------------------------------------------------------------- */
+:root,
+[data-topic] { --t: var(--accent); --t-fill: var(--fill-models); --t-fg: #fff; }
+[data-topic="models"] { --t: var(--topic-models); --t-fill: var(--fill-models); }
+[data-topic="agents"] { --t: var(--topic-agents); --t-fill: var(--fill-agents); }
+[data-topic="tools"] { --t: var(--topic-tools); --t-fill: var(--fill-tools); }
+[data-topic="research"] { --t: var(--topic-research); --t-fill: var(--fill-research); --t-fg: var(--sun-fg); }
+[data-topic="business"] { --t: var(--topic-business); --t-fill: var(--fill-business); }
+[data-topic="policy"] { --t: var(--topic-policy); --t-fill: var(--fill-policy); }
+[data-topic="security"] { --t: var(--topic-security); --t-fill: var(--fill-security); }
+[data-topic="hardware"] { --t: var(--topic-hardware); --t-fill: var(--fill-hardware); --t-fg: var(--sun-fg); }
+
+.topic-tag {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--t) 11%, var(--surface));
+  color: var(--t);
+  padding: 0.1rem 0.65rem;
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.topic-line { position: relative; padding-left: 18px; }
+.topic-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 17px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--t);
+}
+
+/* The first story on a page takes its topic's colour. */
+.story-lead {
+  background: color-mix(in srgb, var(--t) 9%, var(--surface));
+  border-color: color-mix(in srgb, var(--t) 24%, var(--surface));
+}
+.story-lead .topic-tag { background: var(--surface); }
+
+/* ---------------------------------------------------------------------- */
+/* Blue areas that run the full width of the window.                       */
+/* ---------------------------------------------------------------------- */
+.full-bleed { margin-inline: calc(50% - 50vw); }
+.hero-field,
+.field-band { overflow: clip; background: var(--field); color: #fff; }
+.hero-field { background: linear-gradient(168deg, var(--field) 45%, var(--field-deep)); }
+
+.btn-sun { background: var(--sun); color: var(--sun-fg); }
+.btn-sun:hover { background: #ffd970; }
+.btn-on-field { border: 1px solid rgb(255 255 255 / 0.55); color: #fff; }
+.btn-on-field:hover { background: rgb(255 255 255 / 0.12); }
+.btn-sheet { border: 1px solid currentColor; background: transparent; }
+.btn-sheet:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.btn-sheet:disabled { visibility: hidden; }
+
+.role-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.role-tabs button {
+  min-height: 44px;
+  cursor: pointer;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 clamp(0.45rem, 2.2vw, 0.88rem);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.role-tabs button:hover { border-color: var(--accent); }
+.role-tabs button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+:is(.hero-field, .field-band) .role-tabs button { border-color: rgb(255 255 255 / 0.45); background: transparent; color: #fff; }
+:is(.hero-field, .field-band) .role-tabs button:hover { background: rgb(255 255 255 / 0.12); }
+:is(.hero-field, .field-band) .role-tabs button[aria-pressed="true"] { border-color: var(--sun); background: var(--sun); color: var(--sun-fg); }
+:is(.hero-field, .field-band) :focus-visible { outline-color: var(--sun); }
+:is(.hero-field, .field-band) .card :focus-visible,
+.hero-field .sheet :focus-visible { outline-color: var(--ring); }
+
+/* ---------------------------------------------------------------------- */
+/* The tear-off calendar: one sheet a day, the site's signature.           */
+/* ---------------------------------------------------------------------- */
+.sheet-stack { position: relative; isolation: isolate; perspective: 1400px; }
+/* The days underneath. */
+.sheet-stack::before,
+.sheet-stack::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12px 10px -8px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 72%, var(--field));
+}
+.sheet-stack::after { z-index: -2; inset: 24px 20px -15px; background: color-mix(in srgb, var(--surface) 45%, var(--field)); }
+
+.sheet {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--lift);
+}
+.sheet-head {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--t-fill);
+  padding: 1.5rem 1.4rem 0.7rem;
+  color: var(--t-fg);
+  font-size: 16px;
+  font-weight: 700;
+  transition: background-color 250ms ease;
+}
+/* The two holes it hangs from. */
+.sheet-head::before,
+.sheet-head::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 28%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.38);
+}
+.sheet-head::after { left: auto; right: 28%; }
+/* The Models blue is the field's own blue, so there it goes a shade deeper. */
+.hero-field .sheet:is(:not([data-topic]), [data-topic="models"]) { --t-fill: var(--field-deep); }
+.hero-field .sheet { outline: 1px solid rgb(255 255 255 / 0.28); outline-offset: -1px; }
+.sheet-body { padding: 0.9rem 1.4rem 1.3rem; }
+.sheet-day {
+  margin-bottom: 0.7rem;
+  font-size: clamp(104px, 15vw, 148px);
+  font-weight: 880;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.045em;
+  line-height: 0.84;
+  margin-left: -0.04em;
+}
+
+.sheet-tear,
+.sheet-arrive { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: 12% 0; }
+.sheet-arrive { bottom: auto; height: 100%; animation: tear 620ms cubic-bezier(0.5, 0, 0.8, 0.45) both; }
+.sheet-tear { animation: tear 520ms cubic-bezier(0.5, 0, 0.8, 0.45) both; }
+.sheet-lay { animation: tear 420ms cubic-bezier(0.2, 0.7, 0.3, 1) reverse both; }
+
+@keyframes tear {
+  0% { opacity: 1; transform: none; }
+  30% { opacity: 1; transform: rotateX(-16deg) rotate(-2deg) translateY(6px); }
+  100% { opacity: 0; transform: rotateX(-34deg) rotate(-13deg) translate(-7%, 62%); }
+}
+
+/* ---------------------------------------------------------------------- */
+/* The month. Each square is tinted by the topic that led that day.        */
+/* ---------------------------------------------------------------------- */
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cal-cell {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--t) 13%, var(--surface));
+  padding: 7px 8px;
+  text-align: left;
+  color: var(--fg);
+}
+button.cal-cell { cursor: pointer; transition: background-color 200ms ease, color 200ms ease, transform 180ms ease, box-shadow 180ms ease; }
+button.cal-cell:hover { z-index: 1; box-shadow: var(--lift); transform: translateY(-3px) scale(1.03); }
+.cal-cell[aria-pressed="true"] { background: var(--t-fill); color: var(--t-fg); }
+.cal-number { font-size: 16px; font-weight: 750; line-height: 1.15; }
+.cal-cell:not(.cal-empty) .cal-number { color: var(--t); }
+.cal-cell[aria-pressed="true"] .cal-number { color: inherit; }
+.cal-title { display: none; }
+.cal-empty { background: transparent; box-shadow: inset 0 0 0 1px var(--rule); color: var(--muted); }
+.cal-cell[data-today]::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 0 1.5px var(--fg);
+}
+.cal-rise { animation: cal-rise 460ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; animation-delay: calc(var(--i) * 13ms); }
+@keyframes cal-rise { from { transform: translateY(16px) scale(0.94); } }
+
+@media (min-width: 768px) {
+  .cal-grid { gap: 7px; }
+  .cal-cell { min-height: 116px; padding: 10px 11px; }
+  .cal-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    font-size: 13px;
+    font-weight: 550;
+    line-height: 1.32;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Cards settle into place as they scroll into view. Movement only, never a fade, so
+ * text is readable at every moment and in browsers without scroll animations. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+@keyframes rise { from { transform: translateY(34px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-arrive { display: none; }
+  .cal-rise { animation: none; }
+  .card-hover:hover,
+  button.cal-cell:hover { transform: none; }
 }

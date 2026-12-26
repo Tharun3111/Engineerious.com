@@ -10,13 +10,13 @@ import { SITE_NAME } from "@/lib/site";
 
 const LINKS = [
   { href: "/news", label: "News" },
+  { href: "/calendar", label: "Calendar" },
   { href: "/daily", label: "Daily" },
   { href: "/models", label: "Models" },
   { href: "/papers", label: "Papers" },
   { href: "/open-source", label: "Open source" },
   { href: "/blog", label: "Writing" },
   { href: "/you", label: "For you" },
-  { href: "/about", label: "About" },
 ] as const;
 
 /** "/blog" is current on /blog/some-post too, but "/" must not match everything. */
@@ -43,7 +43,7 @@ export function Nav() {
     const current = isCurrent(pathname, href);
     return {
       current,
-      className: `font-mono inline-flex min-h-11 items-center text-[12px] transition-colors duration-150 ${
+      className: `inline-flex min-h-11 items-center text-[13px] transition-colors duration-150 ${
         mobile ? "w-full border-b border-rule px-1" : "border-b-2 border-transparent"
       } ${
         current

@@ -17,7 +17,7 @@ test("main pages stay within the download budget", async ({ page }) => {
     const type = types.get(requestId);
     if (type) sizes[type === "stylesheet" ? "style" : type] = (sizes[type === "stylesheet" ? "style" : type] ?? 0) + encodedDataLength;
   });
-  for (const path of ["/", "/news", "/models", "/papers", "/open-source", "/for/engineer", "/you"]) {
+  for (const path of ["/", "/news", "/calendar", "/models", "/papers", "/open-source", "/for/engineer", "/you"]) {
     sizes = {};
     await page.goto(path, { waitUntil: "networkidle" });
     for (const [type, limit] of Object.entries(BUDGET)) expect(sizes[type] ?? 0, `${path} ${type}`).toBeLessThanOrEqual(limit);

@@ -29,7 +29,7 @@ export function CoverageTimeline({ story }: { story: StoryView }) {
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-semibold">{report.publisher}</span>
               {report.isPrimary && <span className="text-[13px] font-medium text-positive">Original source</span>}
-              <span className="font-mono text-[11.5px] text-muted">
+              <span className="text-[13px] text-muted">
                 {BASIS_LABEL[report.timeBasis]}
                 <time dateTime={report.publishedAt}>{CLOCK.format(new Date(report.publishedAt))} UTC</time>
                 {gap && <span className="ml-2 text-fg">{gap}</span>}

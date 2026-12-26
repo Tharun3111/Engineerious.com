@@ -53,6 +53,6 @@ export async function POST(request: Request) {
     if (!row) return missing("explanation");
   }
   // Every page that shows an explanation reads it through this tag.
-  expireNow([STORY_CACHE_TAG, PAPER_CACHE_TAG], ["/", "/daily", "/sitemap.xml"]);
+  expireNow([STORY_CACHE_TAG, PAPER_CACHE_TAG], ["/", "/daily", "/calendar", "/sitemap.xml"]);
   return NextResponse.json({ ok: true });
 }

@@ -15,24 +15,24 @@ export function shareCard({ badge, kicker, title, foot }: { badge: string; kicke
       <div
         style={{
           width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "68px 72px",
-          background: "#f7f8fa", color: "#0f1729", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+          background: "#2331dc", color: "#ffffff",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", fontSize: 26, fontWeight: 700 }}>{SITE_NAME}</div>
-          <div style={{ display: "flex", padding: "10px 14px", border: "1px solid #cfd5df", borderRadius: 6, color: "#083e9e", fontSize: 18, letterSpacing: "0.06em" }}>
+          <div style={{ display: "flex", padding: "10px 20px", borderRadius: 999, background: "#ffc93c", color: "#0d1238", fontSize: 20, fontWeight: 700 }}>
             {badge}
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", borderLeft: "8px solid #0b57d0", paddingLeft: 34 }}>
-          <div style={{ display: "flex", color: "#4a5468", fontSize: 20, letterSpacing: "0.08em" }}>{kicker}</div>
-          <div style={{ display: "flex", marginTop: 22, maxWidth: 990, fontSize: shown.length > LONG ? 43 : 52, fontWeight: 700, lineHeight: 1.18, letterSpacing: "-0.035em" }}>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", color: "#d3d9ff", fontSize: 24 }}>{kicker}</div>
+          <div style={{ display: "flex", marginTop: 22, maxWidth: 1050, fontSize: shown.length > LONG ? 48 : 64, fontWeight: 700, lineHeight: 1.12, letterSpacing: "-0.035em" }}>
             {shown}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", color: "#4a5468", fontSize: 19 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", color: "#d3d9ff", fontSize: 22 }}>
           <div style={{ display: "flex" }}>{foot}</div>
-          <div style={{ display: "flex", color: "#0b57d0", fontWeight: 700 }}>engineerious.com</div>
+          <div style={{ display: "flex", color: "#ffffff", fontWeight: 700 }}>engineerious.com</div>
         </div>
       </div>
     ),

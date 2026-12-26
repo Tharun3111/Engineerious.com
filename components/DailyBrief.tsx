@@ -35,7 +35,7 @@ function SourceLinks({ urls }: { urls: string[] }) {
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center font-mono text-[10.5px] font-medium text-accent hover:underline"
+            className="inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
           >
             {sourceName(url)} <span aria-hidden="true">↗</span>
             <span className="sr-only"> (opens in a new tab)</span>
@@ -126,7 +126,7 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
           {brief.title}
         </h1>
         <p className="mt-4 max-w-[65ch] text-[16px] leading-7 text-muted">{brief.summary}</p>
-        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
           <time dateTime={brief.date}>{formatEditorialDate(brief.date)}</time>
           <span aria-hidden="true">/</span>
           <Link href={`/daily/${brief.date}`} className="inline-flex min-h-11 items-center text-accent hover:underline">
@@ -151,7 +151,7 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
             <li key={story.id} id={story.id} className="scroll-mt-24 py-7 sm:py-8">
               <article className="grid gap-5 lg:grid-cols-[7rem_minmax(0,1fr)] lg:gap-8">
                 <div>
-                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-accent-strong">
+                  <p className="text-[13px] font-medium text-accent-strong">
                     {String(index + 1).padStart(2, "0")} &middot; {categoryLabels[story.category]}
                   </p>
                   <p className="mt-2 text-[12px] leading-5 text-muted">{story.sourceLabel}</p>

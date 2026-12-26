@@ -52,7 +52,7 @@ export default function ProjectsPage() {
                   </p>
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="mt-5 inline-flex min-h-11 items-center font-mono text-[13px] font-medium text-accent hover:underline"
+                    className="mt-5 inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
                     aria-label={`Read the ${project.title} case study`}
                   >
                     Read the case study <span aria-hidden>&nbsp;→</span>

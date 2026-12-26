@@ -40,7 +40,7 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
           <h2 id="handbook-proof-record" className="section-label text-fg">
             Proof record
           </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-positive">
+          <span className="text-[13px] text-positive">
             Reviewed
           </span>
         </div>
@@ -72,13 +72,13 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
           </div>
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Reviewed</dt>
-            <dd className="font-mono text-[11px] text-fg">
+            <dd className="text-[13px] text-fg">
               <time dateTime={entry.reviewedAt.toISOString()}>{isoDate(entry.reviewedAt)}</time>
             </dd>
           </div>
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Updated</dt>
-            <dd className="font-mono text-[11px] text-fg">
+            <dd className="text-[13px] text-fg">
               <time dateTime={entry.updatedAt.toISOString()}>{isoDate(entry.updatedAt)}</time>
             </dd>
           </div>
@@ -106,14 +106,14 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
           <h2 id="handbook-source-ledger" className="section-label text-fg">
             Source ledger
           </h2>
-          <span className="font-mono text-[10.5px] tabular-nums text-muted">
+          <span className="text-[13px] tabular-nums text-muted">
             {entry.sources.length}
           </span>
         </div>
         <ol className="mt-3 divide-y divide-rule border-y border-rule">
           {entry.sources.map((source, index) => (
             <li key={source.url} className="py-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+              <p className="text-[13px] text-muted">
                 Source {String(index + 1).padStart(2, "0")} · {source.publisher}
               </p>
               <a
@@ -124,7 +124,7 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
               >
                 {source.label} <span aria-hidden="true">&nbsp;↗</span>
               </a>
-              <p className="font-mono text-[10px] leading-5 text-muted">
+              <p className="text-[13px] leading-5 text-muted">
                 {source.publishedAt ? `Published ${isoDate(source.publishedAt)} · ` : ""}
                 Accessed {isoDate(source.accessedAt)}
               </p>

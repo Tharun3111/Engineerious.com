@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { AiLabel } from "@/components/Explanation";
+import { TopicTags } from "@/components/TopicTags";
 import type { StoryNote } from "@/lib/reader-feed";
-import { storyTopicLabel } from "@/lib/story-topics";
 import type { StoryView } from "@/lib/stories";
 import { timeAgo } from "@/lib/time";
 
@@ -33,12 +33,12 @@ export function StoryCard({
 }) {
   const several = story.coverage.length > 1;
   return (
-    <article className={`card card-hover relative flex h-full flex-col ${lead ? "p-6 sm:p-7" : "p-5"}`}>
+    <article data-topic={story.topics[0]} className={`card card-hover relative flex h-full flex-col ${lead ? "story-lead p-6 sm:p-9" : "p-5"}`}>
       <Heading
         className={
           lead
-            ? "font-display max-w-[30ch] text-balance text-[22px] font-semibold leading-[1.3] tracking-[-0.025em] sm:text-[28px]"
-            : "text-pretty text-[17px] font-semibold leading-snug tracking-[-0.01em]"
+            ? "font-display max-w-[30ch] text-balance text-[26px] leading-[1.15] sm:text-[36px]"
+            : "font-display text-pretty text-[19px] leading-[1.25]"
         }
       >
         {/* The whole card is the target; the link's own text stays its name. */}
@@ -58,17 +58,11 @@ export function StoryCard({
           {story.excerpt}
         </p>
       )}
-      <div className="mt-auto pt-4 text-[13px] leading-5 text-muted">
-        <p>
+      <div className="mt-auto pt-4">
+        <TopicTags topics={story.topics} />
+        <p className="mt-2.5 text-[14px] leading-5 text-muted">
           {several && <span className="font-semibold text-fg">{story.coverage.length} reports: </span>}
-          {coverageLine(story)}
-        </p>
-        <p className="mt-1 font-mono text-[11px]">
-          <time dateTime={story.firstPublishedAt}>{timeAgo(story.firstPublishedAt)}</time>
-          {story.topics.map((topic) => {
-            const label = storyTopicLabel(topic);
-            return label && <span key={topic}> · {label}</span>;
-          })}
+          {coverageLine(story)}, <time dateTime={story.firstPublishedAt}>{timeAgo(story.firstPublishedAt)}</time>
         </p>
       </div>
     </article>

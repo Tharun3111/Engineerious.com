@@ -62,7 +62,7 @@ export function WritingArchive({ rows, emptyMessage }: { rows: ArchiveRow[]; emp
           options={years.map((y) => ({ value: String(y), label: String(y) }))} />
       </form>
 
-      <div className="flex items-center justify-between gap-4 font-mono text-[12px] text-muted">
+      <div className="flex items-center justify-between gap-4 text-[13px] text-muted">
         <p id={`${id}-count`} role="status" aria-live="polite">
           {results.length} of {rows.length} {rows.length === 1 ? "entry" : "entries"}
         </p>
@@ -76,7 +76,7 @@ export function WritingArchive({ rows, emptyMessage }: { rows: ArchiveRow[]; emp
       <EntryTable posts={view.rows} emptyMessage="Nothing matches those filters. Clear them to see every entry." />
 
       {view.pages > 1 && (
-        <nav aria-label="Archive pages" className="flex items-center justify-between gap-4 font-mono text-[12px]">
+        <nav aria-label="Archive pages" className="flex items-center justify-between gap-4 text-[13px]">
           <button type="button" className="btn btn-secondary btn-sm" disabled={view.page === 1} onClick={() => setPage(view.page - 1)}>
             ← Newer
           </button>

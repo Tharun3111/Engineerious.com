@@ -86,7 +86,7 @@ export default async function OpenSourcePage({ searchParams }: Props) {
                   <p className="break-words text-[14px] text-muted">by {owner}</p>
                   <p className="mb-5 mt-3 line-clamp-4 break-words text-[15px] leading-6">{repo.description}</p>
                   <p className="mt-auto text-[14px] leading-6">
-                    <span className="font-mono font-semibold">{count.format(repo.stars)}</span> stars<Growth repo={repo} />
+                    <span className="font-semibold">{count.format(repo.stars)}</span> stars<Growth repo={repo} />
                   </p>
                   <p className="text-[14px] leading-6 text-muted">{[repo.language, repo.license].filter(Boolean).join(" · ")}</p>
                 </li>

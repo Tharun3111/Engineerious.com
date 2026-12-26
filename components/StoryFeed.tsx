@@ -37,7 +37,7 @@ export function StoryFeed({
       {feed.stories.map((story, index) => {
         const lead = featureFirst && index === 0;
         return (
-          <li key={story.id} className={lead ? "sm:col-span-2 lg:col-span-3" : undefined}>
+          <li key={story.id} className={`rise ${lead ? "sm:col-span-2 lg:col-span-3" : ""}`}>
             <StoryCard story={story} notes={notes?.[story.id]} lead={lead} headingLevel={headingLevel} />
           </li>
         );

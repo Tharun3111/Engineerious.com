@@ -8,6 +8,7 @@ import { contactHref, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/si
 
 const EXPLORE = [
   { href: "/news", label: "News" },
+  { href: "/calendar", label: "Calendar" },
   { href: "/daily", label: "Daily" },
   { href: "/models", label: "Models" },
   { href: "/papers", label: "Papers" },
@@ -100,7 +101,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-rule">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 font-mono text-[10.5px] text-muted sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-[13px] text-muted sm:px-6 lg:px-8">
           <span>© {new Date().getFullYear()} {SITE_NAME}</span>
           <ThemeSelect />
           <span>{SITE_TAGLINE}</span>

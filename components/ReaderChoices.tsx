@@ -8,7 +8,7 @@ import { getRole, ROLES, type RoleSlug } from "@/lib/roles";
 import { STORY_TOPICS, storyTopicLabel, type StoryTopic } from "@/lib/story-topics";
 
 /** Runs a change, and says so when the browser will not keep it. */
-function useChange() {
+export function useChange() {
   const [lost, setLost] = useState(false);
   const change = (next: (reader: Reader) => Reader) => setLost(!updateReader(next));
   const warning = lost && (

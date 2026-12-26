@@ -125,7 +125,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           Reddit <span aria-hidden="true">↗</span>
         </a>
       </div>
-      <p id={statusId} role="status" aria-live="polite" className="mt-2 min-h-5 font-mono text-[10.5px] text-muted">
+      <p id={statusId} role="status" aria-live="polite" className="mt-2 min-h-5 text-[13px] text-muted">
         {status}
       </p>
     </div>

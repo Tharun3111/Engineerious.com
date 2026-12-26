@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { RolePicker } from "@/components/ReaderChoices";
 import { StoryFeed } from "@/components/StoryFeed";
 import { useReader } from "@/components/useReader";
 import { hasPreferences, type Reader } from "@/lib/reader";
@@ -44,7 +43,7 @@ export function ReaderStories({ count, children }: { count: number; children: Re
   const picks = personal && feed !== null && feed !== "failed" ? rankForReader(feed, reader, count) : [];
   const ready = picks.length > 0;
   const status = !personal
-    ? "Choose one and stories that matter to you come first."
+    ? "Choose your role or topics, and stories that matter to you come first."
     : feed === null
       ? "Loading your stories…"
       : ready
@@ -55,18 +54,15 @@ export function ReaderStories({ count, children }: { count: number; children: Re
 
   return (
     <section aria-labelledby="top-stories-title">
-      <h2 id="top-stories-title" className="font-display text-[21px] font-semibold">
+      <h2 id="top-stories-title" className="font-display text-[30px] sm:text-[38px]">
         {ready ? "Top stories for you" : "Top stories"}
       </h2>
-      <div className="mb-6 mt-4">
-        <RolePicker />
-        <p className="mt-2 flex flex-wrap items-center gap-x-3 text-[14.5px] text-muted">
-          <span role="status">{status}</span>
-          <Link href="/you" className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
-            Choose topics
-          </Link>
-        </p>
-      </div>
+      <p className="mb-5 mt-1 flex flex-wrap items-center gap-x-3 text-[15.5px] text-muted">
+        <span role="status">{status}</span>
+        <Link href="/you" className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
+          Choose topics
+        </Link>
+      </p>
       {ready ? (
         <StoryFeed
           feed={{ stories: picks.map(({ story }) => story), hasMore: false, error: null }}

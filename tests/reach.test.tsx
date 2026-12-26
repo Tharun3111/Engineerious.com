@@ -31,7 +31,7 @@ import { escapeXml } from "@/lib/rss";
 import { MAX_RESULTS, searchItems } from "@/lib/search";
 import type { SearchItem } from "@/lib/search-index";
 import { shareCard } from "@/lib/share-card";
-import { isReturnVisit, VISIT_KEY } from "@/lib/visits";
+import { EARLIER_VISIT_KEY, isReturnVisit, lastVisitBefore, VISIT_KEY } from "@/lib/visits";
 
 const feed = async (file: string) => {
   const response = await GET(new Request("https://x.dev"), { params: Promise.resolve({ feed: file }) });
@@ -203,6 +203,20 @@ describe("counting return visits", () => {
     expect([visit(null), visit("2026-12-25"), visit("2026-12-24"), visit("2027-01-01"), visit("junk")]).toEqual([false, false, true, false, false]);
     expect(localStorage.getItem(VISIT_KEY)).toBe("2026-12-25");
     expect(isReturnVisit({ storage: localStorage, optedOut: false }, now)).toBe(false);
+  });
+
+  it("remembers the visit before today, so the calendar can say what was missed", () => {
+    expect(lastVisitBefore(localStorage, "2026-12-25")).toBeNull();
+    visit("2026-12-20");
+    expect([localStorage.getItem(VISIT_KEY), localStorage.getItem(EARLIER_VISIT_KEY)]).toEqual(["2026-12-25", "2026-12-20"]);
+    expect(lastVisitBefore(localStorage, "2026-12-25")).toBe("2026-12-20");
+    // Read before today was recorded.
+    localStorage.setItem(VISIT_KEY, "2026-12-23");
+    expect(lastVisitBefore(localStorage, "2026-12-25")).toBe("2026-12-23");
+    localStorage.setItem(VISIT_KEY, "junk");
+    localStorage.setItem(EARLIER_VISIT_KEY, "2027-01-01");
+    expect(lastVisitBefore(localStorage, "2026-12-25")).toBeNull();
+    expect(lastVisitBefore({ getItem: () => { throw new Error("blocked"); } }, "2026-12-25")).toBeNull();
   });
 
   it("neither counts nor remembers a reader who opted out, or whose storage is blocked", () => {

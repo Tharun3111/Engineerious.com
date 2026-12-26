@@ -123,15 +123,15 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
           <p className="section-label">Publication boundary</p>
           <dl className="mt-3 divide-y divide-rule border-y border-rule">
             <div className="py-3">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.11em] text-muted">Input</dt>
+              <dt className="text-[13px] text-muted">Input</dt>
               <dd className="mt-1 text-[13.5px] leading-5">Approved feed candidate</dd>
             </div>
             <div className="py-3">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.11em] text-muted">Public copy</dt>
+              <dt className="text-[13px] text-muted">Public copy</dt>
               <dd className="mt-1 text-[13.5px] leading-5">Reviewed, source-linked snapshot</dd>
             </div>
             <div className="py-3">
-              <dt className="font-mono text-[10px] uppercase tracking-[0.11em] text-muted">Automation</dt>
+              <dt className="text-[13px] text-muted">Automation</dt>
               <dd className="mt-1 text-[13.5px] leading-5">Cannot publish by itself</dd>
             </div>
           </dl>
@@ -171,7 +171,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                   >
                     {collection.label}
                   </h3>
-                  <p className="mt-1 font-mono text-[10.5px] text-muted">
+                  <p className="mt-1 text-[13px] text-muted">
                     {collection.entries.length} published
                   </p>
                 </div>
@@ -190,7 +190,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                             {entry.summary}
                           </span>
                         </span>
-                        <span className="font-mono text-[10.5px] text-muted sm:text-right">
+                        <span className="text-[13px] text-muted sm:text-right">
                           <time dateTime={entry.updatedAt.toISOString()}>
                             {isoDate(entry.updatedAt)}
                           </time>
@@ -237,7 +237,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                   <span className="text-[14px] leading-6 text-muted">
                     {activity.topic.description}
                   </span>
-                  <span className="font-mono text-[10.5px] text-muted">
+                  <span className="text-[13px] text-muted">
                     {activity.writing.length} writing &middot; {activity.signals.length} signal
                     {activity.signals.length === 1 ? "" : "s"}
                     {activity.handbook.length > 0

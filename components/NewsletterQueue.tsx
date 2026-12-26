@@ -104,7 +104,7 @@ function NewsletterCard({ record }: { record: NewsletterQueueRecord }) {
     <li className="rounded-md border border-rule p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule pb-4">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+          <p className="text-[13px] text-muted">
             Published structured Daily · {record.date}
           </p>
           <h3 className="mt-1 text-[17px] font-semibold leading-snug">{record.dailyTitle}</h3>
@@ -205,7 +205,7 @@ function NewsletterCard({ record }: { record: NewsletterQueueRecord }) {
             </div>
             <div>
               <dt className="font-semibold text-fg">Provider broadcast</dt>
-              <dd className="mt-0.5 break-all font-mono text-muted">
+              <dd className="mt-0.5 break-all text-muted">
                 {record.newsletterBroadcastId ?? "Not created"}
               </dd>
             </div>

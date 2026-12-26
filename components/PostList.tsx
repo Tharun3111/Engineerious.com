@@ -26,7 +26,7 @@ export function PostList({
       <div className="flex items-baseline justify-between gap-4">
         <h2 id={id} className="section-label">{label}</h2>
         {more && (
-          <Link href={more.href} className="font-mono text-[12px]">
+          <Link href={more.href} className="text-[13px]">
             {more.label} →
           </Link>
         )}

@@ -25,7 +25,7 @@ export type AdminStory = { id: number; slug: string; title: string; publisherCou
 
 /** storyScore in SQL, for the admin list. */
 const hotScore = sql`(${stories.rankWeight} - ${POINTS_OFFSET}) / power(greatest(0, extract(epoch from (now() - ${stories.firstPublishedAt})) / 3600) + ${STORY_AGE_OFFSET_HOURS}, ${GRAVITY})`;
-const hasCoverage = sql`exists (select 1 from ${items} where ${items.storyId} = ${stories.id} and ${items.status} <> 'rejected')`;
+export const hasCoverage = sql`exists (select 1 from ${items} where ${items.storyId} = ${stories.id} and ${items.status} <> 'rejected')`;
 
 const recentOnly = () => gte(stories.lastPublishedAt, new Date(Date.now() - VISIBLE_DAYS * 86_400_000));
 

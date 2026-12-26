@@ -59,7 +59,7 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
                   {post.title}
                 </Link>
                 <p className="mt-1.5 text-[13.5px] text-muted">{post.dek}</p>
-                <p className="mt-3 font-mono text-[11.5px] text-muted">
+                <p className="mt-3 text-[13px] text-muted">
                   {isoDate(post.date)} · {post.readingMinutes} min read
                 </p>
               </li>

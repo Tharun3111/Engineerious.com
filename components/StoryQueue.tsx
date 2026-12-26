@@ -43,7 +43,7 @@ export function StoryQueue({ stories, emptyMessage }: { stories: AdminStory[]; e
           <li key={story.id} className="flex flex-wrap items-start gap-3 py-2">
             <div className="min-w-[12rem] flex-1">
               <p className={`text-[14.5px] ${story.hidden ? "text-muted line-through" : ""}`}>{story.title}</p>
-              <p className="font-mono text-[12px] text-muted">
+              <p className="text-[13px] text-muted">
                 {story.publisherCount} {story.publisherCount === 1 ? "publisher" : "publishers"}
                 {story.hidden && " · hidden"}
                 {story.explanation && ` · AI text ${story.explanation}`}

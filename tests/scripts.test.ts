@@ -113,8 +113,8 @@ describe("run-cron", () => {
 
 describe("qa-smoke", () => {
   /** A healthy site: every page answers as expected, with everything any check looks for. */
-  const healthy = '<rss <urlset Sitemap: "entries" "kind":"project" Daily AI news AI news for engineers Which AI model should you use? Compare models AI papers people are voting for How projects are picked only in this browser Reviewed signal Suggest a link for review Privacy, in plain language. data-testid="newsletter-cta" data-feed-state="ok"';
-  const missing = /\/(papers|news|models)\/(1|not-a.*|2612\.99999)$|not-a|\/resources$|not-a-date$/;
+  const healthy = '<rss <urlset Sitemap: "entries" "kind":"project" BEGIN:VCALENDAR The AI news you should not miss AI news in December 2026 Daily AI news AI news for engineers Which AI model should you use? Compare models AI papers people are voting for How projects are picked only in this browser Reviewed signal Suggest a link for review Privacy, in plain language. data-testid="newsletter-cta" data-feed-state="ok"';
+  const missing = /\/(papers|news|models)\/(1|not-a.*|2612\.99999)$|not-a|\/resources$|not-a-date$|\/calendar\/2026-13$/;
   const site = (path: string, init: RequestInit = {}): [number, string] => {
     if (path.startsWith("/api/cron/") || path.startsWith("/admin") || path.startsWith("/api/admin/")) return [401, ""];
     if (init.method === "POST") return [process.env.QA_GATE_CLOSED && path === "/api/submit" ? 404 : 400, ""];

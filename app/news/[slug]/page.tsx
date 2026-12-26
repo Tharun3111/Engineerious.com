@@ -114,7 +114,7 @@ export default async function StoryPage({ params }: Props) {
           <ul aria-label="Topics" className="mt-6 flex flex-wrap gap-2">
             {story.topics.filter(isStoryTopic).map((slug) => (
               <li key={slug}>
-                <Link href={`/news?topic=${slug}`} className="pill pill-accent min-h-11 hover:underline">
+                <Link href={`/news?topic=${slug}`} data-topic={slug} className="topic-tag inline-flex min-h-11 items-center px-4 hover:underline">
                   {storyTopicLabel(slug)}
                 </Link>
               </li>

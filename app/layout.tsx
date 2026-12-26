@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
-import "@fontsource-variable/instrument-sans/wght.css";
-import "@fontsource-variable/martian-mono/wght.css";
+import "@fontsource-variable/schibsted-grotesk/wght.css";
 
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";

@@ -9,7 +9,7 @@ import {
 function Slot({ slot }: { slot: DailyQuickSheetSlot }) {
   return (
     <li className="grid gap-1 py-3.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5">
-      <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-accent-strong">
+      <span className="text-[13px] font-medium text-accent-strong">
         {slot.label}
       </span>
       <div>
@@ -20,7 +20,7 @@ function Slot({ slot }: { slot: DailyQuickSheetSlot }) {
             href={slot.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-1.5 inline-flex min-h-11 items-center font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-accent hover:underline"
+            className="mt-1.5 inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
           >
             Source <span className="sr-only">(opens in a new tab)</span>
           </Link>
@@ -53,7 +53,7 @@ export function DailyQuickSheet({ brief }: { brief: PublishedDailyBrief }) {
             {sheet.label}
           </h2>
         </div>
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted">
+        <p className="text-[13px] text-muted">
           {sheet.storyCount} {sheet.storyCount === 1 ? "story" : "stories"} &middot;{" "}
           {sheet.sourceCount} {sheet.sourceCount === 1 ? "source" : "sources"}
         </p>

@@ -131,14 +131,14 @@ export default async function AdminPage({ searchParams }: Props) {
       <header className="space-y-1.5">
         <p className="eyebrow">Internal</p>
         <h1 className="text-[24px] font-bold tracking-tight">Admin</h1>
-        <p className="font-mono text-[12px] text-muted">
+        <p className="text-[13px] text-muted">
           distribution: manual LinkedIn/X/Instagram copy · llm: {llmConfigured() ? "configured" : "not configured"}
           {" · "}newsletter delivery: {newsletterDeliveryConfigured() ? "configured" : "not configured"}
         </p>
       </header>
 
       {errors.length > 0 && (
-        <p role="alert" className="card p-4 font-mono text-[12.5px]">
+        <p role="alert" className="card p-4 text-[12.5px]">
           {errors[0]}
         </p>
       )}
@@ -146,7 +146,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="card p-5">
         <h2 className="text-[15px] font-semibold">
           Daily Brief editor{" "}
-          <span className="font-mono text-[12px] font-normal text-muted">
+          <span className="text-[13px] font-normal text-muted">
             ({dailyRecords.length})
           </span>
         </h2>
@@ -165,7 +165,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="card p-5">
         <h2 className="text-[15px] font-semibold">
           Newsletter outbox{" "}
-          <span className="font-mono text-[12px] font-normal text-muted">
+          <span className="text-[13px] font-normal text-muted">
             ({newsletterQueue.newsletters.length})
           </span>
         </h2>
@@ -193,7 +193,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="card p-5">
         <h2 className="text-[15px] font-semibold">
           Subscriber delivery repair{" "}
-          <span className="font-mono text-[12px] font-normal text-muted">
+          <span className="text-[13px] font-normal text-muted">
             ({subscriberDelivery.total})
           </span>
         </h2>
@@ -214,7 +214,7 @@ export default async function AdminPage({ searchParams }: Props) {
         <section className="card p-5">
           <h2 className="text-[15px] font-semibold">
             Legacy digest recovery{" "}
-            <span className="font-mono text-[12px] font-normal text-muted">
+            <span className="text-[13px] font-normal text-muted">
               ({digestRows.length})
             </span>
           </h2>
@@ -230,7 +230,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="card p-5">
         <h2 className="text-[15px] font-semibold">
           Repurpose queue{" "}
-          <span className="font-mono text-[12px] font-normal text-muted">
+          <span className="text-[13px] font-normal text-muted">
             ({queue.jobs.length})
           </span>
         </h2>
@@ -242,7 +242,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="card p-5">
         <h2 className="text-[15px] font-semibold">
           Curated AI desk{" "}
-          <span className="font-mono text-[12px] font-normal text-muted">
+          <span className="text-[13px] font-normal text-muted">
             ({curatedAi.items.length})
           </span>
         </h2>
@@ -300,7 +300,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="card p-5">
         <h2 className="text-[15px] font-semibold">
           Ingested items awaiting approval{" "}
-          <span className="font-mono text-[12px] font-normal text-muted">
+          <span className="text-[13px] font-normal text-muted">
             ({pending.items.length})
           </span>
         </h2>
@@ -312,7 +312,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="card p-5">
         <h2 className="text-[15px] font-semibold">
           Community submissions{" "}
-          <span className="font-mono text-[12px] font-normal text-muted">
+          <span className="text-[13px] font-normal text-muted">
             ({subs.submissions.length})
           </span>
         </h2>

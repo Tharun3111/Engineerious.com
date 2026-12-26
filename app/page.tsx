@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AiSignalList } from "@/components/AiSignalList";
 import { readingTime } from "@/components/DailyEdition";
+import { HeroCalendar } from "@/components/HeroCalendar";
 import { EvidenceRail } from "@/components/EvidenceRail";
 import { AiLabel } from "@/components/Explanation";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
@@ -10,6 +11,8 @@ import { PostList } from "@/components/PostList";
 import { ScopeBlock } from "@/components/ScopeBlock";
 import { ReaderStories } from "@/components/ReaderStories";
 import { StoryFeed } from "@/components/StoryFeed";
+import { addDays } from "@/lib/calendar";
+import { getCalendar } from "@/lib/calendar-queries";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { featuredPosts } from "@/lib/content/related";
 import {
@@ -19,13 +22,14 @@ import {
 import { deriveDailyQuickSheet } from "@/lib/daily-brief";
 import { describeIssue, getLatestIssue, type IssueResult } from "@/lib/daily-issues";
 import { getPillar } from "@/lib/pillars";
-import { SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/site";
+import { SITE_TAGLINE } from "@/lib/site";
 import { getStories } from "@/lib/story-queries";
 import { isoDate } from "@/lib/time";
 
 export const revalidate = 300;
 
 const HOME_STORIES = 7;
+const HERO_DAYS = 7;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -80,7 +84,7 @@ export function DailyHomeModule({ result: { issue, error } }: { result: IssueRes
         <p className="eyebrow">Latest Daily Brief</p>
         <span className="pill pill-accent">Human approved</span>
       </div>
-      <p className="mt-4 font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted">
+      <p className="mt-4 text-[13px] text-muted">
         <time dateTime={latest.date}>{latest.date}</time> &middot; {quickSheet.sourceCount}{" "}
         {quickSheet.sourceCount === 1 ? "source" : "sources"}
       </p>
@@ -117,7 +121,7 @@ export function DailyHomeModule({ result: { issue, error } }: { result: IssueRes
 
       <Link
         href={`/daily/${latest.date}`}
-        className="mt-4 inline-flex min-h-11 items-center font-mono text-[12.5px] font-medium text-accent hover:underline"
+        className="mt-4 inline-flex min-h-11 items-center text-[12.5px] font-medium text-accent hover:underline"
       >
         Read the reviewed brief <span aria-hidden="true">&nbsp;&rarr;</span>
       </Link>
@@ -139,7 +143,7 @@ export function AiHomeModule({ result }: { result: CuratedAiQueryResult }) {
         </div>
         <Link
           href="/ai"
-          className="inline-flex min-h-11 items-center font-mono text-[11.5px] font-medium text-accent hover:underline"
+          className="inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
         >
           Open the AI desk <span aria-hidden="true">&nbsp;&rarr;</span>
         </Link>
@@ -150,11 +154,13 @@ export function AiHomeModule({ result }: { result: CuratedAiQueryResult }) {
 }
 
 export default async function HomePage() {
-  const [posts, latestDaily, curatedAi, topStories] = await Promise.all([
+  const today = isoDate(new Date());
+  const [posts, latestDaily, curatedAi, topStories, { calendar }] = await Promise.all([
     getPublishedWritingPosts(),
     getLatestIssue(),
     getCuratedAiSignals({ limit: 3 }),
     getStories({ limit: HOME_STORIES, keepLastGood: true }),
+    getCalendar({ from: addDays(today, 1 - HERO_DAYS), to: today }, today),
   ]);
   // An editorial pick leads when there is one; otherwise the newest entry does.
   const picks = featuredPosts(posts);
@@ -164,21 +170,20 @@ export default async function HomePage() {
   const latestPillar = latest ? getPillar(latest.pillar) : undefined;
 
   return (
-    <div className="space-y-12 py-10 sm:space-y-16 sm:py-14">
-      <section>
-        <h1 className="font-display max-w-[22ch] text-balance text-[30px] font-semibold leading-[1.22] tracking-[-0.035em] sm:text-[40px] lg:text-[44px]">
-          {SITE_TAGLINE}
-        </h1>
-        <p className="mt-5 max-w-[63ch] text-[16px] leading-7 text-muted sm:text-[17px]">
-          {SITE_DESCRIPTION}
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/news" className="btn btn-primary">
-            See all AI news
-          </Link>
-          <Link href="/daily" className="btn btn-secondary">
-            Read the Daily Brief
-          </Link>
+    <div className="space-y-14 pb-10 sm:space-y-20 sm:pb-14">
+      <section className="full-bleed hero-field">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-16 lg:px-8 lg:py-20">
+          <div className="lg:pt-14">
+            <h1 className="font-display max-w-[12ch] text-balance text-[44px] leading-[0.98] sm:text-[68px] lg:text-[80px]">{SITE_TAGLINE}</h1>
+            <p className="mt-6 max-w-[44ch] text-[18px] leading-[1.6] text-field-muted sm:text-[20px]">
+              One story a day that people in your job should know. Miss a week, and catch up in five minutes.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/calendar" className="btn btn-sun">Open the calendar</Link>
+              <Link href="/news" className="btn btn-on-field">See all AI news</Link>
+            </div>
+          </div>
+          {calendar.stories.length > 0 && <HeroCalendar calendar={calendar} />}
         </div>
       </section>
 
@@ -204,7 +209,7 @@ export default async function HomePage() {
             <p className="section-label">{latest?.featured ? "Lead story" : "Latest writing"}</p>
             <h2 id="latest-writing-title" className="sr-only">Latest writing</h2>
           </div>
-          <Link href="/blog" className="font-mono text-[11.5px] font-medium text-accent hover:underline">
+          <Link href="/blog" className="text-[13px] font-medium text-accent hover:underline">
             All writing <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>

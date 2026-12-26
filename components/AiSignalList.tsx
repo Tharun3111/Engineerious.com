@@ -150,7 +150,7 @@ export function AiSignalList({
             >
               <article className="grid gap-4 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-7">
                 <div className="border-l-2 border-accent pl-3 sm:border-l-0 sm:border-r sm:border-rule sm:pl-0 sm:pr-5">
-                  <p className="font-mono text-[9.5px] uppercase tracking-[0.13em] text-muted">
+                  <p className="text-[13px] text-muted">
                     Live rank
                   </p>
                   <p
@@ -159,7 +159,7 @@ export function AiSignalList({
                   >
                     {String(rank).padStart(2, "0")}
                   </p>
-                  <p className="mt-1 font-mono text-[9.5px] tabular-nums text-muted">
+                  <p className="mt-1 text-[13px] tabular-nums text-muted">
                     score {signal.rankScore.toFixed(3)}
                   </p>
                 </div>
@@ -167,12 +167,12 @@ export function AiSignalList({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
                     <span className="pill">{formatCategory(signal.category)}</span>
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-positive">
+                    <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-positive">
                       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-positive" />
                       Reported
                     </span>
                     {sourceRole ? (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+                      <span className="text-[13px] text-muted">
                         {sourceRole === "primary" ? "Primary source" : "Secondary report"}
                       </span>
                     ) : null}
@@ -200,7 +200,7 @@ export function AiSignalList({
                     </p>
                   </div>
 
-                  <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10.5px] text-muted">
+                  <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
                     <span className="break-all">{signal.source}</span>
                     <span aria-hidden="true">&middot;</span>
                     <span>{formatCategory(signal.category)}</span>

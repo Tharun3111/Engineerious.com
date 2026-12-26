@@ -89,7 +89,7 @@ export function PendingItemsQueue({ items }: { items: Item[] }) {
               ) : (
                 <span className="text-[14.5px]">{item.title}</span>
               )}
-              <p className="font-mono text-[12px] text-muted">
+              <p className="text-[13px] text-muted">
                 {item.source} ({safeUrl ? hostname(item.url) : "unsafe/invalid URL"}) · {item.type} ·{" "}
                 {timeAgo(item.publishedAt ?? item.firstSeen)} · score{" "}
                 {item.score.toFixed(3)}
@@ -149,7 +149,7 @@ export function RepurposeQueue({ jobs }: { jobs: RepurposeJob[] }) {
           return (
             <li key={job.id} className="card p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-mono text-[12.5px]">
+                <p className="text-[12.5px]">
                   <span className="text-accent-strong">{job.platform}</span> · {job.postSlug} ·{" "}
                   <span className="text-muted">{job.status}</span>
                 </p>
@@ -158,12 +158,12 @@ export function RepurposeQueue({ jobs }: { jobs: RepurposeJob[] }) {
                     href={safePublishedUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-[12px] text-muted"
+                    className="text-[13px] text-muted"
                   >
                     view post ↗
                   </a>
                 ) : publishedUrl ? (
-                  <span className="font-mono text-[12px] text-muted">
+                  <span className="text-[13px] text-muted">
                     unsafe/invalid published URL
                   </span>
                 ) : null}
@@ -176,7 +176,7 @@ export function RepurposeQueue({ jobs }: { jobs: RepurposeJob[] }) {
                   setDrafts((prev) => ({ ...prev, [job.id]: event.target.value }))
                 }
                 rows={Math.min(16, Math.max(6, value.split("\n").length))}
-                className="field mt-2 font-mono text-[12.5px] leading-relaxed"
+                className="field mt-2 text-[12.5px] leading-relaxed"
               />
 
               {job.error && <p className="mt-1 text-[12.5px] text-accent-strong">{job.error}</p>}
@@ -269,7 +269,7 @@ export function SubmissionsQueue({ submissions }: { submissions: Submission[] })
                 ) : (
                   <span className="text-[14.5px]">{submission.title}</span>
                 )}
-                <p className="font-mono text-[12px] text-muted">
+                <p className="text-[13px] text-muted">
                   {submission.type} · {safeUrl ? hostname(submission.url) : "unsafe/invalid URL"} ·{" "}
                   {timeAgo(submission.createdAt)}
                   {submission.submitterEmail ? ` · ${submission.submitterEmail}` : ""}
@@ -345,7 +345,7 @@ export function DigestQueue({ rows }: { rows: Array<{ digest: Digest; post: Post
             <li key={digest.id} className="card p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-mono text-[12.5px] text-muted">
+                  <p className="text-[12.5px] text-muted">
                     {digest.date} · digest #{digest.id}
                   </p>
                   <p className="text-[15px] font-semibold">{postRow?.title ?? "(no post found)"}</p>
@@ -401,7 +401,7 @@ export function DigestQueue({ rows }: { rows: Array<{ digest: Digest; post: Post
                     </ul>
                   )}
                   {postRow?.relevantTickers && postRow.relevantTickers.length > 0 && (
-                    <p className="field font-mono text-[12.5px]">
+                    <p className="field text-[12.5px]">
                       <span className="font-semibold">Tickers:</span>{" "}
                       {postRow.relevantTickers.join(", ")}
                     </p>

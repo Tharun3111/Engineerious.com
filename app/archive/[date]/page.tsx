@@ -78,7 +78,7 @@ export default async function ArchiveDayPage({ params }: { params: Promise<{ dat
                 )}
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="mt-3 inline-block font-mono text-[12.5px] text-accent-strong hover:underline"
+                  className="mt-3 inline-block text-[12.5px] text-accent-strong hover:underline"
                 >
                   Read the full post → {site}/blog/{post.slug}
                 </Link>
@@ -97,7 +97,7 @@ export default async function ArchiveDayPage({ params }: { params: Promise<{ dat
               <h2 id={`archive-day-${section.type}-heading`} className="section-label">
                 {section.label}
               </h2>
-              <Link href={section.path} className="font-mono text-[12px] text-muted hover:text-accent-strong">
+              <Link href={section.path} className="text-[13px] text-muted hover:text-accent-strong">
                 View all {section.label.toLowerCase()} →
               </Link>
             </div>

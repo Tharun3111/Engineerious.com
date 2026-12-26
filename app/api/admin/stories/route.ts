@@ -33,6 +33,6 @@ export async function POST(request: Request) {
     .returning({ id: stories.id, slug: stories.slug });
   if (!updated) return NextResponse.json({ error: "No such story" }, { status: 404 });
 
-  expireNow([STORY_CACHE_TAG], ["/", "/news", `/news/${updated.slug}`, "/daily", "/rss.xml", "/sitemap.xml"]);
+  expireNow([STORY_CACHE_TAG], ["/", "/news", `/news/${updated.slug}`, "/daily", "/calendar", "/rss.xml", "/sitemap.xml"]);
   return NextResponse.json({ ok: true, id: updated.id, hidden: action === "hide" });
 }

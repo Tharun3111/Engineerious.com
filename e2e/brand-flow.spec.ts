@@ -9,14 +9,14 @@ test("visitor-first public shell has a usable identity, primary navigation, and 
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI, explained for the work you do");
   await expect(page.getByRole("region", { name: "Engineerious evidence standard" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Read the Daily Brief", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the calendar", exact: true })).toBeVisible();
 
   await page.goto("/about");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tharun Chowdary Malepati");
 });
 
 test("shared pages carry the brand, not the author's name", async ({ request }) => {
-  for (const path of ["/", "/news", "/daily", "/ai", "/blog", "/links", "/subscribe", "/projects", "/rss.xml"]) {
+  for (const path of ["/", "/news", "/calendar", "/calendar/feeds/engineer-daily.ics", "/daily", "/ai", "/blog", "/links", "/subscribe", "/projects", "/rss.xml"]) {
     const html = await (await request.get(path)).text();
     expect(html, path).not.toMatch(/tharun|chowdary|malepati/i);
   }
@@ -71,7 +71,7 @@ test("the 320px shell uses an accessible menu without horizontal overflow", asyn
   await menuButton.click();
   const mobileMenu = page.locator("#mobile-primary-menu");
   await expect(mobileMenu).toBeVisible();
-  for (const label of ["News", "Daily", "Models", "Writing", "For you", "About", "Subscribe"]) {
+  for (const label of ["News", "Calendar", "Daily", "Models", "Writing", "For you", "Subscribe"]) {
     await expect(mobileMenu.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 
@@ -155,7 +155,7 @@ test("public search navigates across content kinds and restores keyboard focus",
   await expect(await openSearch(page)).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("visible");
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).toBe("visible");
 });
 
 test("unknown topic slugs receive a literal non-indexable 404", async ({ request }) => {

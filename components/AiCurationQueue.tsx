@@ -71,7 +71,7 @@ function CurationCard({ item }: { item: CuratedAiAdminRecord }) {
     <li id={`curation-${item.id}`} className="rounded-md border border-rule p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-muted">
+          <p className="text-[13px] text-muted">
             {item.type} · item #{item.id} · score {item.score.toFixed(3)}
           </p>
           {safeUrl ? (
@@ -88,7 +88,7 @@ function CurationCard({ item }: { item: CuratedAiAdminRecord }) {
               {item.title}
             </span>
           )}
-          <p className="mt-0.5 font-mono text-[11.5px] text-muted">
+          <p className="mt-0.5 text-[13px] text-muted">
             {item.source} · {safeUrl ? hostname(item.url) : "unsafe/invalid URL"}
           </p>
         </div>
@@ -119,7 +119,7 @@ function CurationCard({ item }: { item: CuratedAiAdminRecord }) {
               <p>
                 <span className="font-semibold">Why it matters:</span> {item.signal.whyItMatters}
               </p>
-              <p className="font-mono text-[11.5px] text-muted">
+              <p className="text-[13px] text-muted">
                 {label(item.signal.category)} · topics: {item.signal.topicSlugs.join(", ") || "none"}
                 {" · "}published by {item.signal.curatedBy}
               </p>

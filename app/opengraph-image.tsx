@@ -1,101 +1,11 @@
-import { ImageResponse } from "next/og";
-
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { shareCard, SHARE_CARD_SIZE } from "@/lib/share-card";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const alt = `${SITE_NAME}: ${SITE_TAGLINE}`;
-export const size = { width: 1200, height: 630 };
+export const size = SHARE_CARD_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "64px 70px",
-          background: "#f7f8fa",
-          color: "#0f1729",
-          fontFamily: "system-ui, sans-serif",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            borderBottom: "1px solid #cfd5df",
-            paddingBottom: 24,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div style={{ display: "flex", position: "relative", width: 52, height: 52 }}>
-              <div
-                style={{
-                  display: "flex",
-                  width: 48,
-                  height: 48,
-                  border: "6px solid #0f1729",
-                  borderRadius: 999,
-                  background: "#ffffff",
-                }}
-              />
-              <div
-                style={{
-                  display: "flex",
-                  position: "absolute",
-                  right: 0,
-                  top: 0,
-                  width: 15,
-                  height: 15,
-                  border: "3px solid #f7f8fa",
-                  background: "#0b57d0",
-                }}
-              />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <div style={{ display: "flex", fontFamily: "monospace", fontSize: 25, fontWeight: 700, letterSpacing: -1 }}>
-                {SITE_NAME}
-              </div>
-              <div style={{ display: "flex", marginTop: 4, fontFamily: "monospace", fontSize: 13, letterSpacing: 1.4, color: "#4a5468" }}>
-                AI NEWS / MODELS / RESEARCH
-              </div>
-            </div>
-          </div>
-          <div style={{ display: "flex", fontFamily: "monospace", fontSize: 14, color: "#4a5468" }}>
-            ORIGINAL SOURCES LINKED
-          </div>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ display: "flex", fontFamily: "monospace", fontSize: 51, fontWeight: 700, lineHeight: 1.13, letterSpacing: -2.1, maxWidth: 1050 }}>
-            {SITE_TAGLINE}
-          </div>
-          <div style={{ display: "flex", fontSize: 25, lineHeight: 1.45, color: "#4a5468", maxWidth: 920 }}>
-            {SITE_DESCRIPTION}
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            borderTop: "1px solid #cfd5df",
-            paddingTop: 22,
-            fontFamily: "monospace",
-            fontSize: 15,
-          }}
-        >
-          <div style={{ display: "flex", color: "#0f1729" }}>READ / COMPARE / DECIDE</div>
-          <div style={{ display: "flex", color: "#0b57d0" }}>engineerious.com</div>
-        </div>
-      </div>
-    ),
-    { ...size },
-  );
+  return shareCard({ badge: "AI news", kicker: "For engineers, tech leads, managers and the curious", title: SITE_TAGLINE, foot: "One story a day you should know" });
 }

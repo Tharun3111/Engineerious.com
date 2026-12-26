@@ -10,7 +10,7 @@ export function PaperList({ papers, headingLevel: Heading = "h3" }: { papers: Pa
       {papers.map((paper) => (
         <li key={paper.id} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-4 py-6 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-6">
           <p className="pt-0.5 text-center">
-            <span className="block font-mono text-[18px] font-semibold leading-7">{paper.votes}</span>
+            <span className="block text-[18px] font-semibold leading-7">{paper.votes}</span>
             <span className="block text-[13px] text-muted">{paper.votes === 1 ? "vote" : "votes"}</span>
           </p>
           <div>

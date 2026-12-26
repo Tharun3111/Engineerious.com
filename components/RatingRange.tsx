@@ -18,8 +18,8 @@ export function RatingRange({ rating, scale }: { rating: Rating | null; scale: S
   return (
     <span className="block">
       <span className="flex items-baseline gap-2">
-        <span className="font-mono text-[14px] font-medium">{rating.rating}</span>
-        <span className="font-mono text-[11.5px] text-muted">
+        <span className="text-[14px] font-medium">{rating.rating}</span>
+        <span className="text-[13px] text-muted">
           <span className="sr-only">likely between </span>
           {rating.lower}–{rating.upper}
         </span>

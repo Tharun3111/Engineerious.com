@@ -122,7 +122,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
       <JsonLd data={topicBreadcrumbJsonLd(topic)} />
       <header className="border-b border-fg pb-9">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.09em] text-muted">
+          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
             <li>
               <Link href="/ai" className="inline-flex min-h-11 items-center text-accent hover:underline">
                 AI desk
@@ -168,7 +168,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
             {activity.latestActivityAt ? (
               <div className="flex items-baseline justify-between gap-4 py-3">
                 <dt className="section-label">Latest activity</dt>
-                <dd className="font-mono text-[10.5px] text-muted">
+                <dd className="text-[13px] text-muted">
                   <time dateTime={activity.latestActivityAt.toISOString()}>
                     {isoDate(activity.latestActivityAt)}
                   </time>
@@ -193,7 +193,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
             {startHere.map((post) => (
               <li key={post.slug}>
                 <Link href={`/blog/${post.slug}`} className="block py-5 hover:text-accent">
-                  <p className="font-mono text-[10.5px] text-muted">
+                  <p className="text-[13px] text-muted">
                     <time dateTime={post.date.toISOString()}>{isoDate(post.date)}</time>
                     {" · "}{post.readingMinutes} min read
                   </p>
@@ -226,7 +226,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
                   href={`/ai/${entry.routeKind}/${entry.slug}`}
                   className="grid gap-2 py-5 hover:text-accent sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6"
                 >
-                  <p className="font-mono text-[10.5px] text-muted">
+                  <p className="text-[13px] text-muted">
                     <time dateTime={entry.updatedAt.toISOString()}>{isoDate(entry.updatedAt)}</time>
                     <span className="mt-1 block">{entry.readingMinutes} min read</span>
                   </p>
@@ -265,7 +265,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
                   href={`/blog/${post.slug}`}
                   className="grid gap-2 py-5 hover:text-accent sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6"
                 >
-                  <p className="font-mono text-[10.5px] text-muted">
+                  <p className="text-[13px] text-muted">
                     <time dateTime={post.date.toISOString()}>{isoDate(post.date)}</time>
                     <span className="mt-1 block">{post.readingMinutes} min read</span>
                   </p>

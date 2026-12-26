@@ -15,7 +15,7 @@ import { GET } from "@/app/api/reader-feed/route";
 import RolePage, { dynamicParams, generateMetadata, generateStaticParams } from "@/app/for/[role]/page";
 import YouPage, { metadata as youMetadata } from "@/app/you/page";
 import { AudienceNotes } from "@/components/AudienceNotes";
-import { FollowTopic, RoleToggle, SaveStory } from "@/components/ReaderChoices";
+import { FollowTopic, RolePicker, RoleToggle, SaveStory } from "@/components/ReaderChoices";
 import { ReaderStories } from "@/components/ReaderStories";
 import { NEW_READER, READER_KEY, readReader, updateReader, type Reader } from "@/lib/reader";
 
@@ -31,7 +31,7 @@ const FEED: ReaderFeed = {
 const choose = (change: Partial<Reader>) => act(() => void updateReader(() => ({ ...NEW_READER, ...change })));
 const button = (name: string) => screen.getByRole("button", { name });
 const headlines = () => screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
-const home = () => render(<ReaderStories count={2}><p>Same for everyone</p></ReaderStories>);
+const home = () => render(<><RolePicker /><ReaderStories count={2}><p>Same for everyone</p></ReaderStories></>);
 
 beforeEach(() => {
   updateReader(() => NEW_READER);
@@ -50,7 +50,7 @@ describe("home page stories", () => {
   it("shows everyone the same page, and asks for nothing, until a choice is made", () => {
     home();
     expect(screen.getByText("Same for everyone")).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toContain("Choose one");
+    expect(screen.getByRole("status").textContent).toContain("Choose your role or topics");
     expect(m.fetch).not.toHaveBeenCalled();
   });
 

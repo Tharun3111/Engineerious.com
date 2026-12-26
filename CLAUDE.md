@@ -6,8 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Engineerious: a Next.js 16 (App Router) site that ranks AI news/model/open-source items with the
 Hacker News formula and publishes engineering writing, backed by Postgres
-(Neon in prod, node-postgres locally) via Drizzle, deployed on Vercel. The UI uses
-Instrument Sans with restrained Martian Mono display/utility text and a blue/navy palette.
+(Neon in prod, node-postgres locally) via Drizzle, deployed on Vercel. The UI uses Schibsted
+Grotesk for everything, ultramarine with a yellow accent, and one fixed colour per topic
+(`data-topic` in `app/globals.css`); `tests/palette.test.ts` holds every pair to WCAG AA.
 
 **Brand rule**: shared surfaces carry the Engineerious name only. The author's name appears on
 `/about` and on work they personally sign or review (`AUTHOR_NAME` / `bylineFor` in `lib/site.ts`).
@@ -97,6 +98,15 @@ item resurfacing as new.
 live feeds) → upsert into `stories` plus `items.story_id`. Slugs are permanent: never regenerate one.
 Story rank is computed at read time in `lib/story-queries.ts` with the shared `GRAVITY`; nothing is
 stored to go stale. `items.status = 'approved'` is not required for news stories, only not rejected.
+
+### Calendar at `/calendar`
+
+`lib/calendar.ts` picks each day's stories for each role (pure, shared with the browser);
+`lib/calendar-queries.ts` reads them. One page serves every role: the role is applied in the browser
+and the open day lives after `#`, so neither is sent. `/calendar/feeds/<role>-<daily|weekly>.ics`
+(`lib/calendar-feeds.ts`, `lib/ics.ts`) is what calendar apps subscribe to: never rename a file or
+change how a `UID` is built, and answer 503 rather than an empty calendar when the database is down,
+or readers lose their entries. `components/DaySheet.tsx` is the tear-off sheet on the home page.
 
 ### Models at `/models`
 

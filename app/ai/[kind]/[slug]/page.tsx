@@ -131,7 +131,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
 
       <header className="border-b border-fg pb-9 sm:pb-11">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.09em] text-muted">
+          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
             <li>
               <Link href="/ai" className="inline-flex min-h-11 items-center text-accent hover:underline">
                 AI desk
@@ -158,7 +158,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
           <BrandMark />
           <p className="text-[13px] font-semibold">{AUTHOR_NAME}</p>
           <span aria-hidden="true" className="text-rule-strong">·</span>
-          <p className="font-mono text-[10.5px] text-muted">
+          <p className="text-[13px] text-muted">
             Published <time dateTime={entry.publishedAt.toISOString()}>{isoDate(entry.publishedAt)}</time>
             {" · "}{entry.readingMinutes} min read
           </p>
@@ -195,7 +195,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
           </section>
 
           {entry.tags.length > 0 ? (
-            <p className="mt-7 font-mono text-[11px] leading-6 text-muted">
+            <p className="mt-7 text-[13px] leading-6 text-muted">
               {entry.tags.map((tag) => `#${tag}`).join(" ")}
             </p>
           ) : null}
@@ -218,7 +218,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
       <footer className="border-t-2 border-fg pt-6">
         <Link
           href="/ai"
-          className="inline-flex min-h-11 items-center font-mono text-[12px] font-medium text-accent hover:underline"
+          className="inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
         >
           <span aria-hidden="true">←&nbsp;</span> Back to the AI desk
         </Link>

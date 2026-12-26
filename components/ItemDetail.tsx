@@ -38,14 +38,14 @@ export async function ItemDetail({ id, expectedType }: { id: string; expectedTyp
 
   return (
     <article className="space-y-6 py-8">
-      <p className="font-mono text-[12px] text-muted">
+      <p className="text-[13px] text-muted">
         <Link href={section.path} className="hover:text-fg">{section.label}</Link> / #{item.id}
       </p>
 
       <div>
         <span className="pill">{section.label}</span>
         <h1 className="mt-2 text-[24px] font-bold leading-snug tracking-tight">{item.title}</h1>
-        <p className="mt-1.5 font-mono text-[12px] text-muted">
+        <p className="mt-1.5 text-[13px] text-muted">
           {item.source}
           {item.author ? ` · ${item.author}` : ""} ·{" "}
           {timeAgo(item.publishedAt ?? item.firstSeen)}
@@ -57,7 +57,7 @@ export async function ItemDetail({ id, expectedType }: { id: string; expectedTyp
 
       {item.aiNote && (
         <p className="card max-w-[68ch] p-4 text-[14px]">
-          <span className="mr-1.5 font-mono text-[11px] uppercase tracking-wide text-accent-strong">
+          <span className="mr-1.5 text-[13px] text-accent-strong">
             AI-generated note
           </span>
           {item.aiNote}
@@ -86,7 +86,7 @@ export async function ItemDetail({ id, expectedType }: { id: string; expectedTyp
 
       <section className="card p-5">
         <h2 className="section-label">Source and ranking details</h2>
-        <dl className="mt-2 grid grid-cols-[10rem_1fr] gap-y-1 font-mono text-[12.5px]">
+        <dl className="mt-2 grid grid-cols-[10rem_1fr] gap-y-1 text-[12.5px]">
           <dt className="text-muted">Source adapter</dt>
           <dd>{item.sourceSlug}</dd>
           <dt className="text-muted">Source weight</dt>

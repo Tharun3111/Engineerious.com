@@ -55,6 +55,18 @@ export async function getExplanation(story: StoryView): Promise<ExplanationView 
   }
 }
 
+/** The explanations for these stories, by story id, without any that may not be shown. */
+export async function readExplanations(shown: readonly StoryView[]): Promise<Map<number, ExplanationView>> {
+  if (shown.length === 0) return new Map();
+  const stored = await readStored(inArray(stories.id, shown.map(({ id }) => id)));
+  return new Map(
+    shown.flatMap((story) => {
+      const explanation = view(stored.find(({ storyId }) => storyId === story.id), story);
+      return explanation ? [[story.id, explanation] as const] : [];
+    }),
+  );
+}
+
 async function readEdition(date: string): Promise<Edition | null> {
   const [row] = await getDb().select().from(dailyEditions).where(eq(dailyEditions.date, date));
   if (!row) return null;

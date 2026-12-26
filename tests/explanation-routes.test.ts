@@ -95,7 +95,7 @@ describe("admin control of AI text", () => {
   it.each([["hide", true], ["restore", false]] as const)("%s takes effect at once", async (action, hidden) => {
     expect((await admin(post({ action, storyId: 4 }))).status).toBe(200);
     expect(m.set.mock.calls[0][0].hiddenAt instanceof Date).toBe(hidden);
-    expect(m.expire).toHaveBeenCalledWith(["stories", "papers"], ["/", "/daily", "/sitemap.xml"]);
+    expect(m.expire).toHaveBeenCalledWith(["stories", "papers"], ["/", "/daily", "/calendar", "/sitemap.xml"]);
   });
 
   it("switches every explanation off", async () => {

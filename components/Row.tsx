@@ -24,13 +24,13 @@ export function Row({ item, rank }: { item: Item; rank: number }) {
 
   return (
     <li className="card card-hover flex gap-3 p-4">
-      <span aria-hidden className="w-6 shrink-0 pt-0.5 text-right font-mono text-[13px] tabular-nums text-muted">
+      <span aria-hidden className="w-6 shrink-0 pt-0.5 text-right text-[13px] tabular-nums text-muted">
         {rank}
       </span>
 
       <div className="min-w-0 flex-1">
         {isPrimarySource && (
-          <p className="mb-1.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-wide text-positive">
+          <p className="mb-1.5 inline-flex items-center gap-1 text-[13px] font-semibold text-positive">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-positive" />
             Primary source
           </p>
@@ -48,7 +48,7 @@ export function Row({ item, rank }: { item: Item; rank: number }) {
 
         {item.aiNote && (
           <p className="mt-1 text-[13.5px] text-muted">
-            <span className="mr-1 font-mono text-[11px] uppercase tracking-wide text-accent-strong">
+            <span className="mr-1 text-[13px] text-accent-strong">
               AI-generated context
             </span>
             {item.aiNote}
@@ -59,7 +59,7 @@ export function Row({ item, rank }: { item: Item; rank: number }) {
           <p className="mt-1 line-clamp-2 text-[13.5px] text-muted">{item.summary}</p>
         )}
 
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[12px] text-muted">
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted">
           {host && (
             <>
               <span className="text-fg/70">{host}</span>

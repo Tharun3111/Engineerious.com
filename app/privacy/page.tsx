@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         <p className="mt-4 max-w-[64ch] text-[16px] leading-7 text-muted">
           Engineerious measures which public pages are useful and keeps the private editorial desk out of analytics. It does not run advertising or behavior-tracking profiles.
         </p>
-        <p className="mt-5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-muted">
+        <p className="mt-5 text-[13px] text-muted">
           Effective <time dateTime="2026-12-25">December 25, 2026</time>
         </p>
       </header>
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
             The integration accepts pageviews only. Engineerious sends no custom analytics events, search text, newsletter addresses, or account identifiers to analytics.
           </p>
           <p className="mt-3 text-[15.5px] leading-7 text-muted">
-            To learn whether people come back, your browser stores the date of your last visit. On a later day it sends one extra pageview, <code className="font-mono text-[13px] text-fg">/-/returning</code>, at most once a day. The date itself stays in your browser, and the count does not say who you are or what you read. It is not sent if your browser asks sites not to track you.
+            To learn whether people come back, your browser stores the dates of your last two visits. On a later day it sends one extra pageview, <code className="font-mono text-[13px] text-fg">/-/returning</code>, at most once a day. The dates stay in your browser, where the <Link className="text-accent underline underline-offset-2" href="/calendar">calendar</Link> also uses them to show what you missed. The count does not say who you are or what you read. It is not sent if your browser asks sites not to track you.
           </p>
         </section>
 
