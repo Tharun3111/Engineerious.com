@@ -27,7 +27,7 @@ its own success message), then redeploy.
 2. `/api/cron/edition` runs at 10:00 UTC, after the news cron. Vercel's free plan may start a job up
    to an hour late, so keep two hours between them. Its response says how many explanations were
    written, rejected, or left waiting, and why. A 502 means the key, credit, or model name is wrong.
-3. `EXPLAIN_DAILY_BUDGET_USD` caps spending per UTC day (default 0.50). `0` turns explanations off.
+3. `EXPLAIN_DAILY_BUDGET_USD` caps spending per UTC day (default 0.15). `0` turns explanations off.
 4. In `/admin`: hide the AI text on one story, turn all AI text off, and close readers' reports.
    Hiding a story also removes it from past editions. All of these take effect at once.
 5. Reports need `MUTATION_RATE_LIMIT_SECRET`. Without it the form fails closed and points readers

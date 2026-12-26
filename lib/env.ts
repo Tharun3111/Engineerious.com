@@ -4,7 +4,7 @@
  * configured. Callers use `requireEnv` at the point of use instead.
  */
 
-const DEFAULT_DAILY_BUDGET_USD = 0.5;
+const DEFAULT_DAILY_BUDGET_USD = 0.15;
 
 /** A typo must not remove the cap, so anything unreadable falls back to the default. */
 export function dailyBudget(value: string | undefined): number {
@@ -53,18 +53,19 @@ export const env = {
 
   openaiApiKey: process.env.OPENAI_API_KEY,
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
-  /** RESEARCH stage model — large-input synthesis, doesn't need the top tier. */
-  llmModel: process.env.LLM_MODEL ?? "claude-sonnet-5",
+  /** RESEARCH stage of the private daily draft. */
+  llmModel: process.env.LLM_MODEL ?? "claude-haiku-5-5",
   /**
-   * WRITE + REVIEW stage model — the published deliverable and its safety check.
-   * Sonnet 5, not Opus: "cheapest as best" was the original brief, and two Opus
-   * calls a day was real, avoidable cost for a solo-operator site with no revenue.
-   * Override via LLM_MODEL_PREMIUM if quality ever demands the top tier back.
+   * WRITE and REVIEW stages. A person edits these drafts before anything is published,
+   * so the cheapest current model is enough. Set LLM_MODEL_PREMIUM to raise it.
    */
-  llmModelPremium: process.env.LLM_MODEL_PREMIUM ?? "claude-sonnet-5",
+  llmModelPremium: process.env.LLM_MODEL_PREMIUM ?? "claude-haiku-5-5",
 
-  /** Writes the explanations on news stories. See lib/explain.ts. */
-  explainModel: process.env.EXPLAIN_MODEL ?? "claude-sonnet-5-6",
+  /**
+   * Writes the explanations on news stories. See lib/explain.ts. Tested on 12 real
+   * stories on 2026-12-25: a thirteenth of Sonnet's cost, with 8 accepted against 9.
+   */
+  explainModel: process.env.EXPLAIN_MODEL ?? "claude-haiku-5-5",
   /** The most explanations may cost per UTC day, in dollars. 0 turns them off. */
   explainDailyBudgetUsd: dailyBudget(process.env.EXPLAIN_DAILY_BUDGET_USD),
 

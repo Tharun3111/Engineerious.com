@@ -7,6 +7,8 @@ import { draftSchema, type ReportInput } from "@/lib/explain-rules";
 
 const MAX_OUTPUT_TOKENS = 4_000;
 const TIMEOUT_MS = 60_000;
+/** On Haiku, low effort gave up on more stories and high wrote no better for half as much again. */
+const EFFORT = "medium";
 
 /** Dollars per million tokens. An unlisted model is charged at the highest rate, so the cap still holds. */
 const PRICES: Record<string, { input: number; output: number }> = {
@@ -40,6 +42,7 @@ Accuracy rules. A program checks these and discards the draft if one is broken:
 - Plain text: no links, markdown or HTML.
 - Do not write as "I" or "we", and do not say the text was reviewed, verified or tested.
 - Readers cannot see this JSON. Never mention "the feed text", "the reports provided" or similar. Name the publisher instead.
+- Every sentence must be about this story. Leave out advice that would be just as true without it, such as "check the price before you subscribe".
 - Mention what the reports leave out only when it changes what a reader should do.
 - When reports disagree or something is unconfirmed, say that.
 - Describe allegations about people or companies as allegations, with their source.`;
@@ -81,7 +84,7 @@ export async function callModel(system: string, prompt: string, schema: z.ZodTyp
       max_tokens: MAX_OUTPUT_TOKENS,
       system,
       messages: [{ role: "user", content: withFeedback(prompt, rejected) }],
-      output_config: { effort: "low", format: zodOutputFormat(schema) },
+      output_config: { effort: EFFORT, format: zodOutputFormat(schema) },
     });
   } catch (error) {
     if (error instanceof Anthropic.APIError && [400, 401, 402, 403, 404].includes(error.status as number)) {

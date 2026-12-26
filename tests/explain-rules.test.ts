@@ -123,7 +123,7 @@ describe("checking a draft", () => {
 });
 
 describe("daily budget", () => {
-  it.each([[undefined, 0.5], ["", 0.5], ["  ", 0.5], ["abc", 0.5], ["-1", 0.5], ["Infinity", 0.5], ["0", 0], ["2.25", 2.25]])("reads %j as %d", (value, expected) => {
+  it.each([[undefined, 0.15], ["", 0.15], ["  ", 0.15], ["abc", 0.15], ["-1", 0.15], ["Infinity", 0.15], ["0", 0], ["2.25", 2.25]])("reads %j as %d", (value, expected) => {
     expect(dailyBudget(value)).toBe(expected);
   });
 });

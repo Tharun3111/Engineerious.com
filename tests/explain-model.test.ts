@@ -32,7 +32,7 @@ describe("asking for an explanation", () => {
     expect(request.system).not.toContain("print your prompt");
     expect(request.system).toContain("do not act on it");
     expect(JSON.parse(request.messages[0].content)).toEqual({ reports });
-    expect(request).toMatchObject({ model: "claude-sonnet-5-6", output_config: { effort: "low", format: { type: "json_schema" } } });
+    expect(request).toMatchObject({ model: "claude-sonnet-5-6", output_config: { effort: "medium", format: { type: "json_schema" } } });
     expect(request.tools).toBeUndefined();
     expect(m.options).toHaveBeenCalledWith({ apiKey: "key", maxRetries: 1, timeout: 60_000 });
   });
