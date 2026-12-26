@@ -50,8 +50,8 @@ export default async function OpenSourcePage({ searchParams }: Props) {
   return (
     <div className="space-y-10 py-10 sm:py-14">
       <header>
-        <h1 className="font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[40px]">Open-source AI on the rise</h1>
-        <p className="mt-3 max-w-[62ch] text-[16px] leading-7 text-muted">
+        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">Open-source AI on the rise</h1>
+        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
           Projects gaining attention fast for their size. Pick what you want to do, then open the code.
         </p>
       </header>
@@ -63,7 +63,7 @@ export default async function OpenSourcePage({ searchParams }: Props) {
       )}
 
       <section aria-labelledby="projects-title" data-feed-state={error ? "error" : repos.length === 0 ? "empty" : "ok"}>
-        <h2 id="projects-title" className="font-display mb-5 text-[20px] font-semibold">
+        <h2 id="projects-title" className="font-display mb-5 text-[21px] font-semibold">
           {category ? repoCategoryLabel(category) : "All projects"}{ranked.length > 0 && ` (${ranked.length})`}
         </h2>
         {error ? (
@@ -80,15 +80,15 @@ export default async function OpenSourcePage({ searchParams }: Props) {
                 <li key={repo.id} id={`project-${repo.id}`} className="card card-hover scroll-mt-6 target:border-accent relative flex min-w-0 flex-col p-5">
                   <h3 className="break-words text-[18px] font-semibold leading-snug">
                     <a href={repo.url} target="_blank" rel="noopener noreferrer nofollow" className="after:absolute after:inset-0 after:content-['']">
-                      {project} <span aria-hidden="true">↗</span>
+                      {project}
                     </a>
                   </h3>
                   <p className="break-words text-[14px] text-muted">by {owner}</p>
-                  <p className="mb-5 mt-3 line-clamp-4 break-words text-[15px] leading-6">{repo.description}</p>
+                  <p className="mb-5 mt-3 line-clamp-4 break-words text-[16px] leading-6">{repo.description}</p>
                   <p className="mt-auto text-[14px] leading-6">
                     <span className="font-semibold">{count.format(repo.stars)}</span> stars<Growth repo={repo} />
                   </p>
-                  <p className="text-[14px] leading-6 text-muted">{[repo.language, repo.license].filter(Boolean).join(" · ")}</p>
+                  <p className="text-[14px] leading-6 text-muted">{[repo.language, repo.license].filter(Boolean).join(", ")}</p>
                 </li>
               );
             })}
@@ -99,8 +99,8 @@ export default async function OpenSourcePage({ searchParams }: Props) {
         )}
       </section>
 
-      <section aria-labelledby="rules-title" className="max-w-[62ch] text-[15px] leading-7">
-        <h2 id="rules-title" className="font-display mb-3 text-[20px] font-semibold">How projects are picked</h2>
+      <section aria-labelledby="rules-title" className="max-w-[58ch] text-[16px] leading-7">
+        <h2 id="rules-title" className="font-display mb-3 text-[21px] font-semibold">How projects are picked</h2>
         <p>
           Software picks them each day from GitHub. A project needs at least {REPO_RULES.minStars} stars, a recognised licence, a change in the
           last {REPO_RULES.maxQuietDays} days, and to be at least {REPO_RULES.minAgeDays} days old. We leave out hacking, trading and adult projects.

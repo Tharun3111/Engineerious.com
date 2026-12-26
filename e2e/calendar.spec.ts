@@ -18,7 +18,7 @@ test("a reader opens a day, shares it, and moves between days", async ({ page })
   await expect(days.first()).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/\/calendar#\d{4}-\d{2}-\d{2}$/);
   const shared = page.url();
-  await page.getByRole("button", { name: "Day after →" }).click();
+  await page.getByRole("button", { name: "Day after" }).click();
   await expect(days.first()).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator(".sheet-tear")).toHaveCount(0);
 

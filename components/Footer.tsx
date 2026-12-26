@@ -34,11 +34,11 @@ export function Footer() {
         <div className="max-w-md">
           <Link href="/" aria-label="Engineerious home" className="inline-flex items-center gap-3">
             <BrandMark size="lg" />
-            <span className="font-display text-[15px] font-semibold tracking-[-0.03em] text-fg">
+            <span className="font-display text-[16px] font-semibold tracking-[-0.03em] text-fg">
               {SITE_NAME}
             </span>
           </Link>
-          <p className="mt-4 text-[14.5px] leading-6 text-muted">
+          <p className="mt-4 text-[14px] leading-6 text-muted">
             {SITE_DESCRIPTION}
           </p>
         </div>
@@ -48,7 +48,7 @@ export function Footer() {
           <ul className="mt-2 grid grid-cols-2 gap-x-4 md:grid-cols-1">
             {EXPLORE.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+                <Link href={item.href} className="inline-flex min-h-11 items-center text-[14px] text-muted hover:text-accent">
                   {item.label}
                 </Link>
               </li>
@@ -61,13 +61,13 @@ export function Footer() {
           <ul className="mt-2 grid grid-cols-2 gap-x-4 md:grid-cols-1">
             {ROLES.map(({ slug, readers }) => (
               <li key={slug}>
-                <Link href={`/for/${slug}`} className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+                <Link href={`/for/${slug}`} className="inline-flex min-h-11 items-center text-[14px] text-muted hover:text-accent">
                   {readers.charAt(0).toUpperCase() + readers.slice(1)}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/you" className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+              <Link href="/you" className="inline-flex min-h-11 items-center text-[14px] text-muted hover:text-accent">
                 You
               </Link>
             </li>
@@ -79,19 +79,19 @@ export function Footer() {
           <ul className="mt-2">
             {LEGAL.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+                <Link href={item.href} className="inline-flex min-h-11 items-center text-[14px] text-muted hover:text-accent">
                   {item.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/rss.xml" className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+              <Link href="/rss.xml" className="inline-flex min-h-11 items-center text-[14px] text-muted hover:text-accent">
                 RSS feed
               </Link>
             </li>
             {contact && (
               <li>
-                <a href={contact} className="inline-flex min-h-11 items-center text-[13.5px] text-muted hover:text-accent">
+                <a href={contact} className="inline-flex min-h-11 items-center text-[14px] text-muted hover:text-accent">
                   Contact
                 </a>
               </li>
@@ -101,7 +101,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-rule">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-[13px] text-muted sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-[14px] text-muted sm:px-6 lg:px-8">
           <span>© {new Date().getFullYear()} {SITE_NAME}</span>
           <ThemeSelect />
           <span>{SITE_TAGLINE}</span>

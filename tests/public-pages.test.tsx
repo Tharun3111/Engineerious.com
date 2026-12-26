@@ -151,7 +151,6 @@ describe("home", () => {
       post({ slug: "pick-2", title: "Picked too", featured: true, date: new Date("2026-01-01") }),
     ];
     const html = renderToStaticMarkup(await HomePage());
-    expect(html).toContain("Lead story");
     expect(html).toContain("Start here");
     expect(html.match(/href="\/blog\/pick"/g)).toHaveLength(1);
   });
@@ -193,7 +192,7 @@ describe("blog", () => {
     expect(html).toContain('id="what-broke"');
     expect(html).toContain('href="/blog/newer"');
     expect(html).toContain('href="/blog/older"');
-    expect(html).toContain("mastodon ↗");
+    expect(html).toContain("mastodon");
     expect(html).toContain('"@type":"Person"');
   });
 
@@ -302,7 +301,7 @@ describe("daily", () => {
     expect(html).toContain("Top 2026-12-23");
     expect(html).not.toContain("Top 2026-12-22");
     expect(html).toContain("Reviewed by an editor");
-    expect(await dailyMetadata()).toMatchObject({ robots: { index: true }, openGraph: { title: "AI news for December 24, 2026" }, description: "Story 1 · Story 2 · Story 3" });
+    expect(await dailyMetadata()).toMatchObject({ robots: { index: true }, openGraph: { title: "AI news for December 24, 2026" }, description: "Story 1; Story 2; Story 3" });
   });
 
   it("keeps thin automatic editions out of search", async () => {
@@ -346,7 +345,7 @@ describe("projects and feed", () => {
 
   it("says so when a feed entry is an automatic edition", async () => {
     m.editions = [{ date: "2026-12-24", createdAt: "2026-12-24T10:00:00.000Z", storyCount: 3, explainedCount: 3, headlines: ["A & B", "C"] }];
-    expect(await (await rss()).text()).toContain("<description>Automatic edition. Top stories: A &amp; B · C</description>");
+    expect(await (await rss()).text()).toContain("<description>Automatic edition. Top stories: A &amp; B; C</description>");
   });
 
   it("serves writing and daily issues in one brand-only feed", async () => {

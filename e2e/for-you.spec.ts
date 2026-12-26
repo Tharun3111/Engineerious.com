@@ -17,7 +17,7 @@ test("a reader sets a role and a topic, and the home page follows without tellin
   await page.getByRole("button", { name: "Manager" }).click();
   const mine = page.getByRole("region", { name: "Top stories for you" });
   await expect(mine.getByRole("status")).toHaveText("Ordered for managers.");
-  await expect(mine.getByRole("article")).toHaveCount(7);
+  await expect(mine.getByRole("article")).toHaveCount(8);
   await expect(mine.getByText("Placeholder note for leaders")).toBeVisible();
 
   await page.getByRole("link", { name: "Choose topics" }).click();

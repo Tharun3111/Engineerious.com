@@ -38,26 +38,26 @@ export async function ItemDetail({ id, expectedType }: { id: string; expectedTyp
 
   return (
     <article className="space-y-6 py-8">
-      <p className="text-[13px] text-muted">
+      <p className="text-[14px] text-muted">
         <Link href={section.path} className="hover:text-fg">{section.label}</Link> / #{item.id}
       </p>
 
       <div>
         <span className="pill">{section.label}</span>
         <h1 className="mt-2 text-[24px] font-bold leading-snug tracking-tight">{item.title}</h1>
-        <p className="mt-1.5 text-[13px] text-muted">
+        <p className="mt-1.5 text-[14px] text-muted">
           {item.source}
-          {item.author ? ` · ${item.author}` : ""} ·{" "}
+          {item.author ? ` by ${item.author}` : ""},{" "}
           {timeAgo(item.publishedAt ?? item.firstSeen)}
-          {item.points > 0 ? ` · ${item.points} points` : ""}
+          {item.points > 0 ? `, ${item.points} points` : ""}
         </p>
       </div>
 
-      {item.summary && <p className="max-w-[68ch] text-[15px]">{item.summary}</p>}
+      {item.summary && <p className="max-w-[58ch] text-[16px]">{item.summary}</p>}
 
       {item.aiNote && (
-        <p className="card max-w-[68ch] p-4 text-[14px]">
-          <span className="mr-1.5 text-[13px] text-accent-strong">
+        <p className="card max-w-[58ch] p-4 text-[14px]">
+          <span className="mr-1.5 text-[14px] text-accent-strong">
             AI-generated note
           </span>
           {item.aiNote}
@@ -72,21 +72,21 @@ export async function ItemDetail({ id, expectedType }: { id: string; expectedTyp
             rel="noopener noreferrer nofollow"
             className="btn btn-primary"
           >
-            Open on {hostname(item.url)} ↗
+            Open on {hostname(item.url)}
           </a>
         ) : (
-          <p className="text-[13px] text-muted">The stored source URL is unavailable.</p>
+          <p className="text-[14px] text-muted">The stored source URL is unavailable.</p>
         )}
         {discussion && (
           <a href={discussion} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-            Hacker News discussion ↗
+            Hacker News discussion
           </a>
         )}
       </div>
 
       <section className="card p-5">
         <h2 className="section-label">Source and ranking details</h2>
-        <dl className="mt-2 grid grid-cols-[10rem_1fr] gap-y-1 text-[12.5px]">
+        <dl className="mt-2 grid grid-cols-[10rem_1fr] gap-y-1 text-[14px]">
           <dt className="text-muted">Source adapter</dt>
           <dd>{item.sourceSlug}</dd>
           <dt className="text-muted">Source weight</dt>

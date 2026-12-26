@@ -5,7 +5,7 @@ const LINK = "text-accent underline underline-offset-2";
 /** Where the numbers come from. The ratings licence requires the credit and the note on changes. */
 export function ModelCredits({ ratedOn }: { ratedOn: string | null }) {
   return (
-    <section aria-labelledby="credits-title" className="max-w-[62ch] text-[14.5px] leading-7 text-muted">
+    <section aria-labelledby="credits-title" className="max-w-[58ch] text-[14px] leading-7 text-muted">
       <h2 id="credits-title" className="font-display mb-3 text-[18px] font-semibold text-fg">How to read these numbers</h2>
       <p>
         <strong className="text-fg">Rating.</strong> People see two answers side by side and vote for the better one. It shows what

@@ -26,8 +26,8 @@ export function PostList({
       <div className="flex items-baseline justify-between gap-4">
         <h2 id={id} className="section-label">{label}</h2>
         {more && (
-          <Link href={more.href} className="text-[13px]">
-            {more.label} →
+          <Link href={more.href} className="text-[14px]">
+            {more.label}
           </Link>
         )}
       </div>
@@ -35,9 +35,9 @@ export function PostList({
         {posts.map((post) => (
           <li key={post.slug} className="py-3">
             <Link href={`/blog/${post.slug}`} className="block">
-              <span className="block text-[15px] font-semibold leading-snug text-fg">{post.title}</span>
-              <span className="mt-1 block text-[13px] leading-6 text-muted">
-                {getPillar(post.pillar)?.name ?? "Unfiled"} · {post.readingMinutes} min read
+              <span className="block text-[16px] font-semibold leading-snug text-fg">{post.title}</span>
+              <span className="mt-1 block text-[14px] leading-6 text-muted">
+                {getPillar(post.pillar)?.name ?? "Unfiled"}, {post.readingMinutes} min read
               </span>
             </Link>
           </li>

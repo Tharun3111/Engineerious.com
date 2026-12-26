@@ -36,16 +36,15 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
   return (
     <div className="space-y-8 py-8">
       <header className="max-w-2xl space-y-2">
-        <p className="eyebrow">Pillar</p>
-        <h1 className="text-[26px] font-bold tracking-tight leading-tight">{pillar.name}</h1>
-        <p className="text-[15px] text-muted">{pillar.tagline}</p>
-        <p className="text-[14.5px]">{pillar.description}</p>
+        <h1 className="text-[24px] font-bold tracking-tight leading-tight">{pillar.name}</h1>
+        <p className="text-[16px] text-muted">{pillar.tagline}</p>
+        <p className="text-[14px]">{pillar.description}</p>
       </header>
 
       <section>
         <h2 className="section-label">Posts</h2>
         {posts.length === 0 ? (
-          <div className="mt-2 card p-5 text-[13.5px] text-muted">
+          <div className="mt-2 card p-5 text-[14px] text-muted">
             <p>No articles in this topic yet.</p>
             <Link href="/blog" className="mt-3 inline-flex font-semibold text-fg underline underline-offset-4">
               Browse all engineering guides
@@ -58,9 +57,9 @@ export default async function PillarPage({ params }: { params: Promise<{ pillar:
                 <Link href={`/blog/${post.slug}`} className="text-[16px] font-semibold hover:text-accent-strong">
                   {post.title}
                 </Link>
-                <p className="mt-1.5 text-[13.5px] text-muted">{post.dek}</p>
-                <p className="mt-3 text-[13px] text-muted">
-                  {isoDate(post.date)} · {post.readingMinutes} min read
+                <p className="mt-1.5 text-[14px] text-muted">{post.dek}</p>
+                <p className="mt-3 text-[14px] text-muted">
+                  {isoDate(post.date)}, {post.readingMinutes} min read
                 </p>
               </li>
             ))}

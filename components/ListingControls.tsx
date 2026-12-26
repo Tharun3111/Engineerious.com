@@ -39,7 +39,7 @@ export function ListingControls() {
         <button type="submit" value="restore" disabled={busy} className="btn btn-secondary disabled:opacity-60">Put back</button>
       </div>
       {message && (
-        <p role={message.failed ? "alert" : "status"} className={`mt-2 text-[13.5px] ${message.failed ? "text-alarm" : "text-muted"}`}>{message.text}</p>
+        <p role={message.failed ? "alert" : "status"} className={`mt-2 text-[14px] ${message.failed ? "text-alarm" : "text-muted"}`}>{message.text}</p>
       )}
     </form>
   );

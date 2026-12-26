@@ -27,20 +27,20 @@ function EditionEntry({ story, explanation }: EditionStory) {
   const reports = story.coverage.length;
   return (
     <article>
-      <h2 className="font-display max-w-[36ch] text-pretty text-[20px] font-semibold leading-[1.35] tracking-[-0.02em] sm:text-[23px]">
+      <h2 className="font-display max-w-[36ch] text-pretty text-[21px] font-semibold leading-[1.35] tracking-[-0.02em] sm:text-[24px]">
         <Link href={`/news/${story.slug}`} className="hover:text-accent">
           {story.title}
         </Link>
       </h2>
       {explanation ? (
         <>
-          <p className="mt-3 text-[16.5px] leading-7">{explanation.whatHappened}</p>
-          <p className="mt-3 text-[16.5px] leading-7">
+          <p className="mt-3 max-w-[58ch] text-[16px] leading-7">{explanation.whatHappened}</p>
+          <p className="mt-3 max-w-[58ch] text-[16px] leading-7">
             <strong className="font-semibold">Why it matters: </strong>
             {explanation.whyItMatters}
           </p>
           <details className="group mt-2">
-            <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-medium text-accent">
+            <summary className="flex min-h-11 cursor-pointer items-center text-[16px] font-medium text-accent">
               <span aria-hidden="true" className="mr-2 inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
               What it means for you<span className="sr-only">: {story.title}</span>
             </summary>
@@ -49,12 +49,12 @@ function EditionEntry({ story, explanation }: EditionStory) {
         </>
       ) : (
         story.excerpt && (
-          <p className="mt-3 text-[16.5px] leading-7">
+          <p className="mt-3 max-w-[58ch] text-[16px] leading-7">
             {story.excerpt} <span className="text-muted">({story.lead.publisher})</span>
           </p>
         )
       )}
-      <p className="mt-2 text-[14px] leading-6 text-muted">
+      <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
         Reported by {coverageLine(story)}.{" "}
         <Link href={`/news/${story.slug}`} className="inline-block py-2.5 text-accent underline-offset-2 hover:underline">
           {reports === 1 ? "See the source" : `See all ${reports} reports`}
@@ -72,11 +72,11 @@ export function DailyEdition({ edition, shareUrl }: { edition: Edition; shareUrl
   return (
     <article data-feed-state="ok" className="max-w-[46rem]">
       <header className="border-b border-fg pb-7">
-        <h1 className="font-display text-balance text-[28px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[38px]">{title}</h1>
-        <p className="mt-4 text-[17px] leading-7">{readingTime(edition)}.</p>
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-[14.5px] leading-6 text-muted">
+        <h1 className="font-display text-balance text-[30px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">{title}</h1>
+        <p className="mt-4 text-[18px] leading-7">{readingTime(edition)}.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-[14px] leading-6 text-muted">
           {explained && <AiLabel />}
-          <p>
+          <p className="max-w-[58ch]">
             {explained
               ? "AI wrote these summaries from the linked reports. No person checked them first."
               : "Chosen automatically by who reported it and how recently. Summaries were not available for this edition."}{" "}

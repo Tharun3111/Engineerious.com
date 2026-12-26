@@ -11,8 +11,7 @@ export default function EthicsPage() {
   return (
     <div className="py-14 sm:py-20">
       <header className="max-w-2xl border-b border-rule pb-10">
-        <p className="eyebrow">Code of ethics</p>
-        <h1 className="font-display mt-3 text-balance text-[38px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
+        <h1 className="font-display mt-3 text-balance text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
           No paid placement. No hidden stake. No exceptions.
         </h1>
       </header>
@@ -46,7 +45,7 @@ export default function EthicsPage() {
 
         <h2>Sourcing</h2>
         <p>
-          Primary sources — the lab, the paper, the repository, the filing — are
+          Primary sources (the lab, the paper, the repository, the filing) are
           preferred over secondary write-ups of them. Where only a secondary source is
           available, that&rsquo;s stated rather than implied to be primary.
         </p>

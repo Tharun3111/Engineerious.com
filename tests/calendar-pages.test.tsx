@@ -53,7 +53,7 @@ describe("the calendar page", () => {
     expect(within(screen.getByRole("list", { name: "Days" })).getAllByRole("listitem")).toHaveLength(21);
     expect(screen.getByText("Dec")).toBeTruthy();
     expect(document.querySelector("[data-feed-state=ok] [data-today]")?.textContent).toBe("2");
-    expect(button("Day after →")).toHaveProperty("disabled", true);
+    expect(button("Day after")).toHaveProperty("disabled", true);
     expect(metadata.alternates).toEqual({ canonical: "/calendar" });
   });
 
@@ -66,10 +66,10 @@ describe("the calendar page", () => {
     expect(sheet.getByText("Note for engineers.")).toBeTruthy();
     expect(sheet.getByText("AI-generated")).toBeTruthy();
     expect(within(screen.getByRole("list", { name: "Also that day" })).getByRole("link").getAttribute("href")).toBe("/news/story-3-01234567");
-    fireEvent.click(button("← Day before"));
+    fireEvent.click(button("Day before"));
     expect([window.location.hash, heading()]).toEqual(["#2026-12-15", "Story 1"]);
-    expect(button("← Day before")).toHaveProperty("disabled", true);
-    fireEvent.click(button("Day after →"));
+    expect(button("Day before")).toHaveProperty("disabled", true);
+    fireEvent.click(button("Day after"));
     expect(heading()).toBe("Story 2");
   });
 
@@ -209,10 +209,10 @@ describe("the calendar on the home page", () => {
   it("tears earlier days away on arrival, and tears or lays a sheet when the reader moves", () => {
     const { container } = render(<HeroCalendar calendar={data()} />);
     expect(container.querySelectorAll(".sheet-arrive[aria-hidden=true]")).toHaveLength(2);
-    fireEvent.click(button("← Day before"));
+    fireEvent.click(button("Day before"));
     expect(heading()).toBe("Story 2");
     expect([container.querySelector(".sheet-lay") !== null, container.querySelector(".sheet-tear")]).toEqual([true, null]);
-    fireEvent.click(button("Day after →"));
+    fireEvent.click(button("Day after"));
     expect(heading()).toBe("Story 4");
     const torn = container.querySelector(".sheet-tear")!;
     expect([torn.getAttribute("aria-hidden"), torn.hasAttribute("inert")]).toEqual(["true", true]);
@@ -236,9 +236,9 @@ describe("the calendar on the home page", () => {
     // Only possible while a page is open and the reader changes role.
     calendar.days = calendar.days.map((day) => (day.date === "2026-12-30" ? { ...day, picks: { ...day.picks, manager: [] } } : day));
     render(<HeroCalendar calendar={calendar} />);
-    fireEvent.click(button("← Day before"));
+    fireEvent.click(button("Day before"));
     fireEvent.click(button("Manager"));
     expect(screen.getByText("No stories for this day yet.")).toBeTruthy();
-    expect(button("← Day before")).toHaveProperty("disabled", true);
+    expect(button("Day before")).toHaveProperty("disabled", true);
   });
 });

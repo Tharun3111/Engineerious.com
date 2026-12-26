@@ -49,15 +49,15 @@ export default async function DailyPage() {
     const unavailable = Boolean(error || archive.error);
     return (
       <div className="mx-auto max-w-5xl py-10 sm:py-14">
-        <h1 className="font-display max-w-[24ch] text-balance text-[28px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[38px]">
+        <h1 className="font-display max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
           The day in AI, on one page.
         </h1>
-        <p className="mt-4 max-w-[62ch] text-[16px] leading-7 text-muted">{DESCRIPTION}</p>
+        <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">{DESCRIPTION}</p>
         <section data-feed-state={unavailable ? "unavailable" : "empty"} className="mt-10 border-y border-rule py-8">
-          <h2 className="font-display text-[20px] font-semibold leading-snug">
+          <h2 className="font-display text-[21px] font-semibold leading-snug">
             {unavailable ? "The Daily could not load." : "The first edition is not out yet."}
           </h2>
-          <p className="mt-3 max-w-[58ch] text-[15px] leading-7 text-muted">
+          <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
             {unavailable
               ? "Refresh the page in a few minutes, or read the latest stories instead."
               : "It is built each morning from the top stories. Until then, the latest stories are on the news page."}
@@ -91,14 +91,14 @@ export default async function DailyPage() {
             {previous.map((entry) => (
               <li key={entry.date}>
                 <Link href={`/daily/${entry.date}`} className="block py-4 hover:text-accent">
-                  <time dateTime={entry.date} className="text-[13.5px] text-muted">
+                  <time dateTime={entry.date} className="text-[14px] text-muted">
                     {formatArchiveDate(entry.date)}
                   </time>
                   {/* An automatic edition's title is only its date, so lead with its top story. */}
-                  <span className="mt-1 block text-[15.5px] font-semibold leading-6">
+                  <span className="mt-1 block text-[16px] font-semibold leading-6">
                     {entry.kind === "reviewed" ? entry.title : entry.headlines[0]}
                   </span>
-                  {entry.kind === "reviewed" && <span className="text-[13.5px] text-muted">Reviewed by an editor</span>}
+                  {entry.kind === "reviewed" && <span className="text-[14px] text-muted">Reviewed by an editor</span>}
                 </Link>
               </li>
             ))}

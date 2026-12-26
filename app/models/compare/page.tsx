@@ -42,9 +42,9 @@ export default async function ComparePage({ searchParams }: Props) {
   return (
     <div className="space-y-8 py-8 sm:py-12">
       <nav aria-label="Breadcrumb">
-        <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">← All models</Link>
+        <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All models</Link>
       </nav>
-      <h1 className="font-display text-[27px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[38px]">Compare models</h1>
+      <h1 className="font-display text-[24px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">Compare models</h1>
       {error ? (
         <p role="alert" data-feed-state="error" className="card p-6">The models could not load. Refresh the page to try again.</p>
       ) : chosen.length < 2 ? (
@@ -54,19 +54,19 @@ export default async function ComparePage({ searchParams }: Props) {
         </p>
       ) : (
         <div data-feed-state="ok" className="space-y-12">
-          {dropped && <p role="status" className="text-[15px]">You can compare {MAX_COMPARED} at once, so these are the first {MAX_COMPARED} you ticked.</p>}
+          {dropped && <p role="status" className="text-[16px]">You can compare {MAX_COMPARED} at once, so these are the first {MAX_COMPARED} you ticked.</p>}
           {/* Focusable, so the keyboard can scroll it. Positioned, so hidden labels stay inside it. */}
           <div role="region" aria-label="Comparison" tabIndex={0} className="card relative overflow-x-auto">
-            <table className="w-full min-w-max border-collapse text-[15px]">
+            <table className="w-full min-w-max border-collapse text-[16px]">
               <thead>
                 <tr className="border-b border-rule">
                   <td className={HEAD} />
                   {chosen.map((model) => (
                     <th key={model.slug} scope="col" className="w-52 p-4 text-left align-top">
-                      <Link href={`/models/${model.slug}`} className="block max-w-48 text-[17px] font-semibold leading-snug hover:text-accent hover:underline">{model.name}</Link>
+                      <Link href={`/models/${model.slug}`} className="block max-w-48 text-[18px] font-semibold leading-snug hover:text-accent hover:underline">{model.name}</Link>
                       <span className="text-[14px] font-normal text-muted">{labName(model.lab)}{model.status === "retired" && ", being retired"}</span>
                       {chosen.length > 2 && (
-                        <Link href={compareHref(chosen.filter((other) => other !== model).map(({ slug }) => slug))} className="flex min-h-11 items-center text-[13.5px] font-normal text-accent hover:underline">
+                        <Link href={compareHref(chosen.filter((other) => other !== model).map(({ slug }) => slug))} className="flex min-h-11 items-center text-[14px] font-normal text-accent hover:underline">
                           Remove<span className="sr-only"> {model.name}</span>
                         </Link>
                       )}

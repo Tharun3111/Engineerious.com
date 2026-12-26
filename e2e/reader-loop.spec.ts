@@ -47,7 +47,7 @@ test("a post has a working table of contents, onward links and share targets", a
 
   await first.click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "← Writing" })).toHaveAttribute("href", "/blog");
+  await expect(page.getByRole("link", { name: "All writing" }).first()).toHaveAttribute("href", "/blog");
   await expect(page.locator("article header").getByRole("link", { name: /Tharun/ })).toHaveAttribute("href", "/about");
 
   for (const name of [/Share on X/, /Share on LinkedIn/, /Share on Hacker News/, /Share on Reddit/]) {
@@ -93,7 +93,7 @@ test("archive pages through long lists", async ({ page }) => {
   test.skip(deployed && (await pager.count()) === 0, "fewer than 21 published entries");
 
   await expect(pager).toContainText("Page 1 of");
-  await pager.getByRole("button", { name: "Older →" }).click();
+  await pager.getByRole("button", { name: "Older" }).click();
   await expect(pager).toContainText("Page 2 of");
-  await expect(pager.getByRole("button", { name: "← Newer" })).toBeEnabled();
+  await expect(pager.getByRole("button", { name: "Newer" })).toBeEnabled();
 });

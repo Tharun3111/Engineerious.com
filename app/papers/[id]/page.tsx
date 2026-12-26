@@ -61,7 +61,7 @@ export default async function PaperPage({ params }: Props) {
   if (error) {
     return (
       <div data-feed-state="error" role="alert" className="py-16">
-        <h1 className="font-display text-[26px] font-semibold">This paper could not load</h1>
+        <h1 className="font-display text-[24px] font-semibold">This paper could not load</h1>
         <p className="mt-3 text-muted">
           Refresh the page, or go back to <Link href="/papers" className="text-accent underline">AI papers</Link>.
         </p>
@@ -77,21 +77,21 @@ export default async function PaperPage({ params }: Props) {
     <article data-feed-state="ok" className="py-8 sm:py-12">
       <JsonLd data={paperJsonLd(paper, env.siteUrl)} />
       <nav aria-label="Breadcrumb">
-        <Link href="/papers" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">← AI papers</Link>
+        <Link href="/papers" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All AI papers</Link>
       </nav>
 
       <header className="max-w-[46rem]">
-        <h1 className="font-display mt-2 text-balance text-[27px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">{paper.title}</h1>
-        <p className="mt-4 text-[15px] leading-7 text-muted">
-          {[authorLine(paper.authors), longDate(paper.publishedAt.slice(0, 10)), `${paper.votes} ${paper.votes === 1 ? "vote" : "votes"}`].filter(Boolean).join(" · ")}
+        <h1 className="font-display mt-2 text-balance text-[24px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">{paper.title}</h1>
+        <p className="mt-4 text-[16px] leading-7 text-muted">
+          {[authorLine(paper.authors), longDate(paper.publishedAt.slice(0, 10)), `${paper.votes} ${paper.votes === 1 ? "vote" : "votes"}`].filter(Boolean).join(", ")}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href={arxivUrl(paper.id)} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            Read it on arXiv <span aria-hidden="true">↗</span>
+            Read it on arXiv
           </a>
           {paper.repoUrl && (
             <a href={paper.repoUrl} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-secondary">
-              See the code <span aria-hidden="true">↗</span>
+              See the code
             </a>
           )}
         </div>
@@ -100,20 +100,20 @@ export default async function PaperPage({ params }: Props) {
       {paper.summary ? (
         <PaperSummary summary={paper.summary} />
       ) : (
-        <p className="mt-10 max-w-[46rem] text-[15px] leading-7 text-muted">This paper has no plain-language summary. Here is what its authors wrote.</p>
+        <p className="mt-10 max-w-[46rem] text-[16px] leading-7 text-muted">This paper has no plain-language summary. Here is what its authors wrote.</p>
       )}
 
       <details open={!paper.summary} className="group mt-8 max-w-[46rem] border-y border-rule">
-        <summary className="flex min-h-11 cursor-pointer items-center py-2 text-[14.5px] font-medium">
+        <summary className="flex min-h-11 cursor-pointer items-center py-2 text-[14px] font-medium">
           <span aria-hidden="true" className="mr-2 inline-block transition-transform group-open:rotate-90 motion-reduce:transition-none">›</span>
           The authors&rsquo; abstract
         </summary>
-        <blockquote cite={arxivUrl(paper.id)} className="pb-5 text-[15.5px] leading-7">{paper.abstract}</blockquote>
+        <blockquote cite={arxivUrl(paper.id)} className="pb-5 text-[16px] leading-7">{paper.abstract}</blockquote>
       </details>
 
       {stories.length > 0 && (
         <section aria-labelledby="news-title" className="mt-14">
-          <h2 id="news-title" className="font-display mb-5 text-[20px] font-semibold">In the news</h2>
+          <h2 id="news-title" className="font-display mb-5 text-[21px] font-semibold">In the news</h2>
           <StoryFeed feed={{ stories, hasMore: false, error: null }} emptyMessage="" headingLevel="h3" />
         </section>
       )}
@@ -127,7 +127,7 @@ export default async function PaperPage({ params }: Props) {
 
       {more.length > 0 && (
         <section aria-labelledby="more-title" className="mt-14">
-          <h2 id="more-title" className="font-display mb-5 text-[20px] font-semibold">Popular this week</h2>
+          <h2 id="more-title" className="font-display mb-5 text-[21px] font-semibold">Popular this week</h2>
           <PaperList papers={more} />
         </section>
       )}

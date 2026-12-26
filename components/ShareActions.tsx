@@ -48,7 +48,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
   const [status, setStatus] = useState<ShareStatus>("");
   const statusId = useId();
   const emailBody = `${text}\n\n${url}`;
-  const xText = `${title} — ${text}`;
+  const xText = `${title}: ${text}`;
 
   async function copyLink() {
     setStatus((await copyToClipboard(url)) ? "Link copied." : "Copy failed.");
@@ -95,7 +95,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           className="btn btn-ghost"
           aria-label="Share on LinkedIn (opens in a new tab)"
         >
-          LinkedIn <span aria-hidden="true">↗</span>
+          LinkedIn
         </a>
         <a
           href={`https://x.com/intent/post?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(url)}`}
@@ -104,7 +104,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           className="btn btn-ghost"
           aria-label="Share on X (opens in a new tab)"
         >
-          X <span aria-hidden="true">↗</span>
+          X
         </a>
         <a
           href={`https://news.ycombinator.com/submitlink?u=${encodeURIComponent(url)}&t=${encodeURIComponent(title)}`}
@@ -113,7 +113,7 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           className="btn btn-ghost"
           aria-label="Share on Hacker News (opens in a new tab)"
         >
-          Hacker News <span aria-hidden="true">↗</span>
+          Hacker News
         </a>
         <a
           href={`https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`}
@@ -122,10 +122,10 @@ export function ShareActions({ title, text, url }: ShareActionsProps) {
           className="btn btn-ghost"
           aria-label="Share on Reddit (opens in a new tab)"
         >
-          Reddit <span aria-hidden="true">↗</span>
+          Reddit
         </a>
       </div>
-      <p id={statusId} role="status" aria-live="polite" className="mt-2 min-h-5 text-[13px] text-muted">
+      <p id={statusId} role="status" aria-live="polite" className="mt-2 min-h-5 text-[14px] text-muted">
         {status}
       </p>
     </div>

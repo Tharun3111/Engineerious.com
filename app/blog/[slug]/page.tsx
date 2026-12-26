@@ -128,14 +128,14 @@ export function DistributionLinks({ distribution }: { distribution: unknown }) {
 
   return (
     <section className="border-t border-rule pt-5">
-      <h2 className="text-[13px] text-muted">
+      <h2 className="text-[14px] text-muted">
         Distributed to
       </h2>
-      <ul className="mt-1 flex flex-wrap gap-x-3 text-[13.5px]">
+      <ul className="mt-1 flex flex-wrap gap-x-3 text-[14px]">
         {links.map(([platform, url]) => (
           <li key={platform}>
             <a href={url} target="_blank" rel="noopener noreferrer">
-              {PLATFORM_LABELS[platform] ?? platform} ↗
+              {PLATFORM_LABELS[platform] ?? platform}
             </a>
           </li>
         ))}
@@ -172,22 +172,22 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           pinned a 68ch column to the left of a 1280px shell and left 543px of
           empty page beside it. */}
       <header className="measure">
-        <Link href="/blog" className="mb-4 inline-block text-[13px]">
-          ← Writing
+        <Link href="/blog" className="mb-4 inline-block text-[14px]">
+          All writing
         </Link>
-        <p className="text-[13px] text-muted">
-          {post.pillar && getPillar(post.pillar) ? `${getPillar(post.pillar)!.name} · ` : ""}
+        <p className="text-[14px] text-muted">
+          {post.pillar && getPillar(post.pillar) ? `${getPillar(post.pillar)!.name}, ` : ""}
           {isoDate(post.date)}
         </p>
         <h1 className="font-display mt-3 text-balance text-[30px] font-semibold leading-[1.2] tracking-[-0.025em] sm:text-[36px]">
           {post.title}
         </h1>
-        <p className="mt-4 text-[16.5px] leading-[1.6] text-muted">{post.dek}</p>
+        <p className="mt-4 text-[16px] leading-[1.6] text-muted">{post.dek}</p>
 
         {/* Human work is signed by a person; machine drafts by the publication. */}
         <div className="mt-5 flex items-center gap-2.5">
           <BrandMark />
-          <span className="text-[13px]">
+          <span className="text-[14px]">
             <Link href="/about" className="font-semibold text-fg">
               {bylineFor(post.origin).name}
             </Link>
@@ -203,21 +203,21 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             for the index, where comparison across rows is the job. */}
         <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-rule py-5 sm:grid-cols-4">
           <div>
-            <dt className="text-[13px] font-semibold text-muted">Origin</dt>
+            <dt className="text-[14px] font-semibold text-muted">Origin</dt>
             <dd className="ver mt-1.5 text-fg">
               {post.origin === "human" ? "Human" : post.origin === "ai_assisted" ? "AI-assisted" : "AI draft"}
             </dd>
           </div>
           <div>
-            <dt className="text-[13px] font-semibold text-muted">Sources</dt>
+            <dt className="text-[14px] font-semibold text-muted">Sources</dt>
             <dd className="ver mt-1.5 text-fg">{post.sourceStatus}</dd>
           </div>
           <div>
-            <dt className="text-[13px] font-semibold text-muted">Tested</dt>
+            <dt className="text-[14px] font-semibold text-muted">Tested</dt>
             <dd className="ver mt-1.5 text-fg">{post.testedStatus.replaceAll("_", " ")}</dd>
           </div>
           <div>
-            <dt className="text-[13px] font-semibold text-muted">Reviewed</dt>
+            <dt className="text-[14px] font-semibold text-muted">Reviewed</dt>
             <dd className="ver mt-1.5 text-fg">
               {post.reviewedAt ? isoDate(post.reviewedAt) : "\u2014"}
             </dd>
@@ -242,7 +242,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <Diagram key={post.slug} spec={post.diagram} />
 
       {post.tags.length > 0 && (
-        <p className="text-[13px] text-muted">{post.tags.map((t) => `#${t}`).join(" ")}</p>
+        <p className="text-[14px] text-muted">{post.tags.map((t) => `#${t}`).join(" ")}</p>
       )}
 
       <ShareExcerpt
@@ -264,9 +264,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         />
       </div>
 
-      <nav className="flex flex-wrap justify-between gap-4 border-t border-rule pt-5 text-[12.5px]">
-        {older ? <Link href={`/blog/${older.slug}`}>← {older.title}</Link> : <span />}
-        {newer ? <Link href={`/blog/${newer.slug}`}>{newer.title} →</Link> : <span />}
+      <nav className="flex flex-wrap justify-between gap-4 border-t border-rule pt-5 text-[14px]">
+        {older ? <Link href={`/blog/${older.slug}`}>Older: {older.title}</Link> : <span />}
+        {newer ? <Link href={`/blog/${newer.slug}`}>Newer: {newer.title}</Link> : <span />}
       </nav>
     </article>
   );

@@ -47,18 +47,18 @@ export default async function RolePage({ params }: Props) {
   return (
     <div className="space-y-10 py-10 sm:py-14">
       <header>
-        <h1 className="font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[40px]">AI news for {readers}</h1>
-        <p className="mb-5 mt-3 max-w-[62ch] text-[16px] leading-7 text-muted">{intro}</p>
+        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">AI news for {readers}</h1>
+        <p className="mb-5 mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">{intro}</p>
         <div className="flex flex-wrap items-start gap-4">
           <RoleToggle role={slug} />
-          <a href={feedPath(slug)} className="inline-flex min-h-11 items-center text-[14.5px] text-accent underline underline-offset-2">RSS feed</a>
+          <a href={feedPath(slug)} className="inline-flex min-h-11 items-center text-[14px] text-accent underline underline-offset-2">RSS feed</a>
         </div>
       </header>
 
       <section aria-labelledby="role-stories">
-        <h2 id="role-stories" className="font-display text-[20px] font-semibold">Top stories</h2>
+        <h2 id="role-stories" className="font-display text-[21px] font-semibold">Top stories</h2>
         {Object.keys(notes).length > 0 && (
-          <p className="mt-2 max-w-[62ch] text-[14.5px] leading-6 text-muted">
+          <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
             Notes marked AI-generated were written by AI from the reports on each story. No person checked them first.{" "}
             <Link href="/editorial-standards#ai-explanations" className="text-accent underline underline-offset-2">How this works</Link>
           </p>
@@ -75,12 +75,12 @@ export default async function RolePage({ params }: Props) {
       </section>
 
       <section aria-labelledby="role-next">
-        <h2 id="role-next" className="font-display text-[20px] font-semibold">Also useful for {readers}</h2>
+        <h2 id="role-next" className="font-display text-[21px] font-semibold">Also useful for {readers}</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">
           {next.map(({ href, label, about }) => (
             <li key={href} className="card card-hover relative p-5">
               <Link href={href} className="text-[16px] font-semibold after:absolute after:inset-0 after:content-[''] hover:text-accent">{label}</Link>
-              <p className="mt-2 text-[14.5px] leading-6 text-muted">{about}</p>
+              <p className="mt-2 text-[14px] leading-6 text-muted">{about}</p>
             </li>
           ))}
         </ul>

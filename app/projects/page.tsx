@@ -14,13 +14,12 @@ export default function ProjectsPage() {
   return (
     <div className="space-y-10 py-10 sm:py-14">
       <header className="border-b border-fg pb-8">
-        <p className="eyebrow">Selected work</p>
-        <h1 className="font-display mt-3 max-w-[23ch] text-balance text-[28px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
+        <h1 className="font-display mt-3 max-w-[23ch] text-balance text-[30px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
           Projects, explained through the engineering decisions.
         </h1>
-        <p className="mt-4 max-w-[64ch] text-[15.5px] leading-7 text-muted">
+        <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">
           This is a deliberately small collection. A project appears only when its
-          ownership, status, architecture, and claims can be supported &mdash; not because
+          ownership, status, architecture, and claims can be supported, not because
           a portfolio grid needs another card.
         </p>
       </header>
@@ -42,20 +41,20 @@ export default function ProjectsPage() {
                     <span className="pill pill-accent">{project.status}</span>
                     <span className="ver text-muted">{project.role}</span>
                   </div>
-                  <h3 className="font-display mt-4 text-[23px] font-semibold leading-tight tracking-[-0.02em]">
+                  <h3 className="font-display mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em]">
                     <Link href={`/projects/${project.slug}`} className="hover:text-accent">
                       {project.title}
                     </Link>
                   </h3>
-                  <p className="mt-3 max-w-[62ch] text-[15.5px] leading-7 text-muted">
+                  <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
                     {project.summary}
                   </p>
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="mt-5 inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
+                    className="mt-5 inline-flex min-h-11 items-center text-[14px] font-medium text-accent hover:underline"
                     aria-label={`Read the ${project.title} case study`}
                   >
-                    Read the case study <span aria-hidden>&nbsp;→</span>
+                    Read the case study
                   </Link>
                 </div>
 
@@ -79,7 +78,7 @@ export default function ProjectsPage() {
         <h2 id="project-note-heading" className="section-label">
           Evidence note
         </h2>
-        <p className="mt-3 max-w-[66ch] text-[14.5px] leading-6 text-muted">
+        <p className="mt-3 max-w-[58ch] text-[14px] leading-6 text-muted">
           Example names from the product brief are not treated as completed work. Public
           links, screenshots, metrics, and lessons appear only when there is evidence to
           support them.

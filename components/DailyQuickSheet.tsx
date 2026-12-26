@@ -9,18 +9,18 @@ import {
 function Slot({ slot }: { slot: DailyQuickSheetSlot }) {
   return (
     <li className="grid gap-1 py-3.5 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-5">
-      <span className="text-[13px] font-medium text-accent-strong">
+      <span className="text-[14px] font-medium text-accent-strong">
         {slot.label}
       </span>
       <div>
         <p className="text-[14px] font-semibold leading-5 text-fg">{slot.title}</p>
-        <p className="mt-1 text-[13.5px] leading-5 text-muted">{slot.detail}</p>
+        <p className="mt-1 text-[14px] leading-5 text-muted">{slot.detail}</p>
         {slot.sourceUrl ? (
           <Link
             href={slot.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-1.5 inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
+            className="mt-1.5 inline-flex min-h-11 items-center text-[14px] font-medium text-accent hover:underline"
           >
             Source <span className="sr-only">(opens in a new tab)</span>
           </Link>
@@ -48,13 +48,12 @@ export function DailyQuickSheet({ brief }: { brief: PublishedDailyBrief }) {
     >
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3">
         <div>
-          <p className="eyebrow">Quick sheet</p>
           <h2 id="daily-quick-sheet-title" className="font-display mt-1 text-[18px] font-semibold">
             {sheet.label}
           </h2>
         </div>
-        <p className="text-[13px] text-muted">
-          {sheet.storyCount} {sheet.storyCount === 1 ? "story" : "stories"} &middot;{" "}
+        <p className="text-[14px] text-muted">
+          {sheet.storyCount} {sheet.storyCount === 1 ? "story" : "stories"} from{" "}
           {sheet.sourceCount} {sheet.sourceCount === 1 ? "source" : "sources"}
         </p>
       </div>

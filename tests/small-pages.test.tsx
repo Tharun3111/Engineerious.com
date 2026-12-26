@@ -102,7 +102,7 @@ describe("archive calendar", () => {
   it("links the days with something on them, marks today, and stops at this month", async () => {
     const page = await open();
     expect(page).toContain("December 2026");
-    expect(page).toContain('aria-label="2026-12-24 — includes a blog post"');
+    expect(page).toContain('aria-label="2026-12-24, includes a blog post"');
     expect(page).toMatch(/aria-label="2026-12-25"[^>]*ring-accent-strong/);
     expect(page).not.toContain("/archive/2026-12-23");
     expect(page).toContain("/archive?month=2026-11");
@@ -218,8 +218,8 @@ describe("article parts", () => {
     const base = makeDailyBrief();
     const story = { ...base.stories[0], sourceUrls: base.stories[0].sourceUrls.slice(0, 1) };
     const sheet = (more: object) => html(<DailyQuickSheet brief={parsePublishedDailyBrief(makeDailyBrief(more))} />).replace(/<[^>]*>/g, "");
-    expect(sheet({ stories: [story], oneThingToLearn: null, modelToKnow: null, paperWorthKnowing: null })).toMatch(/1 story · 1 source(?!s)/);
-    expect(sheet({})).toMatch(/\d+ stories · \d+ sources/);
+    expect(sheet({ stories: [story], oneThingToLearn: null, modelToKnow: null, paperWorthKnowing: null })).toMatch(/1 story from 1 source(?!s)/);
+    expect(sheet({})).toMatch(/\d+ stories from \d+ sources/);
   });
 
   it("states model facts only when they are known", () => {
@@ -270,12 +270,12 @@ describe("writing archive", () => {
 
   it("filters, clears and turns pages", () => {
     render(<WritingArchive rows={rows} emptyMessage="None" />);
-    const next = () => screen.getByRole("button", { name: "Older →" }) as HTMLButtonElement;
+    const next = () => screen.getByRole("button", { name: "Older" }) as HTMLButtonElement;
     expect(table().getAttribute("data-feed-count")).toBe("20");
     fireEvent.click(next());
     expect(table().getAttribute("data-feed-count")).toBe("1");
     expect(next().disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "← Newer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Newer" }));
     expect(screen.getByText("Page 1 of 2")).toBeTruthy();
 
     fireEvent.click(next());
@@ -300,7 +300,7 @@ describe("writing archive", () => {
 
   it("names where each entry comes from", () => {
     const page = html(<EntryTable emptyMessage="" posts={[post("a"), post("b", { origin: "ai_assisted", pillar: "none" }), post("c", { origin: "ai_generated", draft: true })]} />);
-    for (const text of [">human<", ">ai-assisted<", ">ai draft<", ">Unfiled<", "Dek c · draft"]) expect(page).toContain(text);
+    for (const text of [">human<", ">ai-assisted<", ">ai draft<", ">Unfiled<", "Dek c (draft)"]) expect(page).toContain(text);
   });
 });
 

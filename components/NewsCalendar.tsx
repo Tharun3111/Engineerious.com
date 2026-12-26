@@ -35,7 +35,7 @@ export function NewsCalendar({ calendar }: { calendar: CalendarData }) {
       <RoleTabs label="Show the calendar for" />
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:items-start xl:gap-12">
         <div>
-          <div aria-hidden="true" className="cal-grid mb-2 text-center text-[13px] font-semibold text-muted">
+          <div aria-hidden="true" className="cal-grid mb-2 text-center text-[14px] font-semibold text-muted">
             {WEEKDAYS.map((name) => (
               <span key={name}><span className="lg:hidden">{name[0]}</span><span className="hidden lg:inline">{name.slice(0, 3)}</span></span>
             ))}
@@ -70,7 +70,7 @@ export function NewsCalendar({ calendar }: { calendar: CalendarData }) {
               );
             })}
           </ol>
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14.5px] text-muted">
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-muted">
             <span>Colors show the topic:</span>
             <TopicTags topics={STORY_TOPICS.map(({ slug }) => slug).filter((slug) => leading.has(slug))} />
           </div>

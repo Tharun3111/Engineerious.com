@@ -116,7 +116,7 @@ describe("CommandPalette", () => {
     fireEvent.click(screen.getByRole("button", { name: "Search Engineerious" }));
 
     const title = await screen.findByText("Hybrid search");
-    expect(screen.getByText("Concept · Handbook concept")).toBeTruthy();
+    expect(screen.getByText("Concept, Handbook concept")).toBeTruthy();
     fireEvent.click(title);
 
     expect(router.push).toHaveBeenCalledWith("/ai/concepts/hybrid-search");

@@ -45,7 +45,8 @@ export function notesFor(entries: readonly ReaderEntry[], audiences: Role["audie
   );
 }
 
-export const ROLE_PAGE_STORIES = 12;
+/** Two in the first row, then three rows of three. */
+export const ROLE_PAGE_STORIES = 11;
 export const storiesForRole = (feed: ReaderFeed, role: RoleSlug) => rankForReader(feed, { role, topics: [] }, ROLE_PAGE_STORIES);
 
 /** Without enough notes a role page is only the news in another order, too thin for search engines. */

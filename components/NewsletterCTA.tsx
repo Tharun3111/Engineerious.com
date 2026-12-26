@@ -69,8 +69,7 @@ export function NewsletterCTA({
       <div>
         {!hideHeading && (
           <>
-            <p className="eyebrow">Newsletter</p>
-            <h2 className={compact ? "font-display mt-2 text-[27px] font-semibold leading-tight" : "font-display mt-2 text-[36px] font-semibold leading-tight"}>
+            <h2 className={compact ? "font-display mt-2 text-[24px] font-semibold leading-tight" : "font-display mt-2 text-[36px] font-semibold leading-tight"}>
               {heading}
             </h2>
           </>
@@ -78,10 +77,10 @@ export function NewsletterCTA({
         <p
           className={
             hideHeading
-              ? "max-w-2xl text-[17px] leading-7 text-muted"
+              ? "max-w-[58ch] text-[18px] leading-7 text-muted"
               : compact
                 ? "mt-2 max-w-xl text-[16px] leading-6 text-muted"
-                : "mt-3 max-w-2xl text-[17px] leading-7 text-muted"
+                : "mt-3 max-w-[58ch] text-[18px] leading-7 text-muted"
           }
         >
           {blurb}

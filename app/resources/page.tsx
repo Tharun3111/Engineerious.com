@@ -8,7 +8,7 @@ import { RESOURCE_TYPE_LABEL, RESOURCES } from "@/lib/resources";
 export const metadata: Metadata = {
   title: "Free resources",
   description:
-    "Guides, templates, and cheatsheets for eval-first AI engineering, MCP in production, and production RAG — free, no signup.",
+    "Guides, templates, and cheatsheets for eval-first AI engineering, MCP in production, and production RAG. Free, no signup.",
   alternates: { canonical: "/resources" },
 };
 
@@ -16,11 +16,10 @@ export default function ResourcesPage() {
   return (
     <div className="space-y-8 py-8">
       <header className="max-w-2xl space-y-2">
-        <p className="eyebrow">Free resources</p>
-        <h1 className="text-[26px] font-bold tracking-tight leading-tight">
+        <h1 className="text-[24px] font-bold tracking-tight leading-tight">
           Guides and templates for reliable AI systems
         </h1>
-        <p className="text-[15px] text-muted">
+        <p className="text-[16px] text-muted">
           Use these practical checklists and templates without signing up. Each one
           comes from production work, including the parts that needed a rewrite.
         </p>
@@ -34,7 +33,7 @@ export default function ResourcesPage() {
               {resource.pillar && <PillarBadge slug={resource.pillar} />}
             </div>
 
-            <h2 className="mt-3 text-[16.5px] font-semibold leading-snug">
+            <h2 className="mt-3 text-[16px] font-semibold leading-snug">
               {resource.comingSoon ? (
                 <span>{resource.title}</span>
               ) : (
@@ -43,14 +42,14 @@ export default function ResourcesPage() {
                 </Link>
               )}
             </h2>
-            <p className="mt-1.5 flex-1 text-[13.5px] text-muted">{resource.description}</p>
+            <p className="mt-1.5 flex-1 text-[14px] text-muted">{resource.description}</p>
 
             <div className="mt-4">
               {resource.comingSoon ? (
                 <span className="pill">Coming soon</span>
               ) : (
                 <Link href={resource.url} className="btn btn-secondary btn-sm">
-                  View resource →
+                  View resource
                 </Link>
               )}
             </div>

@@ -33,7 +33,7 @@ function SheetPage({ date, stories, role, headingLevel: Heading = "h3" }: Sheet 
             </Heading>
             {note && (
               <>
-                <p className="mt-2.5 text-[15.5px] leading-[1.6]">{note}</p>
+                <p className="mt-2.5 text-[16px] leading-[1.6]">{note}</p>
                 <p className="mt-2.5"><AiLabel /></p>
               </>
             )}
@@ -41,14 +41,14 @@ function SheetPage({ date, stories, role, headingLevel: Heading = "h3" }: Sheet 
               <ul aria-label="Also that day" className="mt-4 border-t border-rule">
                 {others.map((story) => (
                   <li key={story.id} data-topic={story.topics[0]} className="topic-line border-b border-rule last:border-b-0">
-                    <Link href={`/news/${story.slug}`} className="block py-2.5 text-[15px] font-medium leading-snug hover:text-accent">{story.title}</Link>
+                    <Link href={`/news/${story.slug}`} className="block py-2.5 text-[16px] font-medium leading-snug hover:text-accent">{story.title}</Link>
                   </li>
                 ))}
               </ul>
             )}
           </>
         ) : (
-          <p className="text-[15.5px] leading-7 text-muted">No stories for this day yet.</p>
+          <p className="text-[16px] leading-7 text-muted">No stories for this day yet.</p>
         )}
       </div>
     </div>
@@ -101,9 +101,9 @@ export function DaySheet({ sheet, dates, onChange, headingLevel, arrive = [], fo
         ))}
       </div>
       <div className="mt-7 flex items-center justify-between gap-3">
-        <button type="button" disabled={!earlier} onClick={() => earlier && onChange(earlier)} className="btn btn-sheet btn-sm">← Day before</button>
+        <button type="button" disabled={!earlier} onClick={() => earlier && onChange(earlier)} className="btn btn-sheet btn-sm">Day before</button>
         {footer}
-        <button type="button" disabled={!later} onClick={() => later && onChange(later)} className="btn btn-sheet btn-sm">Day after →</button>
+        <button type="button" disabled={!later} onClick={() => later && onChange(later)} className="btn btn-sheet btn-sm">Day after</button>
       </div>
     </div>
   );

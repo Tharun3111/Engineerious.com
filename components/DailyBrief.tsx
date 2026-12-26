@@ -35,9 +35,9 @@ function SourceLinks({ urls }: { urls: string[] }) {
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
+            className="inline-flex min-h-11 items-center text-[14px] font-medium text-accent hover:underline"
           >
-            {sourceName(url)} <span aria-hidden="true">↗</span>
+            {sourceName(url)}
             <span className="sr-only"> (opens in a new tab)</span>
           </Link>
         </li>
@@ -58,7 +58,7 @@ function DailyModule({ module }: { module: BriefModule }) {
   return (
     <section className="border-t border-rule py-6">
       <p className="section-label">{module.label}</p>
-      <h3 className="font-display mt-2 text-[18px] font-semibold leading-snug">{module.title}</h3>
+      <h3 className="font-display mt-1 text-[18px] leading-snug">{module.title}</h3>
       {module.meta?.length ? (
         <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${module.label} details`}>
           {module.meta.map((entry) => (
@@ -68,7 +68,7 @@ function DailyModule({ module }: { module: BriefModule }) {
           ))}
         </ul>
       ) : null}
-      <p className="mt-3 max-w-[68ch] text-[14.5px] leading-7 text-muted">{module.body}</p>
+      <p className="mt-3 max-w-[58ch] text-[14px] leading-7 text-muted">{module.body}</p>
       <SourceLinks urls={module.sourceUrls} />
     </section>
   );
@@ -122,11 +122,11 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
           <p className="eyebrow">Reviewed Daily Brief</p>
           <span className="pill pill-accent">Human approved</span>
         </div>
-        <h1 className="font-display mt-4 max-w-[27ch] text-balance text-[28px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[38px]">
+        <h1 className="font-display mt-4 max-w-[27ch] text-balance text-[30px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
           {brief.title}
         </h1>
-        <p className="mt-4 max-w-[65ch] text-[16px] leading-7 text-muted">{brief.summary}</p>
-        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+        <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">{brief.summary}</p>
+        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
           <time dateTime={brief.date}>{formatEditorialDate(brief.date)}</time>
           <span aria-hidden="true">/</span>
           <Link href={`/daily/${brief.date}`} className="inline-flex min-h-11 items-center text-accent hover:underline">
@@ -141,23 +141,22 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
 
       <section aria-labelledby="daily-stories-title">
         <div className="border-b border-fg pb-2.5">
-          <p className="section-label">What changed</p>
-          <h2 id="daily-stories-title" className="sr-only">
+          <h2 id="daily-stories-title" className="font-display text-[24px]">
             Today&rsquo;s reviewed stories
           </h2>
         </div>
         <ol className="divide-y divide-rule">
-          {brief.stories.map((story, index) => (
+          {brief.stories.map((story) => (
             <li key={story.id} id={story.id} className="scroll-mt-24 py-7 sm:py-8">
               <article className="grid gap-5 lg:grid-cols-[7rem_minmax(0,1fr)] lg:gap-8">
                 <div>
-                  <p className="text-[13px] font-medium text-accent-strong">
-                    {String(index + 1).padStart(2, "0")} &middot; {categoryLabels[story.category]}
+                  <p className="text-[14px] font-medium text-accent-strong">
+                    {categoryLabels[story.category]}
                   </p>
-                  <p className="mt-2 text-[12px] leading-5 text-muted">{story.sourceLabel}</p>
+                  <p className="mt-2 text-[14px] leading-5 text-muted">{story.sourceLabel}</p>
                 </div>
                 <div>
-                  <h3 className="font-display max-w-[34ch] text-[20px] font-semibold leading-[1.35] tracking-[-0.02em] sm:text-[22px]">
+                  <h3 className="font-display max-w-[34ch] text-[21px] font-semibold leading-[1.35] tracking-[-0.02em]">
                     {story.headline}
                   </h3>
                   <dl className="mt-5 grid gap-5 sm:grid-cols-3 sm:gap-6">
@@ -194,16 +193,15 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
       ) : null}
 
       <section aria-labelledby="my-take-title" className="my-10 border-l-2 border-accent pl-5 sm:pl-7">
-        <p className="eyebrow">Human perspective</p>
         <h2 id="my-take-title" className="font-display mt-2 text-[21px] font-semibold">
           Editor&rsquo;s take
         </h2>
-        <p className="mt-3 max-w-[68ch] text-[16px] leading-8 text-fg">{brief.myTake}</p>
+        <p className="mt-3 max-w-[58ch] text-[16px] leading-8 text-fg">{brief.myTake}</p>
       </section>
 
       <section aria-labelledby="share-daily-title" className="border-y border-rule py-6">
         <h2 id="share-daily-title" className="section-label">Share this issue</h2>
-        <p className="mt-2 max-w-[62ch] text-[14.5px] leading-6 text-muted">
+        <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
           Share the dated edition, so the link always resolves to this reviewed snapshot.
         </p>
         <ShareActions title={brief.title} text={brief.summary} url={shareUrl} />

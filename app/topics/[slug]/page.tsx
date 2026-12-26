@@ -88,13 +88,13 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
   }
 
   return {
-    title: `${data.topic.label} — AI engineering topic`,
+    title: `${data.topic.label}: AI engineering topic`,
     description: data.topic.description,
     alternates: { canonical: `/topics/${data.topic.slug}` },
     robots: topicPageRobots(true),
     openGraph: {
       type: "website",
-      title: `${data.topic.label} — AI engineering topic`,
+      title: `${data.topic.label}: AI engineering topic`,
       description: data.topic.description,
       url: `/topics/${data.topic.slug}`,
       images: SHARE_IMAGE,
@@ -122,7 +122,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
       <JsonLd data={topicBreadcrumbJsonLd(topic)} />
       <header className="border-b border-fg pb-9">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+          <ol className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
             <li>
               <Link href="/ai" className="inline-flex min-h-11 items-center text-accent hover:underline">
                 AI desk
@@ -135,11 +135,10 @@ export default async function TopicPage({ params }: TopicPageProps) {
 
         <div className="mt-4 grid gap-7 lg:grid-cols-[minmax(0,1.45fr)_minmax(15rem,0.55fr)] lg:gap-14">
           <div>
-            <p className="eyebrow">Active topic map</p>
-            <h1 className="font-display mt-3 text-balance text-[31px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[42px]">
+            <h1 className="font-display mt-3 text-balance text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[36px]">
               {topic.label}
             </h1>
-            <p className="mt-4 max-w-[64ch] text-[16px] leading-7 text-muted">
+            <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">
               {topic.description}
             </p>
           </div>
@@ -168,7 +167,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
             {activity.latestActivityAt ? (
               <div className="flex items-baseline justify-between gap-4 py-3">
                 <dt className="section-label">Latest activity</dt>
-                <dd className="text-[13px] text-muted">
+                <dd className="text-[14px] text-muted">
                   <time dateTime={activity.latestActivityAt.toISOString()}>
                     {isoDate(activity.latestActivityAt)}
                   </time>
@@ -185,7 +184,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
 
       {startHere.length > 0 ? (
         <section aria-labelledby="topic-start-title" className="border-t border-fg pt-5">
-          <p className="section-label">Editorial path</p>
           <h2 id="topic-start-title" className="font-display mt-1 text-[21px] font-semibold">
             Start here
           </h2>
@@ -193,14 +191,14 @@ export default async function TopicPage({ params }: TopicPageProps) {
             {startHere.map((post) => (
               <li key={post.slug}>
                 <Link href={`/blog/${post.slug}`} className="block py-5 hover:text-accent">
-                  <p className="text-[13px] text-muted">
+                  <p className="text-[14px] text-muted">
                     <time dateTime={post.date.toISOString()}>{isoDate(post.date)}</time>
-                    {" · "}{post.readingMinutes} min read
+                    {", "}{post.readingMinutes} min read
                   </p>
                   <h3 className="font-display mt-2 max-w-[42ch] text-[18px] font-semibold leading-snug">
                     {post.title}
                   </h3>
-                  <p className="mt-2 max-w-[64ch] text-[14px] leading-6 text-muted">
+                  <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
                     {post.dek}
                   </p>
                 </Link>
@@ -215,7 +213,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
           aria-labelledby="topic-handbook-title"
           className={startHere.length > 0 ? "mt-12" : "border-t border-fg pt-5"}
         >
-          <p className="section-label">Learn from the handbook</p>
           <h2 id="topic-handbook-title" className="font-display mt-1 text-[21px] font-semibold">
             Reviewed references
           </h2>
@@ -226,15 +223,15 @@ export default async function TopicPage({ params }: TopicPageProps) {
                   href={`/ai/${entry.routeKind}/${entry.slug}`}
                   className="grid gap-2 py-5 hover:text-accent sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6"
                 >
-                  <p className="text-[13px] text-muted">
+                  <p className="text-[14px] text-muted">
                     <time dateTime={entry.updatedAt.toISOString()}>{isoDate(entry.updatedAt)}</time>
                     <span className="mt-1 block">{entry.readingMinutes} min read</span>
                   </p>
                   <div>
-                    <h3 className="font-display max-w-[42ch] text-[17px] font-semibold leading-snug">
+                    <h3 className="font-display max-w-[42ch] text-[18px] font-semibold leading-snug">
                       {entry.title}
                     </h3>
-                    <p className="mt-2 max-w-[64ch] text-[14px] leading-6 text-muted">
+                    <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
                       {entry.summary}
                     </p>
                   </div>
@@ -254,7 +251,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
               : "border-t border-fg pt-5"
           }
         >
-          <p className="section-label">Learn and read</p>
           <h2 id="topic-reading-title" className="font-display mt-1 text-[21px] font-semibold">
             Verified Writing
           </h2>
@@ -265,15 +261,15 @@ export default async function TopicPage({ params }: TopicPageProps) {
                   href={`/blog/${post.slug}`}
                   className="grid gap-2 py-5 hover:text-accent sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6"
                 >
-                  <p className="text-[13px] text-muted">
+                  <p className="text-[14px] text-muted">
                     <time dateTime={post.date.toISOString()}>{isoDate(post.date)}</time>
                     <span className="mt-1 block">{post.readingMinutes} min read</span>
                   </p>
                   <div>
-                    <h3 className="font-display max-w-[42ch] text-[17px] font-semibold leading-snug">
+                    <h3 className="font-display max-w-[42ch] text-[18px] font-semibold leading-snug">
                       {post.title}
                     </h3>
-                    <p className="mt-2 max-w-[64ch] text-[14px] leading-6 text-muted">
+                    <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
                       {post.dek}
                     </p>
                   </div>
@@ -293,7 +289,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
               : "border-t border-fg pt-5"
           }
         >
-          <p className="section-label">Reviewed signal</p>
           <h2 id="topic-signal-title" className="font-display mt-1 mb-5 text-[21px] font-semibold">
             What changed
           </h2>
@@ -306,8 +301,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
       ) : null}
 
       <footer className="mt-12 flex flex-wrap gap-3 border-t-2 border-fg pt-6">
-        <Link href="/ai" className="btn btn-secondary">
-          <span aria-hidden="true">&larr;</span> Back to AI desk
+        <Link href="/ai" className="btn btn-secondary">Back to AI desk
         </Link>
         <Link href="/blog" className="btn btn-ghost">
           Browse Writing

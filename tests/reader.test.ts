@@ -119,6 +119,6 @@ describe("ordering stories for a reader", () => {
   it("offers a role page to search engines from three explained stories", () => {
     const thin = feed(entry(1, []), entry(2, []), entry(3, [], 5, false));
     expect([isIndexableRole(thin, "curious"), isIndexableRole(all, "curious")]).toEqual([false, true]);
-    expect(storiesForRole(feed(...Array.from({ length: 20 }, (_, i) => entry(i + 1, []))), "curious")).toHaveLength(12);
+    expect(storiesForRole(feed(...Array.from({ length: 20 }, (_, i) => entry(i + 1, []))), "curious")).toHaveLength(11);
   });
 });

@@ -35,7 +35,7 @@ export function describeIssue(issue: DailyIssue): IssueSummary {
 function describeEdition(date: string, createdAt: string, titles: string[], explained: number): IssueSummary {
   const headlines = titles.slice(0, 3);
   return {
-    kind: "automatic", date, title: `AI news for ${longDate(date)}`, description: headlines.join(" · "),
+    kind: "automatic", date, title: `AI news for ${longDate(date)}`, description: headlines.join("; "),
     publishedAt: new Date(createdAt), indexable: explained >= MIN_EXPLAINED, headlines,
   };
 }

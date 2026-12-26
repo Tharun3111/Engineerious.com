@@ -40,7 +40,7 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
           <h2 id="handbook-proof-record" className="section-label text-fg">
             Proof record
           </h2>
-          <span className="text-[13px] text-positive">
+          <span className="text-[14px] text-positive">
             Reviewed
           </span>
         </div>
@@ -48,37 +48,37 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
         <dl className="mt-4 divide-y divide-rule border-y border-rule">
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Origin</dt>
-            <dd className="text-[13px] leading-5 text-fg">{ORIGIN_LABELS[entry.origin]}</dd>
+            <dd className="text-[14px] leading-5 text-fg">{ORIGIN_LABELS[entry.origin]}</dd>
           </div>
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Sources</dt>
-            <dd className="text-[13px] capitalize leading-5 text-fg">{entry.sourceStatus}</dd>
+            <dd className="text-[14px] capitalize leading-5 text-fg">{entry.sourceStatus}</dd>
           </div>
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Tested</dt>
-            <dd className="text-[13px] capitalize leading-5 text-fg">
+            <dd className="text-[14px] capitalize leading-5 text-fg">
               {entry.testedStatus.replaceAll("_", " ")}
             </dd>
           </div>
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Authenticity</dt>
-            <dd className="text-[13px] capitalize leading-5 text-fg">
+            <dd className="text-[14px] capitalize leading-5 text-fg">
               {entry.authenticityStatus}
             </dd>
           </div>
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Reviewed by</dt>
-            <dd className="text-[13px] leading-5 text-fg">{entry.reviewedBy}</dd>
+            <dd className="text-[14px] leading-5 text-fg">{entry.reviewedBy}</dd>
           </div>
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Reviewed</dt>
-            <dd className="text-[13px] text-fg">
+            <dd className="text-[14px] text-fg">
               <time dateTime={entry.reviewedAt.toISOString()}>{isoDate(entry.reviewedAt)}</time>
             </dd>
           </div>
           <div className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
             <dt className="section-label">Updated</dt>
-            <dd className="text-[13px] text-fg">
+            <dd className="text-[14px] text-fg">
               <time dateTime={entry.updatedAt.toISOString()}>{isoDate(entry.updatedAt)}</time>
             </dd>
           </div>
@@ -94,7 +94,7 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
             {facts.map(([label, value]) => (
               <div key={label} className="grid grid-cols-[6.4rem_minmax(0,1fr)] gap-3 py-3">
                 <dt className="section-label">{label}</dt>
-                <dd className="text-[13px] capitalize leading-5 text-fg">{value}</dd>
+                <dd className="text-[14px] capitalize leading-5 text-fg">{value}</dd>
               </div>
             ))}
           </dl>
@@ -106,26 +106,26 @@ export function HandbookProvenance({ entry }: { entry: PublishedHandbookEntry })
           <h2 id="handbook-source-ledger" className="section-label text-fg">
             Source ledger
           </h2>
-          <span className="text-[13px] tabular-nums text-muted">
+          <span className="text-[14px] tabular-nums text-muted">
             {entry.sources.length}
           </span>
         </div>
         <ol className="mt-3 divide-y divide-rule border-y border-rule">
-          {entry.sources.map((source, index) => (
+          {entry.sources.map((source) => (
             <li key={source.url} className="py-4">
-              <p className="text-[13px] text-muted">
-                Source {String(index + 1).padStart(2, "0")} · {source.publisher}
+              <p className="text-[14px] text-muted">
+                {source.publisher}
               </p>
               <a
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 inline-flex min-h-11 items-center text-[13.5px] font-semibold leading-5 text-accent hover:underline"
+                className="mt-1 inline-flex min-h-11 items-center text-[14px] font-semibold leading-5 text-accent hover:underline"
               >
-                {source.label} <span aria-hidden="true">&nbsp;↗</span>
+                {source.label}
               </a>
-              <p className="text-[13px] leading-5 text-muted">
-                {source.publishedAt ? `Published ${isoDate(source.publishedAt)} · ` : ""}
+              <p className="text-[14px] leading-5 text-muted">
+                {source.publishedAt ? `Published ${isoDate(source.publishedAt)}. ` : ""}
                 Accessed {isoDate(source.accessedAt)}
               </p>
             </li>

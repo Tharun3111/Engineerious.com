@@ -17,6 +17,7 @@ import {
 } from "@/lib/handbook";
 import { AUTHOR_NAME, SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 import { isoDate } from "@/lib/time";
+import { getTopic } from "@/lib/topics";
 
 type HandbookPageProps = {
   params: Promise<{ kind: string; slug: string }>;
@@ -46,7 +47,7 @@ export function handbookArticleJsonLd(entry: PublishedHandbookEntry) {
     "@type": "Article",
     headline: entry.title,
     description: entry.summary,
-    articleSection: `${KIND_LABELS[entry.kind]} · AI engineering handbook`,
+    articleSection: `${KIND_LABELS[entry.kind]}, AI engineering handbook`,
     datePublished: entry.publishedAt.toISOString(),
     dateModified: entry.updatedAt.toISOString(),
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
@@ -94,7 +95,7 @@ export async function generateMetadata({ params }: HandbookPageProps): Promise<M
 
   const path = `/ai/${entry.routeKind}/${entry.slug}`;
   return {
-    title: `${entry.title} — AI engineering handbook`,
+    title: `${entry.title}: AI engineering handbook`,
     description: entry.summary,
     alternates: { canonical: path },
     authors: [{ name: AUTHOR_NAME }],
@@ -131,7 +132,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
 
       <header className="border-b border-fg pb-9 sm:pb-11">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+          <ol className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
             <li>
               <Link href="/ai" className="inline-flex min-h-11 items-center text-accent hover:underline">
                 AI desk
@@ -146,21 +147,19 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
           </ol>
         </nav>
 
-        <p className="eyebrow mt-5">Reviewed AI engineering handbook · {KIND_LABELS[entry.kind]}</p>
-        <h1 className="font-display mt-3 max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.16] tracking-[-0.035em] sm:text-[42px]">
+        <h1 className="font-display mt-3 max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.16] tracking-[-0.035em] sm:text-[36px]">
           {entry.title}
         </h1>
-        <p className="mt-5 max-w-[66ch] text-[17px] leading-7 text-muted sm:text-[18px] sm:leading-8">
+        <p className="mt-5 max-w-[58ch] text-[18px] leading-7 text-muted sm:leading-8">
           {entry.summary}
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
           <BrandMark />
-          <p className="text-[13px] font-semibold">{AUTHOR_NAME}</p>
-          <span aria-hidden="true" className="text-rule-strong">·</span>
-          <p className="text-[13px] text-muted">
+          <p className="text-[14px] font-semibold">{AUTHOR_NAME}</p>
+          <p className="text-[14px] text-muted">
             Published <time dateTime={entry.publishedAt.toISOString()}>{isoDate(entry.publishedAt)}</time>
-            {" · "}{entry.readingMinutes} min read
+            {", "}{entry.readingMinutes} min read
           </p>
         </div>
 
@@ -169,7 +168,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
             {entry.topicSlugs.map((topicSlug) => (
               <li key={topicSlug}>
                 <Link href={`/topics/${topicSlug}`} className="pill pill-accent min-h-11 hover:underline">
-                  {topicSlug.toUpperCase()}
+                  {getTopic(topicSlug)!.label}
                 </Link>
               </li>
             ))}
@@ -187,15 +186,14 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
             aria-labelledby="handbook-my-take"
             className="mt-12 border-l-2 border-accent bg-accent-tint px-5 py-6 sm:px-7"
           >
-            <p className="eyebrow text-accent-strong">Personal analysis</p>
-            <h2 id="handbook-my-take" className="font-display mt-2 text-[20px] font-semibold">
+            <h2 id="handbook-my-take" className="font-display mt-2 text-[21px] font-semibold">
               My Take
             </h2>
             <p className="mt-3 whitespace-pre-line text-[16px] leading-7 text-fg">{entry.myTake}</p>
           </section>
 
           {entry.tags.length > 0 ? (
-            <p className="mt-7 text-[13px] leading-6 text-muted">
+            <p className="mt-7 text-[14px] leading-6 text-muted">
               {entry.tags.map((tag) => `#${tag}`).join(" ")}
             </p>
           ) : null}
@@ -218,9 +216,8 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
       <footer className="border-t-2 border-fg pt-6">
         <Link
           href="/ai"
-          className="inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
-        >
-          <span aria-hidden="true">←&nbsp;</span> Back to the AI desk
+          className="inline-flex min-h-11 items-center text-[14px] font-medium text-accent hover:underline"
+        >Back to the AI desk
         </Link>
       </footer>
     </article>

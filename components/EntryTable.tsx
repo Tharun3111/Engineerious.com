@@ -21,7 +21,7 @@ export function EntryTable({
     return (
       <div data-feed-state="empty" className="border-y border-rule py-8">
         <p className="section-label">Status</p>
-        <p className="mt-2 max-w-[56ch] text-[15px] leading-7 text-muted">{emptyMessage}</p>
+        <p className="mt-2 max-w-[56ch] text-[16px] leading-7 text-muted">{emptyMessage}</p>
       </div>
     );
   }
@@ -45,12 +45,12 @@ export function EntryTable({
               <tr key={post.slug}>
                 <td>
                   <Link href={`/blog/${post.slug}`} className="block max-w-[52ch]">
-                    <span className="block text-[15px] font-semibold leading-snug tracking-[-0.005em] text-fg">
+                    <span className="block text-[16px] font-semibold leading-snug tracking-[-0.005em] text-fg">
                       {post.title}
                     </span>
-                    <span className="mt-1 block text-[13px] leading-6 text-muted">
+                    <span className="mt-1 block text-[14px] leading-6 text-muted">
                       {post.dek}
-                      {post.draft ? " · draft" : ""}
+                      {post.draft ? " (draft)" : ""}
                     </span>
                   </Link>
                 </td>

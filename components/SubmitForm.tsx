@@ -39,7 +39,7 @@ export function SubmitForm() {
     if (!error) form.reset();
   }
 
-  const label = "block text-[13px] font-medium";
+  const label = "block text-[14px] font-medium";
 
   return (
     <form onSubmit={onSubmit} className="card space-y-4 p-6" data-testid="submit-form">
@@ -105,7 +105,7 @@ export function SubmitForm() {
         <p
           role="status"
           data-submit-status={status}
-          className={`text-[13px] ${status === "error" ? "text-alarm" : "text-muted"}`}
+          className={`text-[14px] ${status === "error" ? "text-alarm" : "text-muted"}`}
         >
           {message}
         </p>

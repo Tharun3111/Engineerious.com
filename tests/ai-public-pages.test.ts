@@ -98,7 +98,7 @@ describe("public AI desk", () => {
     expect(html).toContain("Raw candidates remain off this page");
     expect(html).not.toContain('href="/topics/');
     expect(html).not.toContain("Engineering lenses");
-    expect(html).not.toContain("Published handbook");
+    expect(html).not.toContain("Engineering references with an opinion attached");
   });
 
   it("indexes reviewed signal and links only a topic that reaches its threshold", async () => {
@@ -134,7 +134,7 @@ describe("public AI desk", () => {
     const html = await renderPage(AiDeskPage);
 
     expect(metadata.robots).toEqual({ index: true, follow: true });
-    expect(html).toContain("Published handbook");
+    expect(html).toContain("Engineering references with an opinion attached");
     expect(html).toContain("Concepts");
     expect(html).toContain('href="/ai/concepts/hybrid-search"');
     expect(html).not.toContain("Frameworks");
@@ -159,7 +159,7 @@ describe("AI desk details", () => {
     mocks.getCuratedAiCorpus.mockResolvedValue({ signals: [signal(1, ["rag"])], error: null });
     mocks.getPublishedHandbookEntries.mockReturnValue([handbook(["rag"])]);
     const text = async () => (await renderPage(AiDeskPage)).replace(/<[^>]*>/g, "");
-    expect(await text()).toMatch(/0 writing · 1 signal · 1 handbook reference(?!s)/);
+    expect(await text()).toMatch(/0 writing, 1 signal, 1 handbook reference(?!s)/);
     mocks.getPublishedHandbookEntries.mockReturnValue([handbook(["rag"]), { ...handbook(["rag"]), slug: "second" }]);
     expect(await text()).toContain("2 handbook references");
   });
@@ -185,7 +185,7 @@ describe("active topic route", () => {
 
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(metadata.alternates).toEqual({ canonical: "/topics/agents" });
-    expect(html).toContain("Active topic map");
+    expect(html).toContain("What changed");
     expect(html).toContain("Tool-using systems");
     expect(html).toContain('id="signal-1"');
     expect(html).not.toContain("Start here");
@@ -267,7 +267,7 @@ describe("active topic route", () => {
     );
 
     expect(metadata.robots).toEqual({ index: true, follow: true });
-    expect(html).toContain("Learn from the handbook");
+    expect(html).toContain("Reviewed references");
     expect(html).toContain('href="/ai/concepts/hybrid-search"');
     expect(html).not.toContain("What changed");
   });

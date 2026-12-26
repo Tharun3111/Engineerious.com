@@ -13,8 +13,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   if (error) throw new Error("The paper could not be read.");
   if (!paper) notFound();
   return shareCard({
-    badge: "RESEARCH",
-    kicker: paper.summary ? "IN PLAIN WORDS" : `ARXIV ${paper.id}`,
+    badge: "Research",
+    kicker: paper.summary ? "In plain words" : `arXiv ${paper.id}`,
     title: paper.title,
     foot: authorLine(paper.authors) || "Authors named on arXiv",
   });

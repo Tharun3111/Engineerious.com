@@ -27,14 +27,13 @@ export default async function ArchivePage({
 
   return (
     <div className="space-y-8 py-12 sm:py-16">
-      <header className="grid gap-5 border-b border-fg pb-8 lg:grid-cols-[18rem_1fr] lg:gap-10">
-        <p className="eyebrow">Archive</p>
+      <header className="grid gap-5 border-b border-fg pb-8 ">
         <div className="max-w-3xl">
-          <h1 className="font-display text-balance text-[42px] font-semibold leading-[1.03] tracking-[-0.035em] sm:text-[56px]">
+          <h1 className="font-display text-balance text-[36px] font-semibold leading-[1.03] tracking-[-0.035em] sm:text-[60px]">
             Every day, in order.
           </h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-7 text-muted sm:text-[18px]">
-            Pick a date and see exactly what published that day — news, model updates, open-source releases, and the blog post.
+          <p className="mt-5 max-w-2xl text-[18px] leading-7 text-muted">
+            Pick a date and see exactly what published that day: news, model updates, open-source releases, and the blog post.
           </p>
         </div>
       </header>
@@ -43,7 +42,7 @@ export default async function ArchivePage({
         <div data-feed-state="empty" className="grid gap-3 border-y border-rule py-8 sm:grid-cols-[10rem_1fr]">
           <p className="section-label">Archive status</p>
           <p className="max-w-2xl text-[16px] leading-7 text-muted">
-            Nothing published yet — the archive fills in as posts clear review.
+            Nothing published yet. The archive fills in as posts clear review.
           </p>
         </div>
       ) : (

@@ -15,9 +15,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const cost = costPerThousand(model);
   const rating = bestRating(model, "overall");
   return shareCard({
-    badge: "AI MODEL",
-    kicker: labName(model.lab).toUpperCase(),
+    badge: "AI model",
+    kicker: labName(model.lab),
     title: model.name,
-    foot: [rating ? `Rated ${rating.rating}` : "Not rated yet", cost === null ? "no list price" : `${formatPrice(cost)} per 1,000 questions`].join(" · "),
+    foot: [rating ? `Rated ${rating.rating}` : "Not rated yet", cost === null ? "no list price" : `${formatPrice(cost)} per 1,000 questions`].join(", "),
   });
 }

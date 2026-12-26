@@ -62,12 +62,12 @@ export function Diagram({ spec }: { spec?: DiagramSpec | null }) {
   if (!spec || !svg) return null;
 
   return (
-    <div className="max-w-[68ch] border border-rule p-5">
+    <div className="max-w-[58ch] border border-rule p-5">
       <p className="section-label">{spec.title}</p>
       {/* mermaid.render() with securityLevel: "strict" is the only supported way to
           get its SVG output — this is Mermaid's own sanitized output, not raw input. */}
       <div className="mt-3 overflow-x-auto" dangerouslySetInnerHTML={{ __html: svg }} />
-      <ul className="mt-4 space-y-1.5 text-[13px] leading-6 text-muted">
+      <ul className="mt-4 space-y-1.5 text-[14px] leading-6 text-muted">
         {spec.steps.map((s, i) => (
           <li key={i}>
             <span className="font-semibold text-fg">{s.label}:</span> {s.detail}

@@ -21,7 +21,8 @@ function describeOrder({ role, topics }: Reader): string {
 
 /**
  * The home page's stories. Everyone is sent the same top stories (`children`); a reader
- * who has chosen a role or topics gets them reordered here, in their own browser.
+ * who has chosen a role or topics gets them reordered here, in their own browser. With a
+ * role the first story fills one row, not two, so one story fewer leaves no gap at the end.
  */
 export function ReaderStories({ count, children }: { count: number; children: ReactNode }) {
   const reader = useReader();
@@ -40,7 +41,7 @@ export function ReaderStories({ count, children }: { count: number; children: Re
     return () => request.abort();
   }, [personal, feed]);
 
-  const picks = personal && feed !== null && feed !== "failed" ? rankForReader(feed, reader, count) : [];
+  const picks = personal && feed !== null && feed !== "failed" ? rankForReader(feed, reader, reader.role ? count - 1 : count) : [];
   const ready = picks.length > 0;
   const status = !personal
     ? "Choose your role or topics, and stories that matter to you come first."
@@ -54,10 +55,10 @@ export function ReaderStories({ count, children }: { count: number; children: Re
 
   return (
     <section aria-labelledby="top-stories-title">
-      <h2 id="top-stories-title" className="font-display text-[30px] sm:text-[38px]">
+      <h2 id="top-stories-title" className="font-display text-[30px] sm:text-[36px]">
         {ready ? "Top stories for you" : "Top stories"}
       </h2>
-      <p className="mb-5 mt-1 flex flex-wrap items-center gap-x-3 text-[15.5px] text-muted">
+      <p className="mb-5 mt-1 flex flex-wrap items-center gap-x-3 text-[16px] text-muted">
         <span role="status">{status}</span>
         <Link href="/you" className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
           Choose topics

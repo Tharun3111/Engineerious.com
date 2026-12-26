@@ -14,12 +14,12 @@ export function Explanation({ explanation }: { explanation: ExplanationView }) {
   return (
     <section aria-labelledby="explained-title" className="mt-10 max-w-[46rem]">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="explained-title" className="font-display text-[20px] font-semibold">
+        <h2 id="explained-title" className="font-display text-[21px] font-semibold">
           What it means
         </h2>
         <AiLabel />
       </div>
-      <p className="mt-2 text-[14.5px] leading-6 text-muted">
+      <p className="mt-2 text-[14px] leading-6 text-muted">
         Written by AI from {count === 1 ? "the report" : `the ${count} reports`} named at the end. No person checked it first, so open a
         source before you rely on it.{" "}
         <Link href="/editorial-standards#ai-explanations" className="text-accent underline underline-offset-2">
@@ -28,9 +28,9 @@ export function Explanation({ explanation }: { explanation: ExplanationView }) {
       </p>
 
       <h3 className="mt-6 text-[16px] font-semibold">What happened</h3>
-      <p className="mt-1 text-[17px] leading-8">{explanation.whatHappened}</p>
+      <p className="mt-1 text-[18px] leading-8">{explanation.whatHappened}</p>
       <h3 className="mt-5 text-[16px] font-semibold">Why it matters</h3>
-      <p className="mt-1 text-[17px] leading-8">{explanation.whyItMatters}</p>
+      <p className="mt-1 text-[18px] leading-8">{explanation.whyItMatters}</p>
 
       <div className="mt-6">
         <AudienceNotes explanation={explanation} />
@@ -50,9 +50,9 @@ export function Explanation({ explanation }: { explanation: ExplanationView }) {
               href={source.url}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="inline-flex min-h-11 items-center text-[14.5px] text-accent underline-offset-2 hover:underline"
+              className="inline-flex min-h-11 items-center text-[14px] text-accent underline-offset-2 hover:underline"
             >
-              {source.publisher}&nbsp;<span aria-hidden="true">↗</span>
+              {source.publisher}
             </a>
           </li>
         ))}

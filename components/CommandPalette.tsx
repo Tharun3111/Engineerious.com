@@ -162,7 +162,7 @@ export function CommandPalette() {
         ref={triggerRef}
         type="button"
         onClick={openPalette}
-        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-rule-strong bg-bg text-[12px] lg:px-3 text-muted transition-colors duration-150 hover:border-accent"
+        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-rule-strong bg-bg text-[14px] lg:px-3 text-muted transition-colors duration-150 hover:border-accent"
         aria-label="Search Engineerious"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -234,7 +234,7 @@ export function CommandPalette() {
                     <span className="t">{item.title}</span>
                     <span className="g">
                       {KIND_LABELS[item.kind]}
-                      {item.label ? ` · ${item.label}` : ""}
+                      {item.label ? `, ${item.label}` : ""}
                     </span>
                   </li>
                 ))}

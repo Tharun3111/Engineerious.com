@@ -54,7 +54,7 @@
   --fill-hardware: #c8de4c;
 
   /* One reading width for the whole site, in rem so it does not change with the font. */
-  --measure: 42rem;
+  --measure: 40rem;
   color-scheme: light;
 }
 
@@ -214,18 +214,7 @@
   border-radius: 14px;
 }
 
-.card-hover {
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
-}
-
-.card-hover:hover {
-  border-color: var(--rule-strong);
-  box-shadow: var(--lift);
-  transform: translateY(-3px);
-}
+.card-hover:hover { border-color: var(--accent); }
 
 .btn {
   display: inline-flex;
@@ -235,7 +224,7 @@
   min-height: 44px;
   border-radius: 10px;
   font-weight: 650;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   padding: 0.7rem 1.1rem;
   transition:
@@ -281,7 +270,7 @@
 .btn-sm {
   min-height: 44px;
   padding: 0.65rem 0.95rem;
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 .field {
@@ -312,7 +301,7 @@
   border: 1px solid var(--rule);
   background: var(--surface);
   padding: 0.15rem 0.7rem;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 550;
   line-height: 1.5;
   color: var(--muted);
@@ -351,7 +340,7 @@
   max-width: var(--measure);
   margin-inline: auto;
   font-family: var(--font-sans);
-  font-size: 17.5px;
+  font-size: 18px;
   line-height: 1.68;
 }
 
@@ -367,7 +356,7 @@
 .prose h2 {
   margin-top: 2.3em;
   font-family: var(--font-sans);
-  font-size: 25px;
+  font-size: 24px;
   font-weight: 680;
   line-height: 1.25;
   letter-spacing: -0.015em;
@@ -377,7 +366,7 @@
 .prose h3 {
   margin-top: 1.9em;
   font-family: var(--font-sans);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 650;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -444,7 +433,7 @@
   border-radius: 10px;
   padding: 1rem 1.1rem;
   overflow-x: auto;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -523,7 +512,7 @@
 }
 
 .artifact-cap {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted);
   margin-bottom: 0.7rem;
@@ -532,7 +521,7 @@
 /* Version strings, identifiers, dates, table data. Tabular so numbers align
  * down a column. */
 .ver {
-  font-size: 12.5px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -565,7 +554,7 @@
 .evidence-rail__intro > p:last-child:not(:first-child) {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -584,14 +573,14 @@
 
 .evidence-rail__signals dt {
   color: var(--accent-strong);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
 }
 
 .evidence-rail__signals dd {
   margin-top: 5px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -662,7 +651,7 @@
 }
 
 .scope-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   margin: 0 0 9px;
   color: var(--fg);
@@ -679,7 +668,7 @@
 }
 
 .scope li {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.48;
   padding-left: 15px;
   position: relative;
@@ -744,12 +733,12 @@
 }
 
 .tiles .tile-k {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .tiles .tile-v {
-  font-size: 19px;
+  font-size: 18px;
   margin-top: 3px;
   font-variant-numeric: tabular-nums;
   color: var(--fg);
@@ -774,11 +763,11 @@
 .entry-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .entry-table th {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   text-align: left;
   padding: 10px 14px;
@@ -811,7 +800,7 @@
 /* components/CommandPalette.tsx for behaviour.                            */
 /* ---------------------------------------------------------------------- */
 .kbd {
-  font-size: 13px;
+  font-size: 14px;
   border: 1px solid var(--rule-strong);
   border-bottom-width: 2px;
   border-radius: 4px;
@@ -862,7 +851,7 @@
   min-height: 44px;
   border-radius: 6px;
   padding-inline: 10px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted);
   cursor: pointer;
@@ -878,7 +867,7 @@
   border: 0;
   border-bottom: 1px solid var(--rule);
   padding: 15px 17px;
-  font-size: 14.5px;
+  font-size: 14px;
   background: transparent;
   color: var(--fg);
   outline: none;
@@ -912,7 +901,7 @@
 }
 
 .cmdk-item .t {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -920,7 +909,7 @@
 }
 
 .cmdk-item .g {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -947,13 +936,13 @@
   padding: 8px 13px;
   display: flex;
   gap: 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
 .cmdk-empty {
   padding: 22px 17px;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -976,7 +965,7 @@
   background: color-mix(in srgb, var(--t) 11%, var(--surface));
   color: var(--t);
   padding: 0.1rem 0.65rem;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 650;
   line-height: 1.55;
 }
@@ -993,6 +982,10 @@
   background: var(--t);
 }
 
+/* Every other story is open on the page, under a rule in its topic's colour. */
+.story { border-top: 4px solid var(--t); padding-top: 1rem; }
+.field-band .story { border-color: rgb(255 255 255 / 0.5); }
+
 /* The first story on a page takes its topic's colour. */
 .story-lead {
   background: color-mix(in srgb, var(--t) 9%, var(--surface));
@@ -1006,7 +999,6 @@
 .full-bleed { margin-inline: calc(50% - 50vw); }
 .hero-field,
 .field-band { overflow: clip; background: var(--field); color: #fff; }
-.hero-field { background: linear-gradient(168deg, var(--field) 45%, var(--field-deep)); }
 
 .btn-sun { background: var(--sun); color: var(--sun-fg); }
 .btn-sun:hover { background: #ffd970; }
@@ -1016,18 +1008,19 @@
 .btn-sheet:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
 .btn-sheet:disabled { visibility: hidden; }
 
-.role-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.role-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .role-tabs button {
   min-height: 44px;
   cursor: pointer;
   border: 1px solid var(--rule-strong);
   border-radius: 999px;
   background: var(--surface);
-  padding: 0 clamp(0.45rem, 2.2vw, 0.88rem);
-  font-size: 15px;
+  padding: 0 clamp(0.45rem, 2.2vw, 0.75rem);
+  font-size: 14px;
   font-weight: 600;
   transition: background-color 150ms ease, color 150ms ease;
 }
+@media (min-width: 640px) { .role-tabs button { font-size: 16px; } }
 .role-tabs button:hover { border-color: var(--accent); }
 .role-tabs button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
 :is(.hero-field, .field-band) .role-tabs button { border-color: rgb(255 255 255 / 0.45); background: transparent; color: #fff; }
@@ -1129,8 +1122,10 @@
   text-align: left;
   color: var(--fg);
 }
-button.cal-cell { cursor: pointer; transition: background-color 200ms ease, color 200ms ease, transform 180ms ease, box-shadow 180ms ease; }
-button.cal-cell:hover { z-index: 1; box-shadow: var(--lift); transform: translateY(-3px) scale(1.03); }
+/* Long words break at a syllable: a cell is about ten letters wide. */
+.cal-cell { hyphens: auto; }
+button.cal-cell { cursor: pointer; transition: background-color 200ms ease, color 200ms ease; }
+button.cal-cell:hover { box-shadow: inset 0 0 0 2px var(--t); }
 .cal-cell[aria-pressed="true"] { background: var(--t-fill); color: var(--t-fg); }
 .cal-number { font-size: 16px; font-weight: 750; line-height: 1.15; }
 .cal-cell:not(.cal-empty) .cal-number { color: var(--t); }
@@ -1140,8 +1135,8 @@ button.cal-cell:hover { z-index: 1; box-shadow: var(--lift); transform: translat
 .cal-cell[data-today]::after {
   content: "";
   position: absolute;
-  top: 9px;
-  right: 8px;
+  top: 4px;
+  right: 4px;
   width: 9px;
   height: 9px;
   border-radius: 50%;
@@ -1159,25 +1154,14 @@ button.cal-cell:hover { z-index: 1; box-shadow: var(--lift); transform: translat
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 550;
     line-height: 1.32;
     overflow-wrap: anywhere;
   }
 }
 
-/* Cards settle into place as they scroll into view. Movement only, never a fade, so
- * text is readable at every moment and in browsers without scroll animations. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-  }
-}
-@keyframes rise { from { transform: translateY(34px); } }
-
 @media (prefers-reduced-motion: reduce) {
   .sheet-arrive { display: none; }
   .cal-rise { animation: none; }
-  .card-hover:hover,
-  button.cal-cell:hover { transform: none; }
 }

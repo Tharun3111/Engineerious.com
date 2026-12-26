@@ -31,7 +31,7 @@ const FEED: ReaderFeed = {
 const choose = (change: Partial<Reader>) => act(() => void updateReader(() => ({ ...NEW_READER, ...change })));
 const button = (name: string) => screen.getByRole("button", { name });
 const headlines = () => screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
-const home = () => render(<><RolePicker /><ReaderStories count={2}><p>Same for everyone</p></ReaderStories></>);
+const home = () => render(<><RolePicker /><ReaderStories count={3}><p>Same for everyone</p></ReaderStories></>);
 
 beforeEach(() => {
   updateReader(() => NEW_READER);
@@ -73,6 +73,7 @@ describe("home page stories", () => {
     expect(screen.getByRole("status").textContent).toBe("Ordered for engineers, with more on Agents and Policy and law.");
     fireEvent.click(button("Engineer"));
     expect(screen.getByRole("status").textContent).toBe("Ordered with more on Agents and Policy and law.");
+    expect(headlines()).toHaveLength(3);
     expect(screen.queryByText("AI-generated")).toBeNull();
     expect(m.fetch).toHaveBeenCalledOnce();
     choose({});

@@ -63,7 +63,7 @@ describe("one issue per day", () => {
     m.archive.mockResolvedValue({ briefs: [reviewed("2026-12-23"), reviewed("2026-08-25")], error: "1 bad row" });
     const { issues, error } = await getIssueArchive();
     expect(issues.map((issue) => [issue.date, issue.kind])).toEqual([["2026-12-24", "automatic"], ["2026-12-23", "reviewed"], ["2026-08-25", "reviewed"]]);
-    expect(issues[0]).toMatchObject({ title: "AI news for December 24, 2026", description: "A · B · C", indexable: true });
+    expect(issues[0]).toMatchObject({ title: "AI news for December 24, 2026", description: "A; B; C", indexable: true });
     expect(error).toBe("1 bad row");
     expect((await getIssueArchive(1)).issues).toHaveLength(1);
   });

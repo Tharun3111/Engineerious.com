@@ -14,8 +14,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   if (!story) notFound();
   const topics = story.topics.flatMap((topic) => storyTopicLabel(topic) ?? []).join(" / ");
   return shareCard({
-    badge: "AI NEWS",
-    kicker: topics.toUpperCase() || "STORY",
+    badge: "AI news",
+    kicker: topics || "Story",
     title: story.title,
     foot: story.coverage.length === 1 ? `Reported by ${story.lead.publisher}` : `${story.coverage.length} reports in one place`,
   });

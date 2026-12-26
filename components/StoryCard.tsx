@@ -27,34 +27,34 @@ export function StoryCard({
   story: StoryView;
   /** Written by AI. They replace the excerpt, which covers the same ground. */
   notes?: readonly StoryNote[];
-  /** The first card on a page: larger, and always shows its excerpt. */
+  /** The first story on a page: larger, on its topic's colour, and always shows its excerpt. */
   lead?: boolean;
   headingLevel?: "h2" | "h3";
 }) {
   const several = story.coverage.length > 1;
   return (
-    <article data-topic={story.topics[0]} className={`card card-hover relative flex h-full flex-col ${lead ? "story-lead p-6 sm:p-9" : "p-5"}`}>
+    <article data-topic={story.topics[0]} className={`relative flex h-full flex-col ${lead ? "card story-lead p-6 sm:p-9" : "story"}`}>
       <Heading
         className={
           lead
-            ? "font-display max-w-[30ch] text-balance text-[26px] leading-[1.15] sm:text-[36px]"
-            : "font-display text-pretty text-[19px] leading-[1.25]"
+            ? "font-display max-w-[24ch] text-balance text-[30px] leading-[1.1] sm:text-[36px] lg:text-[48px]"
+            : "font-display text-pretty text-[21px] leading-[1.25]"
         }
       >
-        {/* The whole card is the target; the link's own text stays its name. */}
+        {/* The whole entry is the target; the link's own text stays its name. */}
         <Link href={`/news/${story.slug}`} className="after:absolute after:inset-0 after:content-[''] hover:text-accent">
           {story.title}
         </Link>
       </Heading>
       {notes.map(({ label, text }) => (
-        <p key={label} className={`mt-3 ${lead ? "max-w-[64ch] text-[16px] leading-7" : "text-[14.5px] leading-6"}`}>
+        <p key={label} className={`mt-3 ${lead ? "max-w-[52ch] text-[18px] leading-7" : "text-[14px] leading-6"}`}>
           <strong className="font-semibold">{label}: </strong>
           {text}
         </p>
       ))}
       {notes.length > 0 && <p className="mt-3"><AiLabel /></p>}
       {story.excerpt && notes.length === 0 && (
-        <p className={`mt-3 text-muted ${lead ? "max-w-[64ch] text-[16px] leading-7" : "line-clamp-3 text-[14.5px] leading-6"}`}>
+        <p className={`mt-3 text-muted ${lead ? "max-w-[52ch] text-[18px] leading-7" : "line-clamp-3 text-[14px] leading-6"}`}>
           {story.excerpt}
         </p>
       )}

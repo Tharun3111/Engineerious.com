@@ -43,7 +43,7 @@ export function Nav() {
     const current = isCurrent(pathname, href);
     return {
       current,
-      className: `inline-flex min-h-11 items-center text-[13px] transition-colors duration-150 ${
+      className: `inline-flex min-h-11 items-center text-[14px] transition-colors duration-150 ${
         mobile ? "w-full border-b border-rule px-1" : "border-b-2 border-transparent"
       } ${
         current
@@ -66,7 +66,7 @@ export function Nav() {
             onClick={() => setMenuOpen(false)}
           >
             <BrandMark />
-            <span className="font-display whitespace-nowrap text-[15px] font-semibold tracking-[-0.035em] text-fg">
+            <span className="font-display whitespace-nowrap text-[16px] font-semibold tracking-[-0.035em] text-fg">
               {SITE_NAME}
             </span>
           </Link>

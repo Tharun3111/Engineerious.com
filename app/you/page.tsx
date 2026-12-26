@@ -15,8 +15,8 @@ export default function YouPage() {
   return (
     <div className="space-y-10 py-10 sm:py-14">
       <header>
-        <h1 className="font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[40px]">For you</h1>
-        <p className="mt-3 max-w-[62ch] text-[16px] leading-7 text-muted">
+        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">For you</h1>
+        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
           No account needed. Your choices are kept only in this browser and are never sent to us.{" "}
           <Link href="/privacy#privacy-for-you" className="text-accent underline underline-offset-2">Privacy</Link>
         </p>

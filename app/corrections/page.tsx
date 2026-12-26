@@ -16,8 +16,7 @@ export default function CorrectionsPage() {
   return (
     <div className="py-14 sm:py-20">
       <header className="max-w-2xl border-b border-rule pb-10">
-        <p className="eyebrow">Corrections policy</p>
-        <h1 className="font-display mt-3 text-balance text-[38px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
+        <h1 className="font-display mt-3 text-balance text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
           Errors get fixed and marked, not quietly edited away.
         </h1>
       </header>
@@ -32,8 +31,8 @@ export default function CorrectionsPage() {
 
         <h2>Reporting an error in an article</h2>
         <p>
-          If a post states something factually wrong — a misquoted number, a
-          misattributed source, a claim that doesn&rsquo;t hold up — email{" "}
+          If a post states something factually wrong (a misquoted number, a
+          misattributed source, a claim that doesn&rsquo;t hold up), email{" "}
           {contactEmail ? (
             <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           ) : (
@@ -47,13 +46,13 @@ export default function CorrectionsPage() {
           <li>
             <strong>Factual error in a claim, number, or attribution:</strong> the
             post is corrected, and the post&rsquo;s last-modified date updates to
-            reflect it. Substantive corrections — ones that change the meaning of a
-            claim, not a typo — are noted inline in the piece.
+            reflect it. Corrections that change the meaning of a
+            claim are noted inline in the piece.
           </li>
           <li>
             <strong>Outdated but not wrong when written</strong> (a tool changed
             pricing, a model was deprecated): treated as an update, not a correction,
-            and handled the same way — noted, dated.
+            and handled the same way: noted and dated.
           </li>
           <li>
             <strong>Typo or formatting issue:</strong> fixed silently. These don&rsquo;t

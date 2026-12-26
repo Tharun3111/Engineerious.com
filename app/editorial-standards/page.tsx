@@ -12,8 +12,7 @@ export default function EditorialStandardsPage() {
   return (
     <div className="py-14 sm:py-20">
       <header className="max-w-2xl border-b border-rule pb-10">
-        <p className="eyebrow">Editorial standards</p>
-        <h1 className="font-display mt-3 text-balance text-[38px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
+        <h1 className="font-display mt-3 text-balance text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
           How this site decides what to publish and how to label it.
         </h1>
       </header>
@@ -67,27 +66,26 @@ export default function EditorialStandardsPage() {
         </p>
         <ul>
           <li>
-            <strong>Origin</strong> — human-written, AI-assisted, or AI-generated
+            <strong>Origin:</strong> human-written, AI-assisted, or AI-generated
             first draft. This is not optional or self-reported after the fact; the
             content schema rejects a post that omits it.
           </li>
           <li>
-            <strong>Source status</strong> — whether claims trace to primary sources,
+            <strong>Source status:</strong> whether claims trace to primary sources,
             secondary reporting, or a mix.
           </li>
           <li>
-            <strong>Tested status</strong> — whether a described technical claim was
+            <strong>Tested status:</strong> whether a described technical claim was
             never independently tested, tested once, or independently repeated.
           </li>
           <li>
-            <strong>Authenticity status</strong> — <em>pending</em> or{" "}
+            <strong>Authenticity status:</strong> <em>pending</em> or{" "}
             <em>verified</em>. A post cannot be marked verified without both a named
-            human reviewer and a timestamp attached — the schema enforces this, it
-            isn&rsquo;t a style convention.
+            human reviewer and a timestamp attached. The schema enforces this.
           </li>
         </ul>
         <p>
-          You can see this provenance block at the top of every post — see, for
+          You can see this provenance block at the top of every post. See, for
           example, any entry in the{" "}
           <Link href="/blog">blog</Link>.
         </p>
@@ -102,8 +100,8 @@ export default function EditorialStandardsPage() {
           generically AI-sounding.
         </p>
         <p>
-          That review pass is a check, not a gate — it flags problems for a human to
-          see, it does not approve anything itself.{" "}
+          That review pass is only a check: it flags problems for a human to
+          see and approves nothing itself.{" "}
           <strong>
             No draft from this pipeline, and no newsletter, goes live without the editor
             personally reviewing and approving it.

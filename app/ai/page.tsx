@@ -108,11 +108,10 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
     <div className="mx-auto max-w-5xl py-10 sm:py-14">
       <header className="grid gap-7 border-b border-fg pb-9 lg:grid-cols-[minmax(0,1.5fr)_minmax(15rem,0.65fr)] lg:gap-14">
         <div>
-          <p className="eyebrow">AI engineering desk</p>
-          <h1 className="font-display mt-3 max-w-[24ch] text-balance text-[29px] font-semibold leading-[1.22] tracking-[-0.035em] sm:text-[40px]">
+          <h1 className="font-display mt-3 max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.22] tracking-[-0.035em] sm:text-[36px]">
             The useful signal starts after the feed.
           </h1>
-          <p className="mt-5 max-w-[64ch] text-[16px] leading-7 text-muted">
+          <p className="mt-5 max-w-[58ch] text-[16px] leading-7 text-muted">
             Raw feeds collect candidates. This desk shows only the items a human has
             classified, checked, and approved as immutable public copy. Rank can move as
             the source feed changes; the reviewed copy cannot.
@@ -123,16 +122,16 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
           <p className="section-label">Publication boundary</p>
           <dl className="mt-3 divide-y divide-rule border-y border-rule">
             <div className="py-3">
-              <dt className="text-[13px] text-muted">Input</dt>
-              <dd className="mt-1 text-[13.5px] leading-5">Approved feed candidate</dd>
+              <dt className="text-[14px] text-muted">Input</dt>
+              <dd className="mt-1 text-[14px] leading-5">Approved feed candidate</dd>
             </div>
             <div className="py-3">
-              <dt className="text-[13px] text-muted">Public copy</dt>
-              <dd className="mt-1 text-[13.5px] leading-5">Reviewed, source-linked snapshot</dd>
+              <dt className="text-[14px] text-muted">Public copy</dt>
+              <dd className="mt-1 text-[14px] leading-5">Reviewed, source-linked snapshot</dd>
             </div>
             <div className="py-3">
-              <dt className="text-[13px] text-muted">Automation</dt>
-              <dd className="mt-1 text-[13.5px] leading-5">Cannot publish by itself</dd>
+              <dt className="text-[14px] text-muted">Automation</dt>
+              <dd className="mt-1 text-[14px] leading-5">Cannot publish by itself</dd>
             </div>
           </dl>
         </aside>
@@ -144,13 +143,12 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
 
       {handbookCollections.length > 0 ? (
         <section aria-labelledby="handbook-title" className="border-t border-fg pt-5">
-          <div className="grid gap-2 border-b border-rule pb-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
-            <p className="section-label">Published handbook</p>
+          <div className="border-b border-rule pb-4">
             <div>
-              <h2 id="handbook-title" className="font-display text-[19px] font-semibold">
+              <h2 id="handbook-title" className="font-display text-[18px] font-semibold">
                 Engineering references with an opinion attached
               </h2>
-              <p className="mt-1 max-w-[62ch] text-[13.5px] leading-6 text-muted">
+              <p className="mt-1 max-w-[58ch] text-[14px] leading-6 text-muted">
                 Each page has a human-reviewed explanation, explicit sources, and a
                 practical take. Draft templates stay outside this index.
               </p>
@@ -167,11 +165,11 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                 <div>
                   <h3
                     id={`handbook-${collection.routeKind}-title`}
-                    className="font-display text-[15px] font-semibold"
+                    className="font-display text-[16px] font-semibold"
                   >
                     {collection.label}
                   </h3>
-                  <p className="mt-1 text-[13px] text-muted">
+                  <p className="mt-1 text-[14px] text-muted">
                     {collection.entries.length} published
                   </p>
                 </div>
@@ -186,11 +184,11 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                           <span className="font-display block text-[16px] font-semibold leading-snug">
                             {entry.title}
                           </span>
-                          <span className="mt-1 block max-w-[62ch] text-[13.5px] leading-6 text-muted">
+                          <span className="mt-1 block max-w-[58ch] text-[14px] leading-6 text-muted">
                             {entry.summary}
                           </span>
                         </span>
-                        <span className="text-[13px] text-muted sm:text-right">
+                        <span className="text-[14px] text-muted sm:text-right">
                           <time dateTime={entry.updatedAt.toISOString()}>
                             {isoDate(entry.updatedAt)}
                           </time>
@@ -211,13 +209,12 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
           aria-labelledby="active-topics-title"
           className={`${handbookCollections.length > 0 ? "mt-12 " : ""}border-t border-fg pt-5`}
         >
-          <div className="grid gap-2 border-b border-rule pb-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
-            <p className="section-label">Active maps</p>
+          <div className="border-b border-rule pb-4">
             <div>
-              <h2 id="active-topics-title" className="font-display text-[19px] font-semibold">
+              <h2 id="active-topics-title" className="font-display text-[18px] font-semibold">
                 Topics with enough reviewed material to be useful
               </h2>
-              <p className="mt-1 max-w-[62ch] text-[13.5px] leading-6 text-muted">
+              <p className="mt-1 max-w-[58ch] text-[14px] leading-6 text-muted">
                 A hub opens with one verified Writing entry, one explicitly tagged
                 handbook reference, or three explicitly tagged reviewed signals. Titles
                 are never keyword-guessed into a topic.
@@ -231,17 +228,17 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                   href={`/topics/${activity.topic.slug}`}
                   className="grid min-h-20 gap-2 py-4 hover:text-accent sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-6"
                 >
-                  <span className="font-display text-[15px] font-semibold">
+                  <span className="font-display text-[16px] font-semibold">
                     {activity.topic.label}
                   </span>
                   <span className="text-[14px] leading-6 text-muted">
                     {activity.topic.description}
                   </span>
-                  <span className="text-[13px] text-muted">
-                    {activity.writing.length} writing &middot; {activity.signals.length} signal
+                  <span className="text-[14px] text-muted">
+                    {activity.writing.length} writing, {activity.signals.length} signal
                     {activity.signals.length === 1 ? "" : "s"}
                     {activity.handbook.length > 0
-                      ? ` · ${activity.handbook.length} handbook reference${
+                      ? `, ${activity.handbook.length} handbook reference${
                           activity.handbook.length === 1 ? "" : "s"
                         }`
                       : ""}
@@ -261,7 +258,6 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
       >
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="section-label">Current intelligence</p>
             <h2 id="reviewed-signal-title" className="font-display mt-1 text-[21px] font-semibold">
               Reviewed signal
             </h2>
@@ -290,7 +286,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
           Read verified writing
         </Link>
         <Link href="/editorial-standards" className="btn btn-ghost">
-          How review works <span aria-hidden="true">&rarr;</span>
+          How review works
         </Link>
       </footer>
     </div>

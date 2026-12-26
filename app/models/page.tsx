@@ -40,8 +40,8 @@ export default async function ModelsPage({ searchParams }: Props) {
   return (
     <div className="space-y-12 py-10 sm:py-14">
       <header>
-        <h1 className="font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[40px]">Which AI model should you use?</h1>
-        <p className="mt-3 max-w-[62ch] text-[16px] leading-7 text-muted">
+        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">Which AI model should you use?</h1>
+        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
           Say what you need. We compare what people prefer, what each model costs, and whether you can run it yourself.
         </p>
       </header>
@@ -50,18 +50,18 @@ export default async function ModelsPage({ searchParams }: Props) {
 
       {picks.length > 0 && (
         <section aria-labelledby="picks-title">
-          <h2 id="picks-title" className="font-display mb-5 text-[20px] font-semibold">
+          <h2 id="picks-title" className="font-display mb-5 text-[21px] font-semibold">
             {query.task === "overall" ? "Good places to start" : `Good places to start for ${taskLabel(query.task).toLowerCase()}`}
           </h2>
           <ul className="grid gap-4 lg:grid-cols-3">
             {picks.map(({ title, reason, entry: { model, rating, cost } }) => (
               <li key={title} className="card card-hover relative flex flex-col p-5">
                 <p className="text-[14px] font-medium text-accent">{title}</p>
-                <h3 className="mt-2 text-[20px] font-semibold leading-snug">
+                <h3 className="mt-2 text-[21px] font-semibold leading-snug">
                   <Link href={`/models/${model.slug}`} className="after:absolute after:inset-0 after:content-['']">{model.name}</Link>
                 </h3>
                 <p className="text-[14px] text-muted">{labName(model.lab)}</p>
-                <p className="mb-5 mt-3 text-[15px] leading-6">{reason}</p>
+                <p className="mb-5 mt-3 text-[16px] leading-6">{reason}</p>
                 <div className="mt-auto">
                   <RatingRange rating={rating} scale={scale} />
                   <p className="mt-4 text-[14px] text-muted">
@@ -75,7 +75,7 @@ export default async function ModelsPage({ searchParams }: Props) {
       )}
 
       <section aria-labelledby="list-title" data-feed-state={error ? "error" : models.length === 0 ? "empty" : "ok"}>
-        <h2 id="list-title" className="font-display mb-5 text-[20px] font-semibold">
+        <h2 id="list-title" className="font-display mb-5 text-[21px] font-semibold">
           {ranked.length > 0 ? `${ranked.length} ${ranked.length === 1 ? "model" : "models"}` : "Models"}
         </h2>
         {error ? (
@@ -102,7 +102,7 @@ export default async function ModelsPage({ searchParams }: Props) {
 
       {news.length > 0 && (
         <section aria-labelledby="changes-title" className="max-w-[46rem]">
-          <h2 id="changes-title" className="font-display mb-4 text-[20px] font-semibold">What changed</h2>
+          <h2 id="changes-title" className="font-display mb-4 text-[21px] font-semibold">What changed</h2>
           <ModelChanges news={news} named />
         </section>
       )}

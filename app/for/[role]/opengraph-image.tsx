@@ -12,5 +12,5 @@ export default async function Image({ params }: { params: Promise<{ role: string
   const { role } = await params;
   if (!isRoleSlug(role)) notFound();
   const { label, readers, intro } = getRole(role);
-  return shareCard({ badge: "AI NEWS", kicker: label.toUpperCase(), title: `AI news for ${readers}`, foot: intro });
+  return shareCard({ badge: "AI news", kicker: label, title: `AI news for ${readers}`, foot: intro });
 }

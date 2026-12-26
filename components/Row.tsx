@@ -24,19 +24,19 @@ export function Row({ item, rank }: { item: Item; rank: number }) {
 
   return (
     <li className="card card-hover flex gap-3 p-4">
-      <span aria-hidden className="w-6 shrink-0 pt-0.5 text-right text-[13px] tabular-nums text-muted">
+      <span aria-hidden className="w-6 shrink-0 pt-0.5 text-right text-[14px] tabular-nums text-muted">
         {rank}
       </span>
 
       <div className="min-w-0 flex-1">
         {isPrimarySource && (
-          <p className="mb-1.5 inline-flex items-center gap-1 text-[13px] font-semibold text-positive">
+          <p className="mb-1.5 inline-flex items-center gap-1 text-[14px] font-semibold text-positive">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-positive" />
             Primary source
           </p>
         )}
 
-        <p className="text-[17px] font-semibold leading-snug tracking-[-0.01em]">
+        <p className="text-[18px] font-semibold leading-snug tracking-[-0.01em]">
           {safeItemUrl ? (
             <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-accent-strong hover:underline hover:decoration-1 hover:underline-offset-2">
               {item.title}
@@ -47,8 +47,8 @@ export function Row({ item, rank }: { item: Item; rank: number }) {
         </p>
 
         {item.aiNote && (
-          <p className="mt-1 text-[13.5px] text-muted">
-            <span className="mr-1 text-[13px] text-accent-strong">
+          <p className="mt-1 text-[14px] text-muted">
+            <span className="mr-1 text-[14px] text-accent-strong">
               AI-generated context
             </span>
             {item.aiNote}
@@ -56,34 +56,24 @@ export function Row({ item, rank }: { item: Item; rank: number }) {
         )}
 
         {!item.aiNote && item.summary && (
-          <p className="mt-1 line-clamp-2 text-[13.5px] text-muted">{item.summary}</p>
+          <p className="mt-1 line-clamp-2 text-[14px] text-muted">{item.summary}</p>
         )}
 
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-muted">
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] text-muted">
           {host && (
-            <>
-              <span className="text-fg/70">{host}</span>
-              <span aria-hidden>·</span>
-            </>
+            <span className="text-fg/70">{host}</span>
           )}
           <span>{timeAgo(item.publishedAt ?? item.firstSeen)}</span>
           {item.points > 0 && (
-            <>
-              <span aria-hidden>·</span>
-              <span>{item.points} pts</span>
-            </>
+            <span>{item.points} pts</span>
           )}
-          <span aria-hidden>·</span>
           <Link href={`${section.path}/${item.id}`} className="hover:text-fg">
             View details
           </Link>
           {discussion && (
-            <>
-              <span aria-hidden>·</span>
-              <a href={discussion} target="_blank" rel="noopener noreferrer" className="hover:text-fg">
+            <a href={discussion} target="_blank" rel="noopener noreferrer" className="hover:text-fg">
                 Join discussion
               </a>
-            </>
           )}
         </p>
       </div>

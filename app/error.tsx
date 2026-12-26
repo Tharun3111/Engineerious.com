@@ -15,8 +15,7 @@ export default function ErrorPage({
 
   return (
     <div className="max-w-xl space-y-4 py-16" role="alert">
-      <p className="eyebrow">Couldn&rsquo;t load this page</p>
-      <h1 className="font-display text-[25px] font-semibold leading-tight">
+      <h1 className="font-display text-[24px] font-semibold leading-tight">
         The desk hit a temporary problem.
       </h1>
       <p className="text-[16px] leading-7 text-muted">

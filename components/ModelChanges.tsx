@@ -26,12 +26,12 @@ export function ModelChanges({ news, named = false }: { news: ModelNews[]; named
   return (
     <ul className="divide-y divide-rule border-y border-rule">
       {news.map(({ model, change }) => (
-        <li key={`${model.slug} ${change.date} ${change.kind}`} className="py-3 text-[15px] leading-6">
+        <li key={`${model.slug} ${change.date} ${change.kind}`} className="py-3 text-[16px] leading-6">
           {named && (
             <Link href={`/models/${model.slug}`} className="mr-2 font-semibold hover:text-accent hover:underline">{model.name}</Link>
           )}
           <span>{describeChange(change)}</span>
-          <time dateTime={change.date} className="block text-[13.5px] text-muted">{longDate(change.date)}</time>
+          <time dateTime={change.date} className="block text-[14px] text-muted">{longDate(change.date)}</time>
         </li>
       ))}
     </ul>

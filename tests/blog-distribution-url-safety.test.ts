@@ -21,10 +21,10 @@ describe("public post distribution links", () => {
       }),
     );
 
-    const link = screen.getByRole("link", { name: "X ↗" });
+    const link = screen.getByRole("link", { name: "X" });
     expect(link.getAttribute("href")).toBe("https://x.com/engineerious/status/1");
     expect(screen.getAllByRole("link")).toHaveLength(1);
-    expect(screen.queryByText("LinkedIn ↗")).toBeNull();
+    expect(screen.queryByText("LinkedIn")).toBeNull();
     expect(document.querySelector('a[href^="javascript:"], a[href^="data:"]')).toBeNull();
   });
 

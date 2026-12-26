@@ -69,7 +69,7 @@ export function ArchiveCalendar({
   return (
     <div>
       <div className="flex items-center justify-between gap-4 pb-4">
-        <h2 className="text-[20px] font-semibold tracking-tight">{monthLabel(year, monthIndex)}</h2>
+        <h2 className="text-[21px] font-semibold tracking-tight">{monthLabel(year, monthIndex)}</h2>
         <nav aria-label="Change month" className="flex items-center gap-1">
           <Link
             href={`/archive?month=${formatMonth(prev.year, prev.monthIndex)}`}
@@ -96,7 +96,7 @@ export function ArchiveCalendar({
 
       <div className="grid grid-cols-7 border-l border-t border-rule text-center">
         {WEEKDAY_LABELS.map((label) => (
-          <div key={label} className="border-b border-r border-rule bg-surface-2 py-2 text-[13px] font-semibold text-muted">
+          <div key={label} className="border-b border-r border-rule bg-surface-2 py-2 text-[14px] font-semibold text-muted">
             {label}
           </div>
         ))}
@@ -117,7 +117,7 @@ export function ArchiveCalendar({
               return (
                 <div
                   key={key}
-                  className={`flex min-h-14 items-start justify-end border-b border-r border-rule p-2 text-[13px] text-muted/50 sm:min-h-16 ${isToday ? "ring-1 ring-inset ring-rule-strong" : ""}`}
+                  className={`flex min-h-14 items-start justify-end border-b border-r border-rule p-2 text-[14px] text-muted/50 sm:min-h-16 ${isToday ? "ring-1 ring-inset ring-rule-strong" : ""}`}
                 >
                   {dayNumber}
                 </div>
@@ -128,8 +128,8 @@ export function ArchiveCalendar({
               <Link
                 key={key}
                 href={`/archive/${date}`}
-                aria-label={`${date}${hasPost ? " — includes a blog post" : ""}`}
-                className={`card-hover group flex min-h-14 flex-col items-end justify-between border-b border-r border-rule bg-accent-tint p-2 text-[13px] font-semibold text-accent-strong hover:bg-accent-strong hover:text-accent-fg sm:min-h-16 ${isToday ? "ring-1 ring-inset ring-accent-strong" : ""}`}
+                aria-label={`${date}${hasPost ? ", includes a blog post" : ""}`}
+                className={`card-hover group flex min-h-14 flex-col items-end justify-between border-b border-r border-rule bg-accent-tint p-2 text-[14px] font-semibold text-accent-strong hover:bg-accent-strong hover:text-accent-fg sm:min-h-16 ${isToday ? "ring-1 ring-inset ring-accent-strong" : ""}`}
               >
                 <span>{dayNumber}</span>
                 {/* A day with a post is the reason to click; a day with only
@@ -147,7 +147,7 @@ export function ArchiveCalendar({
         )}
       </div>
 
-      <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted">
+      <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-muted">
         <span className="inline-flex items-center gap-2">
           <span aria-hidden className="h-3 w-3 border border-rule bg-accent-tint" />
           Published that day

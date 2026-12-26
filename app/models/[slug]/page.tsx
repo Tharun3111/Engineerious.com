@@ -83,14 +83,14 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const H2 = "font-display mb-5 text-[20px] font-semibold";
+const H2 = "font-display mb-5 text-[21px] font-semibold";
 
 export default async function ModelPage({ params }: Props) {
   const { model, models, error } = await loadModel((await params).slug);
   if (error) {
     return (
       <div data-feed-state="error" role="alert" className="py-16">
-        <h1 className="font-display text-[26px] font-semibold">This model could not load</h1>
+        <h1 className="font-display text-[24px] font-semibold">This model could not load</h1>
         <p className="mt-3 text-muted">
           Refresh the page, or go back to <Link href="/models" className="text-accent underline">all models</Link>.
         </p>
@@ -119,9 +119,9 @@ export default async function ModelPage({ params }: Props) {
       <JsonLd data={modelJsonLd(model, env.siteUrl)} />
       <header className="max-w-[46rem]">
         <nav aria-label="Breadcrumb">
-          <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">← All models</Link>
+          <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All models</Link>
         </nav>
-        <h1 className="font-display mt-2 text-balance text-[27px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[38px]">{model.name}</h1>
+        <h1 className="font-display mt-2 text-balance text-[24px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">{model.name}</h1>
         <p className="mt-3 text-[16px] text-muted">
           By {labName(model.lab)}{model.releasedOn && `, released ${longDate(model.releasedOn)}`}
         </p>
@@ -130,7 +130,7 @@ export default async function ModelPage({ params }: Props) {
             {model.status === "retired" ? "The lab is retiring this model. Choose a newer one for new work." : "This is a preview. It may change or be withdrawn."}
           </p>
         )}
-        {model.description && <p className="mt-4 text-[17px] leading-8">{model.description}</p>}
+        {model.description && <p className="mt-4 max-w-[58ch] text-[18px] leading-8">{model.description}</p>}
       </header>
 
       <section aria-labelledby="facts-title">
@@ -147,7 +147,7 @@ export default async function ModelPage({ params }: Props) {
             {model.reasoning && model.tools ? "Both" : model.reasoning ? "Thinks, no tools" : model.tools ? "Tools, no thinking" : "Neither"}
           </Fact>
         </dl>
-        {model.longPromptsCostMore && <p className="mt-3 text-[14.5px] text-muted">Very long prompts cost more than this.</p>}
+        {model.longPromptsCostMore && <p className="mt-3 text-[14px] text-muted">Very long prompts cost more than this.</p>}
       </section>
 
       <section aria-labelledby="ratings-title" className="max-w-[46rem]">
@@ -156,13 +156,13 @@ export default async function ModelPage({ params }: Props) {
           <p className="text-muted">Not rated. We have no Arena rating under this exact name, and we do not guess.</p>
         ) : (
           <>
-          <p className="mb-6 text-[15px] leading-7 text-muted">Each bar runs from the lowest to the highest rated model for that task.</p>
+          <p className="mb-6 text-[16px] leading-7 text-muted">Each bar runs from the lowest to the highest rated model for that task.</p>
           <dl className="space-y-6">
             {rated.map(({ task, rating, scale }) => (
               <div key={task.slug} className="grid gap-2 sm:grid-cols-[14rem_1fr] sm:gap-6">
-                <dt className="text-[15px]">
+                <dt className="text-[16px]">
                   {task.label}
-                  <span className="block text-[13.5px] text-muted">{rating.votes.toLocaleString("en-US")} votes{rating.setting && `, ${rating.setting}`}</span>
+                  <span className="block text-[14px] text-muted">{rating.votes.toLocaleString("en-US")} votes{rating.setting && `, ${rating.setting}`}</span>
                 </dt>
                 <dd><RatingRange rating={rating} scale={scale} /></dd>
               </div>
@@ -172,11 +172,11 @@ export default async function ModelPage({ params }: Props) {
         )}
         {settings.length > 1 && (
           <>
-            <h3 className="mb-4 mt-10 text-[17px] font-semibold">The same model at other settings</h3>
+            <h3 className="mb-4 mt-10 text-[18px] font-semibold">The same model at other settings</h3>
             <dl className="space-y-6">
               {settings.slice(1).map((rating) => (
                 <div key={rating.setting} className="grid gap-2 sm:grid-cols-[14rem_1fr] sm:gap-6">
-                  <dt className="text-[15px]">{rating.setting ?? "Setting not named"}</dt>
+                  <dt className="text-[16px]">{rating.setting ?? "Setting not named"}</dt>
                   <dd><RatingRange rating={rating} scale={near} /></dd>
                 </div>
               ))}
@@ -185,11 +185,11 @@ export default async function ModelPage({ params }: Props) {
         )}
         {model.ratingHistory.length > 1 && (
           <>
-            <h3 className="mb-4 mt-10 text-[17px] font-semibold">Rating over time</h3>
+            <h3 className="mb-4 mt-10 text-[18px] font-semibold">Rating over time</h3>
             <dl className="space-y-6">
               {model.ratingHistory.map((point) => (
                 <div key={point.date} className="grid gap-2 sm:grid-cols-[14rem_1fr] sm:gap-6">
-                  <dt className="text-[15px]"><time dateTime={point.date}>{longDate(point.date)}</time></dt>
+                  <dt className="text-[16px]"><time dateTime={point.date}>{longDate(point.date)}</time></dt>
                   <dd><RatingRange rating={point} scale={near} /></dd>
                 </div>
               ))}

@@ -63,7 +63,7 @@ describe("models page", () => {
 
   it("marks previews and retired models", async () => {
     m.list.models = [makeModel("p", { status: "preview" }), makeModel("r", { status: "retired" })];
-    expect(text(await list({ retired: "1" }))).toMatch(/OpenAI · preview.*OpenAI · retired/);
+    expect(text(await list({ retired: "1" }))).toMatch(/OpenAI, preview.*OpenAI, retired/);
   });
 
   it("shows 25 at first and all on request", async () => {

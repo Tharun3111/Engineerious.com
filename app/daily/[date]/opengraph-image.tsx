@@ -20,7 +20,7 @@ export default async function Image({ params }: { params: Promise<{ date: string
   const summary = describeIssue(issue);
   return shareCard(
     summary.kind === "reviewed"
-      ? { badge: "HUMAN APPROVED", kicker: `REVIEWED DAILY BRIEF / ${date}`, title: summary.title, foot: "Source-linked · Reviewed snapshot · Editor’s take" }
-      : { badge: "AUTOMATIC EDITION", kicker: `AI NEWS / ${date}`, title: summary.headlines[0], foot: "Every story links to its sources" },
+      ? { badge: "Human approved", kicker: `Reviewed Daily Brief, ${date}`, title: summary.title, foot: "Every source linked, with the editor’s take" }
+      : { badge: "Automatic edition", kicker: `AI news, ${date}`, title: summary.headlines[0], foot: "Every story links to its sources" },
   );
 }

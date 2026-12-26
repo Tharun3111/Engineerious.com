@@ -4,14 +4,14 @@ import { RatingRange, type Scale } from "@/components/RatingRange";
 import type { Ranked } from "@/lib/model-choose";
 import { formatPrice, formatTokens, labName } from "@/lib/models";
 
-const CELL_LABEL = "mb-1 block text-[12.5px] text-muted md:sr-only";
+const CELL_LABEL = "mb-1 block text-[14px] text-muted md:sr-only";
 const COLUMNS = "md:grid-cols-[minmax(0,2.2fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,0.8fr)]";
 
 /** Models as rows with a tick box each, inside the comparison form. */
 export function ModelRows({ entries, scale }: { entries: Ranked[]; scale: Scale }) {
   return (
     <div className="card overflow-hidden">
-      <div aria-hidden="true" className={`hidden gap-6 border-b border-rule py-3 pl-14 pr-5 text-[13px] text-muted md:grid ${COLUMNS}`}>
+      <div aria-hidden="true" className={`hidden gap-6 border-b border-rule py-3 pl-14 pr-5 text-[14px] text-muted md:grid ${COLUMNS}`}>
         <span>Model</span>
         <span>Rating and likely range</span>
         <span>Per 1,000 questions</span>
@@ -29,8 +29,8 @@ export function ModelRows({ entries, scale }: { entries: Ranked[]; scale: Scale 
                 <h3 className="text-[16px] font-semibold leading-6">
                   <Link href={`/models/${model.slug}`} className="hover:text-accent hover:underline">{model.name}</Link>
                 </h3>
-                <p className="text-[13.5px] leading-5 text-muted">
-                  {[labName(model.lab), model.openWeights && "open", model.status === "preview" && "preview", model.status === "retired" && "retired"].filter(Boolean).join(" · ")}
+                <p className="text-[14px] leading-5 text-muted">
+                  {[labName(model.lab), model.openWeights && "open", model.status === "preview" && "preview", model.status === "retired" && "retired"].filter(Boolean).join(", ")}
                 </p>
               </div>
               <div className="col-span-2 md:col-span-1">
@@ -44,7 +44,7 @@ export function ModelRows({ entries, scale }: { entries: Ranked[]; scale: Scale 
               <div>
                 <span className={CELL_LABEL}>Reads up to</span>
                 <span className="text-[14px]">{formatTokens(model.contextTokens)}</span>
-                <span className="text-[13px] text-muted"> tokens</span>
+                <span className="text-[14px] text-muted"> tokens</span>
               </div>
             </div>
           </li>

@@ -120,32 +120,32 @@ describe("share images", () => {
   it("describe a story", async () => {
     m.story.mockResolvedValue({ story: makeStory(1, { topics: ["policy", "gone"] }), error: null });
     await StoryImage(slug("x"));
-    expect(texts()).toContain("POLICY AND LAW");
+    expect(texts()).toContain("Policy and law");
     expect(texts()).toContain("Reported by Outlet 1");
     const { coverage: [one] } = makeStory(1);
     m.story.mockResolvedValue({ story: makeStory(2, { coverage: [one, { ...one, id: 9 }] }), error: null });
     await StoryImage(slug("x"));
     expect(texts()).toContain("2 reports in one place");
-    expect(texts()).toContain('"STORY"');
+    expect(texts()).toContain('"Story"');
   });
 
   it("describe a model, rated or not", async () => {
     m.model.mockResolvedValue({ model: makeModel("gpt-9", { ratings: { overall: [rating(1_480)] } }), error: null });
     await ModelImage(slug("x"));
-    expect(texts()).toMatch(/Rated 1480 · \$[\d.]+ per 1,000 questions/);
+    expect(texts()).toMatch(/Rated 1480, \$[\d.]+ per 1,000 questions/);
     m.model.mockResolvedValue({ model: makeModel("gpt-9", { priceInput: null, priceOutput: null }), error: null });
     await ModelImage(slug("x"));
-    expect(texts()).toContain("Not rated yet · no list price");
+    expect(texts()).toContain("Not rated yet, no list price");
   });
 
   it("describe a paper, explained or not", async () => {
     const id = { params: Promise.resolve({ id: "2612.00001" }) };
     m.paper.mockResolvedValue({ paper: makePaper("2612.00001", { summary: makeSummary() }), error: null });
     await PaperImage(id);
-    expect(texts()).toContain("IN PLAIN WORDS");
+    expect(texts()).toContain("In plain words");
     m.paper.mockResolvedValue({ paper: makePaper("2612.00001", { authors: [] }), error: null });
     await PaperImage(id);
-    expect(texts()).toContain("ARXIV 2612.00001");
+    expect(texts()).toContain("arXiv 2612.00001");
     expect(texts()).toContain("Authors named on arXiv");
     m.paper.mockResolvedValue({ paper: null, error: null });
     await expect(PaperImage(id)).rejects.toThrow("NEXT_NOT_FOUND");

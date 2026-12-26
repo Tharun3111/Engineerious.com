@@ -66,7 +66,7 @@ export default async function StoryPage({ params }: Props) {
   if (error) {
     return (
       <div data-feed-state="error" role="alert" className="py-16">
-        <h1 className="font-display text-[26px] font-semibold">This story could not load</h1>
+        <h1 className="font-display text-[24px] font-semibold">This story could not load</h1>
         <p className="mt-3 text-muted">
           Refresh the page, or go back to <Link href="/news" className="text-accent underline">AI news</Link>.
         </p>
@@ -87,18 +87,18 @@ export default async function StoryPage({ params }: Props) {
       <JsonLd data={storyJsonLd(story, env.siteUrl)} />
       <nav aria-label="Breadcrumb">
         <Link href="/news" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">
-          ← AI news
+          All AI news
         </Link>
       </nav>
 
       <header className="max-w-[46rem]">
-        <h1 className="font-display mt-2 text-balance text-[27px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[38px]">
+        <h1 className="font-display mt-2 text-balance text-[24px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
           {story.title}
         </h1>
         {/* The explanation covers the same ground, from every report. */}
         {story.excerpt && !explanation && (
           <figure className="mt-6">
-            <blockquote cite={story.lead.url} className="text-[17px] leading-8">
+            <blockquote cite={story.lead.url} className="text-[18px] leading-8">
               {story.excerpt}
             </blockquote>
             <figcaption className="mt-2 text-[14px] text-muted">Excerpt from {story.lead.publisher}</figcaption>
@@ -106,7 +106,7 @@ export default async function StoryPage({ params }: Props) {
         )}
         <div className="mt-6 flex flex-wrap items-start gap-3">
           <a href={story.lead.url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary btn-sm">
-            Read it on {story.lead.publisher} <span aria-hidden="true">↗</span>
+            Read it on {story.lead.publisher}
           </a>
           <SaveStory story={{ slug: story.slug, title: story.title }} />
         </div>
@@ -134,10 +134,10 @@ export default async function StoryPage({ params }: Props) {
       )}
 
       <section aria-labelledby="coverage-title" className="mt-12 max-w-[46rem]">
-        <h2 id="coverage-title" className="font-display text-[20px] font-semibold">
+        <h2 id="coverage-title" className="font-display text-[21px] font-semibold">
           {several ? "Who reported it, in order" : "Source"}
         </h2>
-        <p className="mb-6 mt-2 text-[14.5px] leading-6 text-muted">
+        <p className="mb-6 mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
           {several
             ? "Grouped automatically by headline. Times are when each report was published, unless marked otherwise."
             : "We have found one report so far. Others will be added here as they appear."}
@@ -155,7 +155,7 @@ export default async function StoryPage({ params }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="mt-14">
-          <h2 id="related-title" className="font-display mb-5 text-[20px] font-semibold">
+          <h2 id="related-title" className="font-display mb-5 text-[21px] font-semibold">
             {topic ? `More on ${storyTopicLabel(topic)!.toLowerCase()}` : "More AI news"}
           </h2>
           <StoryFeed feed={{ ...more, stories: related }} emptyMessage="" headingLevel="h3" />

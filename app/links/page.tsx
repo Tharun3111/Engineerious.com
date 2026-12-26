@@ -19,20 +19,20 @@ const LINKS: { label: string; href: string }[] = [
 export default function LinksPage() {
   return (
     <div className="mx-auto flex min-h-[80svh] max-w-sm flex-col items-center py-16 text-center">
-      <h1 className="font-display text-[20px] font-semibold tracking-[-0.03em]">
+      <h1 className="font-display text-[21px] font-semibold tracking-[-0.03em]">
         <Link href="/" className="inline-flex items-center gap-3">
           <BrandMark size="lg" />
           {SITE_NAME}
         </Link>
       </h1>
-      <p className="mt-4 text-[15px] text-muted">{SITE_TAGLINE}.</p>
+      <p className="mt-4 text-[16px] text-muted">{SITE_TAGLINE}.</p>
 
       <nav aria-label="Engineerious links" className="mt-8 flex w-full flex-col gap-3">
         {LINKS.map((link) => (
           <Link
             key={link.label}
             href={link.href}
-            className="btn btn-secondary w-full justify-center py-3 text-[15px]"
+            className="btn btn-secondary w-full justify-center py-3 text-[16px]"
           >
             {link.label}
           </Link>

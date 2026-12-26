@@ -10,6 +10,12 @@ Hacker News formula and publishes engineering writing, backed by Postgres
 Grotesk for everything, ultramarine with a yellow accent, and one fixed colour per topic
 (`data-topic` in `app/globals.css`); `tests/palette.test.ts` holds every pair to WCAG AA.
 
+**Design rules** (from the `frontend-design` skill; `tests/design-rules.test.ts` holds the first two):
+public text uses only 14, 16, 18, 21, 24, 30, 36, 48, 60 and 72px; links and buttons carry no arrows,
+and facts are joined with commas, not middle dots. No small label above a heading unless it says
+something the heading does not. Lines stay near 80 characters (`max-w-[58ch]`). The calendar sheet is
+the one animated moment: no scroll reveals, no lifting cards.
+
 **Brand rule**: shared surfaces carry the Engineerious name only. The author's name appears on
 `/about` and on work they personally sign or review (`AUTHOR_NAME` / `bylineFor` in `lib/site.ts`).
 

@@ -23,12 +23,12 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   }
 
   return {
-    title: `${project.title} — Project`,
+    title: `${project.title}, a project`,
     description: project.summary,
     alternates: { canonical: `/projects/${project.slug}` },
     openGraph: {
       type: "article",
-      title: `${project.title} — Project`,
+      title: `${project.title}, a project`,
       description: project.summary,
       url: `/projects/${project.slug}`,
       images: SHARE_IMAGE,
@@ -56,7 +56,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
       <header className="border-b border-fg pb-10">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+          <ol className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
             <li>
               <Link href="/projects" className="inline-flex min-h-11 items-center hover:text-accent">
                 Projects
@@ -71,10 +71,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <span className="pill pill-accent">{project.status}</span>
           <span className="ver text-muted">{project.role}</span>
         </div>
-        <h1 className="font-display mt-5 max-w-[22ch] text-balance text-[32px] font-semibold leading-[1.15] tracking-[-0.035em] sm:text-[44px]">
+        <h1 className="font-display mt-5 max-w-[22ch] text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.035em] sm:text-[48px]">
           {project.title}
         </h1>
-        <p className="mt-5 max-w-[66ch] text-[18px] leading-8 text-muted">
+        <p className="mt-5 max-w-[58ch] text-[18px] leading-8 text-muted">
           {project.summary}
         </p>
       </header>
@@ -164,7 +164,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             <h2 id="case-study-scope" className="section-label text-fg">
               Scope of this case study
             </h2>
-            <p className="mt-2 text-[13.5px] leading-6 text-muted">
+            <p className="mt-2 text-[14px] leading-6 text-muted">
               This page describes product direction and code present in the Engineerious
               repository. It does not claim adoption, performance results, private client
               work, or experience that has not been published.
@@ -176,9 +176,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <footer className="border-t-2 border-fg pt-6">
         <Link
           href="/projects"
-          className="inline-flex min-h-11 items-center text-[13px] font-medium text-accent hover:underline"
-        >
-          <span aria-hidden>←&nbsp;</span> All projects
+          className="inline-flex min-h-11 items-center text-[14px] font-medium text-accent hover:underline"
+        >All projects
         </Link>
       </footer>
     </article>

@@ -38,8 +38,8 @@ export default async function PapersPage({ searchParams }: Props) {
   return (
     <div className="space-y-10 py-10 sm:py-14">
       <header>
-        <h1 className="font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[40px]">AI papers people are voting for</h1>
-        <p className="mt-3 max-w-[62ch] text-[16px] leading-7 text-muted">
+        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">AI papers people are voting for</h1>
+        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
           The research getting attention now, with links to the paper and its code.
           {summarised && " The most popular papers come with a plain-language summary written by AI."}
         </p>
@@ -54,7 +54,7 @@ export default async function PapersPage({ searchParams }: Props) {
 
       <section aria-labelledby="papers-title" data-feed-state={error ? "error" : papers.length === 0 ? "empty" : "ok"}>
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <h2 id="papers-title" className="font-display text-[20px] font-semibold">Most voted</h2>
+          <h2 id="papers-title" className="font-display text-[21px] font-semibold">Most voted</h2>
           {summarised && <AiLabel />}
         </div>
         {error ? (
@@ -70,7 +70,7 @@ export default async function PapersPage({ searchParams }: Props) {
         )}
       </section>
 
-      <a href={feedPath("papers")} className="inline-flex min-h-11 items-center text-[14.5px] text-accent underline underline-offset-2">RSS feed</a>
+      <a href={feedPath("papers")} className="inline-flex min-h-11 items-center text-[14px] text-accent underline underline-offset-2">RSS feed</a>
 
       <PaperCredits />
       <NewsletterCTA variant="compact" />

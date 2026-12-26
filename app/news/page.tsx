@@ -55,9 +55,9 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
   return (
     <div className="space-y-8 py-10 sm:py-14">
       <header>
-        <h1 className="font-display text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[40px]">AI news</h1>
-        <p className="mt-3 max-w-[62ch] text-[16px] leading-7 text-muted">
-          One card per story. Open it to see who reported it first and every source we found.
+        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">AI news</h1>
+        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
+          Each story appears once. Open it to see who reported it first and every source we found.
         </p>
       </header>
 
@@ -98,7 +98,7 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
 
       <div className="flex flex-wrap items-start gap-4">
         {topic && <FollowTopic key={topic} topic={topic} />}
-        <a href={feedPath(topic ?? "news")} className="inline-flex min-h-11 items-center text-[14.5px] text-accent underline underline-offset-2">
+        <a href={feedPath(topic ?? "news")} className="inline-flex min-h-11 items-center text-[14px] text-accent underline underline-offset-2">
           {label ? `RSS feed for ${label}` : "RSS feed"}
         </a>
       </div>
@@ -119,14 +119,14 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
         <nav aria-label="Pages" className="flex justify-between gap-4">
           {page > 1 ? (
             <Link href={newsHref({ topic, sort, page: page - 1 })} className="btn btn-secondary">
-              ← Previous
+              Previous
             </Link>
           ) : (
             <span />
           )}
           {feed.hasMore && page < MAX_PAGE && (
             <Link href={newsHref({ topic, sort, page: page + 1 })} className="btn btn-secondary">
-              More stories →
+              More stories
             </Link>
           )}
         </nav>

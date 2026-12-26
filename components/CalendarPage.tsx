@@ -18,10 +18,10 @@ export function CalendarPage({ calendar, error, month }: { calendar: CalendarDat
   return (
     <div className="pt-10 sm:pt-14">
       <header className="mb-8">
-        <h1 className="font-display max-w-[18ch] text-balance text-[36px] leading-[1.04] sm:text-[56px]">
+        <h1 className="font-display max-w-[18ch] text-balance text-[36px] leading-[1.04] sm:text-[60px]">
           {month ? `AI news in ${monthName(month)}` : "The AI news you should not miss"}
         </h1>
-        <p className="mt-4 max-w-[58ch] text-[17px] leading-7 text-muted">
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
           Each day shows the story that matters most for your role, chosen by a formula from who reported it and what it is about. Pick a day to read it.
         </p>
       </header>
@@ -29,7 +29,7 @@ export function CalendarPage({ calendar, error, month }: { calendar: CalendarDat
       {empty ? (
         <div data-feed-state={error ? "error" : "empty"} role={error ? "alert" : undefined} className="card p-6">
           <p className="font-semibold">{error ? "The calendar could not load" : "No stories here yet"}</p>
-          <p className="mt-1 text-[15px] text-muted">{error ? "Refresh the page, or try again in a few minutes." : "Days fill in after the next news update."}</p>
+          <p className="mt-1 text-[16px] text-muted">{error ? "Refresh the page, or try again in a few minutes." : "Days fill in after the next news update."}</p>
         </div>
       ) : (
         <div data-feed-state="ok">
@@ -38,9 +38,9 @@ export function CalendarPage({ calendar, error, month }: { calendar: CalendarDat
       )}
 
       <nav aria-label="Months" className="mt-8 flex flex-wrap gap-3">
-        {earlier >= FIRST_MONTH && <Link href={`/calendar/${earlier}`} className="btn btn-secondary btn-sm">{month ? `← ${monthName(earlier)}` : `All of ${monthName(earlier)}`}</Link>}
+        {earlier >= FIRST_MONTH && <Link href={`/calendar/${earlier}`} className="btn btn-secondary btn-sm">{month ? `${monthName(earlier)}` : `All of ${monthName(earlier)}`}</Link>}
         {month && <Link href="/calendar" className="btn btn-secondary btn-sm">Latest</Link>}
-        {later && <Link href={`/calendar/${later}`} className="btn btn-secondary btn-sm">{monthName(later)} →</Link>}
+        {later && <Link href={`/calendar/${later}`} className="btn btn-secondary btn-sm">{monthName(later)}</Link>}
       </nav>
 
       {!month && !empty && <div className="full-bleed mt-14 sm:mt-20"><CatchUp calendar={calendar} /></div>}

@@ -24,7 +24,7 @@ export function ScopeBlock({
             ))}
           </ul>
         ) : (
-          <p className="text-[13.5px] text-muted">Not stated yet.</p>
+          <p className="text-[14px] text-muted">Not stated yet.</p>
         )}
       </div>
       <div>
@@ -36,7 +36,7 @@ export function ScopeBlock({
             ))}
           </ul>
         ) : (
-          <p className="text-[13.5px] text-muted">Nothing excluded.</p>
+          <p className="text-[14px] text-muted">Nothing excluded.</p>
         )}
       </div>
     </section>

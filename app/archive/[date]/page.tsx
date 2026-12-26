@@ -19,7 +19,7 @@ export async function generateMetadata({
   if (!day) return {};
 
   return {
-    title: `Archive — ${date}`,
+    title: `Archive for ${date}`,
     description: `What published on Engineerious on ${date}.`,
     alternates: { canonical: `/archive/${date}` },
   };
@@ -48,7 +48,7 @@ export default async function ArchiveDayPage({ params }: { params: Promise<{ dat
           </Link>{" "}
           / {date}
         </p>
-        <h1 className="font-display mt-3 text-balance text-[38px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
+        <h1 className="font-display mt-3 text-balance text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
           {longDate(new Date(`${date}T00:00:00Z`))}
         </h1>
       </header>
@@ -64,23 +64,23 @@ export default async function ArchiveDayPage({ params }: { params: Promise<{ dat
               // a summary + link, not the full post body, so it's distinct content from
               // /blog/[slug] rather than a duplicate needing to canonicalize there.
               <li key={post.slug} className="border border-rule p-5">
-                <h3 className="text-[20px] font-semibold leading-snug">
+                <h3 className="text-[21px] font-semibold leading-snug">
                   <Link href={`/blog/${post.slug}`} className="hover:text-accent-strong">
                     {post.title}
                   </Link>
                 </h3>
-                <p className="mt-1.5 text-[15px] text-muted">{post.dek}</p>
+                <p className="mt-1.5 text-[16px] text-muted">{post.dek}</p>
                 {post.tldr && (
-                  <p className="mt-3 border-t border-rule pt-3 text-[14.5px] leading-6">
+                  <p className="mt-3 border-t border-rule pt-3 text-[14px] leading-6">
                     <span className="eyebrow mr-2">TL;DR</span>
                     {post.tldr}
                   </p>
                 )}
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="mt-3 inline-block text-[12.5px] text-accent-strong hover:underline"
+                  className="mt-3 inline-block text-[14px] text-accent-strong hover:underline"
                 >
-                  Read the full post → {site}/blog/{post.slug}
+                  Read the full post {site}/blog/{post.slug}
                 </Link>
               </li>
             ))}
@@ -97,8 +97,8 @@ export default async function ArchiveDayPage({ params }: { params: Promise<{ dat
               <h2 id={`archive-day-${section.type}-heading`} className="section-label">
                 {section.label}
               </h2>
-              <Link href={section.path} className="text-[13px] text-muted hover:text-accent-strong">
-                View all {section.label.toLowerCase()} →
+              <Link href={section.path} className="text-[14px] text-muted hover:text-accent-strong">
+                View all {section.label.toLowerCase()}
               </Link>
             </div>
             <ol data-feed-state="ok" data-feed-count={sectionItems.length} className="space-y-2.5">

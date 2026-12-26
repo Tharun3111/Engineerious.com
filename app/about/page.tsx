@@ -59,18 +59,15 @@ export default async function AboutPage() {
     <div className="py-10 sm:py-14">
       <JsonLd data={personJsonLd()} />
       <header className="border-b border-fg pb-10 sm:pb-12">
-        <div className="flex items-center gap-3">
-          <BrandMark size="lg" />
-          <p className="eyebrow">About</p>
-        </div>
-        <h1 className="font-display mt-5 max-w-[24ch] text-balance text-[28px] font-semibold leading-[1.2] tracking-[-0.03em] sm:text-[38px]">
+        <BrandMark size="lg" />
+        <h1 className="font-display mt-5 max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.2] tracking-[-0.03em] sm:text-[36px]">
           {AUTHOR_NAME}
         </h1>
-        <p className="mt-4 max-w-[64ch] text-[18px] leading-8 text-muted">
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-8 text-muted">
           AI / Machine Learning Engineer focused increasingly on generative AI and
           agentic AI systems.
         </p>
-        <p className="mt-3 max-w-[66ch] text-[15.5px] leading-7">
+        <p className="mt-3 max-w-[58ch] text-[16px] leading-7">
           I&rsquo;m interested in how LLM applications, retrieval, agents, evaluation,
           and inference infrastructure fit together as real engineering systems.
         </p>
@@ -102,7 +99,7 @@ export default async function AboutPage() {
                 <div key={group.label} className="bg-surface p-5">
                   <dt className="section-label text-fg">{group.label}</dt>
                   <dd className="mt-2 text-[14px] leading-6 text-muted">
-                    {group.items.join(" · ")}
+                    {group.items.join(", ")}
                   </dd>
                 </div>
               ))}
@@ -168,11 +165,10 @@ export default async function AboutPage() {
           aria-labelledby="connect-heading"
           className="order-1 h-fit border-y border-rule py-7 lg:order-2 lg:border-b-0 lg:border-l lg:border-t-0 lg:py-0 lg:pl-8"
         >
-          <p className="section-label">Connect</p>
-          <h2 id="connect-heading" className="font-display mt-3 text-[22px] font-semibold leading-tight">
+          <h2 id="connect-heading" className="font-display mt-3 text-[21px] font-semibold leading-tight">
             Find me elsewhere
           </h2>
-          <p className="mt-4 text-[15px] leading-7 text-muted">
+          <p className="mt-4 text-[16px] leading-7 text-muted">
             Questions, corrections and ideas are welcome.
           </p>
           <div className="mt-5 flex flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap lg:flex-col">
@@ -189,7 +185,7 @@ export default async function AboutPage() {
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-sm"
               >
-                {profile.label} <span aria-hidden>↗</span>
+                {profile.label}
               </a>
             ))}
           </div>

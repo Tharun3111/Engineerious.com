@@ -124,7 +124,7 @@ export default async function DailyDatePage({ params }: Props) {
       <JsonLd data={issue.kind === "reviewed" ? dailyArticleJsonLd(issue.entry) : editionJsonLd(issue.edition)} />
       <JsonLd data={dailyBreadcrumbJsonLd(issue)} />
       <nav aria-label="Breadcrumb" className="mb-7">
-        <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+        <ol className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
           <li>
             <Link href="/daily" className="inline-flex min-h-11 items-center text-accent hover:underline">
               Daily

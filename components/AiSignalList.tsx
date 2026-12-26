@@ -116,7 +116,7 @@ export function AiSignalList({
     return (
       <div data-feed-state="empty" className="border-y border-rule py-7">
         <p className="section-label">Editorial status</p>
-        <p className="mt-2 max-w-[58ch] text-[15px] leading-7 text-muted">
+        <p className="mt-2 max-w-[58ch] text-[16px] leading-7 text-muted">
           {emptyMessage}
         </p>
       </div>
@@ -129,7 +129,7 @@ export function AiSignalList({
         <p
           data-feed-state="partial"
           role="status"
-          className="mb-4 border-y border-rule py-3 text-[13px] leading-6 text-muted"
+          className="mb-4 border-y border-rule py-3 text-[14px] leading-6 text-muted"
         >
           Some curated snapshots failed validation and were withheld. The valid reviewed
           items below remain public.
@@ -150,16 +150,16 @@ export function AiSignalList({
             >
               <article className="grid gap-4 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-7">
                 <div className="border-l-2 border-accent pl-3 sm:border-l-0 sm:border-r sm:border-rule sm:pl-0 sm:pr-5">
-                  <p className="text-[13px] text-muted">
+                  <p className="text-[14px] text-muted">
                     Live rank
                   </p>
                   <p
                     aria-label={`Live rank ${rank}`}
-                    className="mt-1 font-display text-[22px] font-semibold tabular-nums text-accent-strong"
+                    className="mt-1 font-display text-[21px] font-semibold tabular-nums text-accent-strong"
                   >
                     {String(rank).padStart(2, "0")}
                   </p>
-                  <p className="mt-1 text-[13px] tabular-nums text-muted">
+                  <p className="mt-1 text-[14px] tabular-nums text-muted">
                     score {signal.rankScore.toFixed(3)}
                   </p>
                 </div>
@@ -167,18 +167,18 @@ export function AiSignalList({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
                     <span className="pill">{formatCategory(signal.category)}</span>
-                    <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-positive">
+                    <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-positive">
                       <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-positive" />
                       Reported
                     </span>
                     {sourceRole ? (
-                      <span className="text-[13px] text-muted">
+                      <span className="text-[14px] text-muted">
                         {sourceRole === "primary" ? "Primary source" : "Secondary report"}
                       </span>
                     ) : null}
                   </div>
 
-                  <h3 className="font-display mt-3 max-w-[45ch] break-words text-balance text-[18px] font-semibold leading-[1.4] tracking-[-0.015em] sm:text-[20px]">
+                  <h3 className="font-display mt-3 max-w-[45ch] break-words text-balance text-[18px] font-semibold leading-[1.4] tracking-[-0.015em] sm:text-[21px]">
                     <a
                       href={signal.url}
                       target="_blank"
@@ -189,31 +189,28 @@ export function AiSignalList({
                     </a>
                   </h3>
 
-                  <p className="mt-3 max-w-[70ch] text-[14.5px] leading-6 text-muted">
+                  <p className="mt-3 max-w-[58ch] text-[14px] leading-6 text-muted">
                     {signal.summary}
                   </p>
 
                   <div className="mt-4 grid gap-1 border-l border-rule pl-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-5">
                     <p className="section-label">Why it matters</p>
-                    <p className="max-w-[62ch] text-[14px] leading-6 text-fg">
+                    <p className="max-w-[58ch] text-[14px] leading-6 text-fg">
                       {signal.whyItMatters}
                     </p>
                   </div>
 
-                  <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
+                  <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted">
                     <span className="break-all">{signal.source}</span>
-                    <span aria-hidden="true">&middot;</span>
                     <span>{formatCategory(signal.category)}</span>
-                    <span aria-hidden="true">&middot;</span>
                     <time dateTime={timestamp}>{formatDate(timestamp)}</time>
-                    <span aria-hidden="true">&middot;</span>
                     <a
                       href={signal.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center font-medium text-accent hover:underline"
                     >
-                      View source <span aria-hidden="true">&nbsp;↗</span>
+                      View source
                     </a>
                   </p>
                 </div>

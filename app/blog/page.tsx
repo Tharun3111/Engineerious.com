@@ -26,11 +26,10 @@ export default async function BlogIndexPage() {
   return (
     <div className="space-y-8 py-10 sm:py-14">
       <header className="border-b border-fg pb-6">
-        <p className="eyebrow">Writing</p>
-        <h1 className="font-display mt-3 max-w-[22ch] text-balance text-[26px] font-semibold leading-[1.3] tracking-[-0.025em] sm:text-[32px]">
+        <h1 className="font-display mt-3 max-w-[22ch] text-balance text-[24px] font-semibold leading-[1.3] tracking-[-0.025em] sm:text-[30px]">
           Engineering notes, explanations, and decisions worth writing down.
         </h1>
-        <p className="mt-4 max-w-[52ch] text-[15px] leading-7 text-muted">
+        <p className="mt-4 max-w-[52ch] text-[16px] leading-7 text-muted">
           Human-authored and clearly disclosed AI-assisted work lives here. Reviewed
           machine-produced briefs stay in Daily, where they belong.
         </p>

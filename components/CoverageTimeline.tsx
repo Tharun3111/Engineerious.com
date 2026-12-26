@@ -28,8 +28,8 @@ export function CoverageTimeline({ story }: { story: StoryView }) {
             />
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className="font-semibold">{report.publisher}</span>
-              {report.isPrimary && <span className="text-[13px] font-medium text-positive">Original source</span>}
-              <span className="text-[13px] text-muted">
+              {report.isPrimary && <span className="text-[14px] font-medium text-positive">Original source</span>}
+              <span className="text-[14px] text-muted">
                 {BASIS_LABEL[report.timeBasis]}
                 <time dateTime={report.publishedAt}>{CLOCK.format(new Date(report.publishedAt))} UTC</time>
                 {gap && <span className="ml-2 text-fg">{gap}</span>}
@@ -41,7 +41,7 @@ export function CoverageTimeline({ story }: { story: StoryView }) {
               rel="noopener noreferrer nofollow"
               className="mt-1 inline-block py-1 text-[16px] leading-6 text-accent underline-offset-2 hover:underline"
             >
-              {report.title} <span aria-hidden="true">↗</span>
+              {report.title}
             </a>
             {report.discussion && (
               <p>
@@ -49,7 +49,7 @@ export function CoverageTimeline({ story }: { story: StoryView }) {
                   href={report.discussion}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="inline-block py-1 text-[13.5px] text-muted underline underline-offset-2 hover:text-fg"
+                  className="inline-block py-1 text-[14px] text-muted underline underline-offset-2 hover:text-fg"
                 >
                   Discussion on Hacker News
                 </a>

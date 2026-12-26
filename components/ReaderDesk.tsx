@@ -8,7 +8,7 @@ import { useReader } from "@/components/useReader";
 import { hasPreferences, NEW_READER, toggleSaved, updateReader } from "@/lib/reader";
 import { getRole } from "@/lib/roles";
 
-const HEADING = "font-display text-[20px] font-semibold";
+const HEADING = "font-display text-[21px] font-semibold";
 
 /** Everything the site remembers about a reader, and the way to change or clear it. */
 export function ReaderDesk() {
@@ -21,10 +21,10 @@ export function ReaderDesk() {
     <>
       <section aria-labelledby="your-role">
         <h2 id="your-role" className={HEADING}>What describes you?</h2>
-        <p className="mb-4 mt-2 max-w-[62ch] text-[15px] leading-7 text-muted">Your home page puts stories for this role first and shows what each one means for you.</p>
+        <p className="mb-4 mt-2 max-w-[58ch] text-[16px] leading-7 text-muted">Your home page puts stories for this role first and shows what each one means for you.</p>
         <RolePicker />
         {role && (
-          <Link href={`/for/${role}`} className="mt-2 inline-flex min-h-11 items-center text-[15px] text-accent underline underline-offset-2">
+          <Link href={`/for/${role}`} className="mt-2 inline-flex min-h-11 items-center text-[16px] text-accent underline underline-offset-2">
             See AI news for {getRole(role).readers}
           </Link>
         )}
@@ -32,14 +32,14 @@ export function ReaderDesk() {
 
       <section aria-labelledby="your-topics">
         <h2 id="your-topics" className={HEADING}>Topics you follow</h2>
-        <p className="mb-4 mt-2 max-w-[62ch] text-[15px] leading-7 text-muted">Stories on these topics move up your home page. Big news still appears whatever you choose.</p>
+        <p className="mb-4 mt-2 max-w-[58ch] text-[16px] leading-7 text-muted">Stories on these topics move up your home page. Big news still appears whatever you choose.</p>
         <TopicPicker />
       </section>
 
       <section aria-labelledby="your-saved">
         <h2 id="your-saved" ref={savedHeading} tabIndex={-1} className={HEADING}>Saved stories</h2>
         {saved.length === 0 ? (
-          <p className="mt-2 max-w-[62ch] text-[15px] leading-7 text-muted">
+          <p className="mt-2 max-w-[58ch] text-[16px] leading-7 text-muted">
             Nothing saved yet. Open a story in <Link href="/news" className="text-accent underline underline-offset-2">AI news</Link> and choose Save story.
           </p>
         ) : (
@@ -67,7 +67,7 @@ export function ReaderDesk() {
       {(hasPreferences(reader) || saved.length > 0) && (
         <section aria-labelledby="your-data">
           <h2 id="your-data" className={HEADING}>Start again</h2>
-          <p className="mb-4 mt-2 max-w-[62ch] text-[15px] leading-7 text-muted">This removes your role, topics, and saved stories from this browser. It cannot be undone.</p>
+          <p className="mb-4 mt-2 max-w-[58ch] text-[16px] leading-7 text-muted">This removes your role, topics, and saved stories from this browser. It cannot be undone.</p>
           <button
             type="button"
             onClick={() => {

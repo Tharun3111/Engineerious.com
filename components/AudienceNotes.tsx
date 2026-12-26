@@ -13,7 +13,7 @@ export function AudienceNotes({ explanation }: { explanation: Pick<ExplanationVi
     <dl className="divide-y divide-rule border-y border-rule">
       {[...AUDIENCES].sort((a, b) => place(a.key) - place(b.key)).map(({ key, label }) => (
         <div key={key} className="grid gap-1 py-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6">
-          <dt className="text-[14.5px] font-semibold leading-7">{label}</dt>
+          <dt className="text-[14px] font-semibold leading-7">{label}</dt>
           <dd className="text-[16px] leading-7">{explanation[key]}</dd>
         </div>
       ))}
