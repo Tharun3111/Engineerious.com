@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ModelCredits } from "@/components/ModelCredits";
+import { PageHead } from "@/components/PageHead";
 import { RatingRange, ratingScale } from "@/components/RatingRange";
 import { compareHref, MAX_COMPARED, readCompared, type SearchValues } from "@/lib/model-choose";
 import { getModels } from "@/lib/model-queries";
@@ -40,11 +41,13 @@ export default async function ComparePage({ searchParams }: Props) {
   const { chosen, dropped } = readCompared((await searchParams).m, models);
 
   return (
-    <div className="space-y-8 py-8 sm:py-12">
+    <div className="space-y-8">
+      <PageHead topic="models">
       <nav aria-label="Breadcrumb">
         <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All models</Link>
       </nav>
-      <h1 className="font-display text-[24px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">Compare models</h1>
+      <h1 className="font-display">Compare models</h1>
+      </PageHead>
       {error ? (
         <p role="alert" data-feed-state="error" className="card p-6">The models could not load. Refresh the page to try again.</p>
       ) : chosen.length < 2 ? (

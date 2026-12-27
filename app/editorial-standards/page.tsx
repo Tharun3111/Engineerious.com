@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHead } from "@/components/PageHead";
+
 export const metadata: Metadata = {
   title: "Editorial Standards",
   description:
@@ -10,14 +12,14 @@ export const metadata: Metadata = {
 
 export default function EditorialStandardsPage() {
   return (
-    <div className="py-14 sm:py-20">
-      <header className="max-w-2xl border-b border-rule pb-10">
-        <h1 className="font-display mt-3 text-balance text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
+    <div>
+      <PageHead>
+        <h1 className="font-display">
           How this site decides what to publish and how to label it.
         </h1>
-      </header>
+      </PageHead>
 
-      <section className="prose max-w-2xl py-10">
+      <section className="prose py-10 sm:py-14">
         <h2>Who publishes here</h2>
         <p>
           Engineerious is a single-operator site. One <Link href="/about">editor</Link> runs

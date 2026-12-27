@@ -19,7 +19,7 @@ const LINKS: { label: string; href: string }[] = [
 export default function LinksPage() {
   return (
     <div className="mx-auto flex min-h-[80svh] max-w-sm flex-col items-center py-16 text-center">
-      <h1 className="font-display text-[21px] font-semibold tracking-[-0.03em]">
+      <h1 className="font-display text-[21px]">
         <Link href="/" className="inline-flex items-center gap-3">
           <BrandMark size="lg" />
           {SITE_NAME}

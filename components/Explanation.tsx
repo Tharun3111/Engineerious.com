@@ -14,7 +14,7 @@ export function Explanation({ explanation }: { explanation: ExplanationView }) {
   return (
     <section aria-labelledby="explained-title" className="mt-10 max-w-[46rem]">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="explained-title" className="font-display text-[21px] font-semibold">
+        <h2 id="explained-title" className="font-display text-[21px]">
           What it means
         </h2>
         <AiLabel />
@@ -36,7 +36,7 @@ export function Explanation({ explanation }: { explanation: ExplanationView }) {
         <AudienceNotes explanation={explanation} />
       </div>
       {explanation.tryThis && (
-        <p className="mt-6 rounded-[8px] bg-accent-tint p-4 text-[16px] leading-7">
+        <p className="mt-6 rounded-[5px] bg-accent-tint p-4 text-[16px] leading-7">
           <strong className="font-semibold">Try this: </strong>
           {explanation.tryThis}
         </p>

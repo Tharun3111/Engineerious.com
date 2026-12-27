@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/JsonLd";
+import { PageHead } from "@/components/PageHead";
 import { getProject, projects } from "@/lib/projects";
 import { SHARE_IMAGE, SITE_NAME } from "@/lib/site";
 
@@ -54,7 +55,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         }}
       />
 
-      <header className="border-b border-fg pb-10">
+      <PageHead>
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
             <li>
@@ -71,13 +72,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <span className="pill pill-accent">{project.status}</span>
           <span className="ver text-muted">{project.role}</span>
         </div>
-        <h1 className="font-display mt-5 max-w-[22ch] text-balance text-[30px] font-semibold leading-[1.15] tracking-[-0.035em] sm:text-[48px]">
+        <h1 className="font-display mt-4">
           {project.title}
         </h1>
         <p className="mt-5 max-w-[58ch] text-[18px] leading-8 text-muted">
           {project.summary}
         </p>
-      </header>
+      </PageHead>
 
       <div className="grid gap-12 py-12 lg:grid-cols-[minmax(0,42rem)_minmax(16rem,1fr)] lg:gap-16 lg:py-16">
         <div className="prose order-2 lg:order-1">
@@ -160,7 +161,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </ul>
           </section>
 
-          <section aria-labelledby="case-study-scope" className="rounded-md bg-surface-2 p-4">
+          <section aria-labelledby="case-study-scope" className="rounded-[5px] bg-surface-2 p-4">
             <h2 id="case-study-scope" className="section-label text-fg">
               Scope of this case study
             </h2>

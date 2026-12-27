@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PageHead } from "@/components/PageHead";
 import { Row } from "@/components/Row";
 import type { Item, ItemType } from "@/db/schema";
 import { getArchiveDay } from "@/lib/content/archive";
@@ -40,18 +41,18 @@ export default async function ArchiveDayPage({ params }: { params: Promise<{ dat
   const grouped = groupByType(day.items);
 
   return (
-    <div className="space-y-10 py-12 sm:py-16">
-      <header className="border-b border-fg pb-8">
+    <div className="space-y-10">
+      <PageHead>
         <p className="eyebrow">
           <Link href="/archive" className="hover:text-accent-strong">
             Archive
           </Link>{" "}
           / {date}
         </p>
-        <h1 className="font-display mt-3 text-balance text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
+        <h1 className="font-display mt-3">
           {longDate(new Date(`${date}T00:00:00Z`))}
         </h1>
-      </header>
+      </PageHead>
 
       {day.posts.length > 0 && (
         <section aria-labelledby="archive-day-blog-heading" className="space-y-4">

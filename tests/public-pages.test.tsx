@@ -137,10 +137,10 @@ beforeEach(() => {
 });
 
 describe("home", () => {
-  it("leads with the brand and explains empty sections", async () => {
+  it("leads with the brand, and leaves out writing until there is some", async () => {
     const html = renderToStaticMarkup(await HomePage());
     expect(html).toContain(SITE_TAGLINE);
-    expect(html).toContain("No writing is public yet");
+    expect(html).not.toContain("Latest writing");
     expect(html).not.toMatch(AUTHOR_WORDS);
   });
 

@@ -16,7 +16,7 @@ export function PaperSummary({ summary }: { summary: Summary }) {
   return (
     <section aria-labelledby="summary-title" className="mt-10 max-w-[46rem]">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="summary-title" className="font-display text-[21px] font-semibold">In plain words</h2>
+        <h2 id="summary-title" className="font-display text-[21px]">In plain words</h2>
         <AiLabel />
       </div>
       <p className="mt-2 text-[14px] leading-6 text-muted">
@@ -35,7 +35,7 @@ export function PaperSummary({ summary }: { summary: Summary }) {
         )}
       </dl>
       {summary.terms.length > 0 && (
-        <div className="mt-8 rounded-[8px] bg-accent-tint p-5">
+        <div className="mt-8 rounded-[5px] bg-accent-tint p-5">
           <h3 className="text-[16px] font-semibold">Words to know</h3>
           <dl className="mt-3 space-y-3">
             {summary.terms.map(({ term, meaning }) => (

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MAX_SAVED, NEW_READER, hasPreferences, parseReader, READER_KEY, readReader, subscribeToReader, toggleRole, toggleSaved, toggleTopic, updateReader } from "@/lib/reader";
+import { hasPreferences, MAX_PUNCHED, MAX_SAVED, NEW_READER, parseReader, READER_KEY, readReader, subscribeToReader, togglePunch, toggleRole, toggleSaved, toggleTopic, updateReader } from "@/lib/reader";
 import { isIndexableRole, notesFor, rankForReader, storiesForRole, type ReaderEntry, type ReaderFeed } from "@/lib/reader-feed";
 import { getRole, isRoleSlug, ROLES } from "@/lib/roles";
 import { makeStory } from "@/tests/explanation-fixtures";
@@ -16,8 +16,8 @@ describe("reading stored choices", () => {
   ])("treats %j as a new reader", (raw) => expect(parseReader(raw)).toEqual(NEW_READER));
 
   it("keeps what is valid, once each, and drops extra fields", () => {
-    const raw = JSON.stringify({ role: "manager", topics: ["policy", "models", "policy", "x"], saved: [{ ...saved(1), html: "<b>" }, saved(2), saved(1)], other: 1 });
-    expect(parseReader(raw)).toEqual({ role: "manager", topics: ["models", "policy"], saved: [saved(1), saved(2)] });
+    const raw = JSON.stringify({ role: "manager", topics: ["policy", "models", "policy", "x"], saved: [{ ...saved(1), html: "<b>" }, saved(2), saved(1)], punched: [{ date: "2026-12-25", role: "curious", x: 1 }, { date: "25 Dec", role: "curious" }, { date: "2026-12-25", role: "boss" }, null], other: 1 });
+    expect(parseReader(raw)).toEqual({ role: "manager", topics: ["models", "policy"], saved: [saved(1), saved(2)], punched: [{ date: "2026-12-25", role: "curious" }] });
   });
 
   it("limits how many stories it keeps", () => {
@@ -32,9 +32,16 @@ describe("reading stored choices", () => {
 describe("changing choices", () => {
   it("turns each one on and off", () => {
     const chosen = toggleSaved(toggleTopic(toggleRole(NEW_READER, "engineer"), "agents"), saved(1));
-    expect(chosen).toEqual({ role: "engineer", topics: ["agents"], saved: [saved(1)] });
+    expect(chosen).toEqual({ role: "engineer", topics: ["agents"], saved: [saved(1)], punched: [] });
     expect(toggleRole(chosen, "manager").role).toBe("manager");
     expect(toggleSaved(toggleTopic(toggleRole(chosen, "engineer"), "agents"), saved(1))).toEqual(NEW_READER);
+  });
+
+  it("punches a day once, newest first, and keeps about two months", () => {
+    const punch = (day: number) => ({ date: new Date(Date.UTC(2026, 0, day)).toISOString().slice(0, 10), role: "manager" as const });
+    const all = Array.from({ length: MAX_PUNCHED + 3 }, (_, i) => punch(i + 1)).reduce(togglePunch, NEW_READER);
+    expect([all.punched.length, all.punched[0]]).toEqual([MAX_PUNCHED, punch(MAX_PUNCHED + 3)]);
+    expect(togglePunch(togglePunch(NEW_READER, punch(1)), { ...punch(1), role: "engineer" })).toEqual(NEW_READER);
   });
 
   it("counts a role or a topic as a preference, but not a saved story", () => {

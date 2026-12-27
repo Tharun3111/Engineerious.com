@@ -1,9 +1,11 @@
 import Link from "next/link";
 
+import { DayChip } from "@/components/DayChip";
 import { AiLabel } from "@/components/Explanation";
-import { TopicTags } from "@/components/TopicTags";
+import { cutFor } from "@/lib/day-paper";
 import type { StoryNote } from "@/lib/reader-feed";
 import type { StoryView } from "@/lib/stories";
+import { storyTopicLabel } from "@/lib/story-topics";
 import { timeAgo } from "@/lib/time";
 
 const NAMED_PUBLISHERS = 3;
@@ -27,18 +29,19 @@ export function StoryCard({
   story: StoryView;
   /** Written by AI. They replace the excerpt, which covers the same ground. */
   notes?: readonly StoryNote[];
-  /** The first story on a page: larger, on its topic's colour, and always shows its excerpt. */
+  /** The first story on a page: a whole sheet of its topic's paper, and always shows its excerpt. */
   lead?: boolean;
   headingLevel?: "h2" | "h3";
 }) {
+  const topics = story.topics.flatMap((slug) => storyTopicLabel(slug) ?? []).join(", ");
   const several = story.coverage.length > 1;
-  return (
-    <article data-topic={story.topics[0]} className={`relative flex h-full flex-col ${lead ? "card story-lead p-6 sm:p-9" : "story"}`}>
+  const body = (
+    <>
       <Heading
         className={
           lead
-            ? "font-display max-w-[24ch] text-balance text-[30px] leading-[1.1] sm:text-[36px] lg:text-[48px]"
-            : "font-display text-pretty text-[21px] leading-[1.25]"
+            ? "font-display max-w-[22ch] text-pretty text-[30px] leading-[1.04] sm:text-[48px] lg:text-[60px] lg:leading-[1]"
+            : "font-display text-pretty text-[21px] leading-[1.18]"
         }
       >
         {/* The whole entry is the target; the link's own text stays its name. */}
@@ -47,24 +50,33 @@ export function StoryCard({
         </Link>
       </Heading>
       {notes.map(({ label, text }) => (
-        <p key={label} className={`mt-3 ${lead ? "max-w-[52ch] text-[18px] leading-7" : "text-[14px] leading-6"}`}>
+        <p key={label} className={lead ? "mt-4 max-w-[52ch] text-[18px] leading-7 sm:text-[21px] sm:leading-8" : "mt-2.5 text-[16px] leading-6"}>
           <strong className="font-semibold">{label}: </strong>
           {text}
         </p>
       ))}
       {notes.length > 0 && <p className="mt-3"><AiLabel /></p>}
       {story.excerpt && notes.length === 0 && (
-        <p className={`mt-3 text-muted ${lead ? "max-w-[52ch] text-[18px] leading-7" : "line-clamp-3 text-[14px] leading-6"}`}>
+        <p className={lead ? "mt-4 max-w-[52ch] text-[18px] leading-7 sm:text-[21px] sm:leading-8" : "mt-2.5 line-clamp-3 text-[16px] leading-6 text-muted"}>
           {story.excerpt}
         </p>
       )}
-      <div className="mt-auto pt-4">
-        <TopicTags topics={story.topics} />
-        <p className="mt-2.5 text-[14px] leading-5 text-muted">
-          {several && <span className="font-semibold text-fg">{story.coverage.length} reports: </span>}
-          {coverageLine(story)}, <time dateTime={story.firstPublishedAt}>{timeAgo(story.firstPublishedAt)}</time>
-        </p>
-      </div>
+      <p className={`text-[14px] leading-5 text-muted ${lead ? "mt-auto pt-6 font-medium" : "mt-2.5"}`}>
+        {topics && <span className="font-semibold text-fg">{topics}. </span>}
+        {several && `${story.coverage.length} reports: `}
+        {coverageLine(story)}, <time dateTime={story.firstPublishedAt}>{timeAgo(story.firstPublishedAt)}</time>
+      </p>
+    </>
+  );
+  if (lead) {
+    return (
+      <article data-topic={cutFor([story]).paper} className="paper story-lead relative flex h-full flex-col p-6 sm:p-9">{body}</article>
+    );
+  }
+  return (
+    <article className="story relative">
+      <DayChip date={story.firstPublishedAt} topics={story.topics} />
+      <div className="min-w-0">{body}</div>
     </article>
   );
 }

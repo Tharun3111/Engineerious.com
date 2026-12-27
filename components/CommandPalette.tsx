@@ -162,7 +162,7 @@ export function CommandPalette() {
         ref={triggerRef}
         type="button"
         onClick={openPalette}
-        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md border border-rule-strong bg-bg text-[14px] lg:px-3 text-muted transition-colors duration-150 hover:border-accent"
+        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-[5px] border-[1.5px] border-white/50 text-[14px] font-semibold hover:underline lg:px-3"
         aria-label="Search Engineerious"
         aria-haspopup="dialog"
         aria-expanded={open}

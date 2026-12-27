@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DailyBrief } from "@/components/DailyBrief";
@@ -120,24 +119,13 @@ export default async function DailyDatePage({ params }: Props) {
   const shareUrl = `${env.siteUrl.replace(/\/$/, "")}/daily/${issue.date}`;
 
   return (
-    <div className="mx-auto max-w-5xl py-10 sm:py-14">
+    <div className="lg:grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-x-20">
       <JsonLd data={issue.kind === "reviewed" ? dailyArticleJsonLd(issue.entry) : editionJsonLd(issue.edition)} />
       <JsonLd data={dailyBreadcrumbJsonLd(issue)} />
-      <nav aria-label="Breadcrumb" className="mb-7">
-        <ol className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
-          <li>
-            <Link href="/daily" className="inline-flex min-h-11 items-center text-accent hover:underline">
-              Daily
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page">{issue.date}</li>
-        </ol>
-      </nav>
       {issue.kind === "reviewed" ? (
-        <DailyBrief brief={issue.entry.brief} shareUrl={shareUrl} />
+        <DailyBrief brief={issue.entry.brief} shareUrl={shareUrl} back />
       ) : (
-        <DailyEdition edition={issue.edition} shareUrl={shareUrl} />
+        <DailyEdition edition={issue.edition} shareUrl={shareUrl} back />
       )}
     </div>
   );

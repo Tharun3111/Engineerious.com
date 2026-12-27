@@ -19,10 +19,11 @@ export function useChange() {
   return { change, warning };
 }
 
-function Choices<T extends string>({ label, options, chosen, onToggle }: {
+function Choices<T extends string>({ label, options, chosen, papers, onToggle }: {
   label: string;
   options: readonly { slug: T; label: string }[];
   chosen: readonly T[];
+  papers?: boolean;
   onToggle: (slug: T) => void;
 }) {
   return (
@@ -30,7 +31,7 @@ function Choices<T extends string>({ label, options, chosen, onToggle }: {
       {options.map((option) => {
         const on = chosen.includes(option.slug);
         return (
-          <button key={option.slug} type="button" aria-pressed={on} onClick={() => onToggle(option.slug)} className={`btn btn-sm ${on ? "btn-primary" : "btn-secondary"}`}>
+          <button key={option.slug} type="button" aria-pressed={on} onClick={() => onToggle(option.slug)} data-topic={papers ? option.slug : undefined} className="chip">
             {option.label}
           </button>
         );
@@ -55,7 +56,7 @@ export function TopicPicker() {
   const { change, warning } = useChange();
   return (
     <div>
-      <Choices label="Topics you follow" options={STORY_TOPICS} chosen={topics} onToggle={(slug) => change((reader) => toggleTopic(reader, slug))} />
+      <Choices label="Topics you follow" papers options={STORY_TOPICS} chosen={topics} onToggle={(slug) => change((reader) => toggleTopic(reader, slug))} />
       {warning}
     </div>
   );

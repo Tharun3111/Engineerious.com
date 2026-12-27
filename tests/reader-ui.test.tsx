@@ -117,7 +117,7 @@ describe("buttons on other pages", () => {
   it("follow a topic, save a story, and set the home page", () => {
     render(<><FollowTopic topic="policy" /><SaveStory story={{ slug: "a-01234567", title: "A" }} /><RoleToggle role="tech-lead" /></>);
     for (const name of ["Follow Policy and law", "Save story", "Order my home page for tech leads"]) fireEvent.click(button(name));
-    expect(readReader()).toEqual({ role: "tech-lead", topics: ["policy"], saved: [{ slug: "a-01234567", title: "A" }] });
+    expect(readReader()).toEqual({ role: "tech-lead", topics: ["policy"], saved: [{ slug: "a-01234567", title: "A" }], punched: [] });
     for (const name of ["Unfollow Policy and law", "Remove from saved", "Stop using this for my home page"]) fireEvent.click(button(name));
     expect(readReader()).toEqual(NEW_READER);
     expect(screen.queryByRole("alert")).toBeNull();
@@ -165,7 +165,7 @@ describe("For you page", () => {
     fireEvent.click(button("Clear everything"));
     expect(localStorage.getItem(READER_KEY)).toBeNull();
     expect(screen.queryByRole("button", { name: "Clear everything" })).toBeNull();
-    choose({ saved: [{ slug: "a-01234567", title: "A" }] });
+    choose({ saved: [{ slug: "a-01234567", title: "A" }], punched: [] });
     expect(button("Clear everything")).toBeTruthy();
   });
 });

@@ -6,18 +6,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Engineerious: a Next.js 16 (App Router) site that ranks AI news/model/open-source items with the
 Hacker News formula and publishes engineering writing, backed by Postgres
-(Neon in prod, node-postgres locally) via Drizzle, deployed on Vercel. The UI uses Schibsted
-Grotesk for everything, ultramarine with a yellow accent, and one fixed colour per topic
-(`data-topic` in `app/globals.css`); `tests/palette.test.ts` holds every pair to WCAG AA.
+(Neon in prod, node-postgres locally) via Drizzle, deployed on Vercel. The UI is a
+tear-off calendar pad: a dark binding (the header), sheets that hang from it by a perforation, and
+dates cut through the paper. Instrument Sans for everything, ink on paper, and one fixed paper colour
+per topic (`data-topic` in `app/globals.css`); `tests/palette.test.ts` holds every pair to WCAG AA.
 
-**Design rules** (from the `frontend-design` skill; `tests/design-rules.test.ts` holds the first two):
-public text uses only 14, 16, 18, 21, 24, 30, 36, 48, 60 and 72px; links and buttons carry no arrows,
-and facts are joined with commas, not middle dots. No small label above a heading unless it says
-something the heading does not. Lines stay near 80 characters (`max-w-[58ch]`). The calendar sheet is
-the one animated moment: no scroll reveals, no lifting cards.
+**Design rules** (`tests/design-rules.test.ts` holds the first two): public text uses only 14, 16, 18,
+21, 24, 30, 36, 48, 60 and 72px; links and buttons carry no arrows, and facts are joined with commas,
+not middle dots. Colour always means a topic: a page about no single topic hangs a white sheet
+(`PageHead`). Paper is the same in both themes, and `.paper` switches everything on it to ink. No small
+label above a heading unless it says something the heading does not. Lines stay near 80 characters
+(`max-w-[58ch]`). Tearing, laying and punching a sheet are the only animations: no scroll reveals, no
+lifting cards. `PAPER_COLOURS` in `lib/share-card.tsx` repeats the papers for share pictures.
 
 **Brand rule**: shared surfaces carry the Engineerious name only. The author's name appears on
 `/about` and on work they personally sign or review (`AUTHOR_NAME` / `bylineFor` in `lib/site.ts`).
+The tabs at the foot of every page (`components/SayHello.tsx`) show a coffee, LinkedIn and email link
+once each is set in the environment. LinkedIn goes through `/linkedin`, since its address has the name.
 
 **Publishing decision (2026-12-24)**: AI explanations on news stories and the automatic daily
 edition publish without review, always with an AI label. They are never marked "verified" and never
@@ -112,7 +117,9 @@ stored to go stale. `items.status = 'approved'` is not required for news stories
 and the open day lives after `#`, so neither is sent. `/calendar/feeds/<role>-<daily|weekly>.ics`
 (`lib/calendar-feeds.ts`, `lib/ics.ts`) is what calendar apps subscribe to: never rename a file or
 change how a `UID` is built, and answer 503 rather than an empty calendar when the database is down,
-or readers lose their entries. `components/DaySheet.tsx` is the tear-off sheet on the home page.
+or readers lose their entries. `components/DaySheet.tsx` is the tear-off
+sheet on the home page and the calendar. `cutFor` (`lib/day-paper.ts`) picks its paper from the main
+story's topic and the steps inside the number from the day's other topics.
 
 ### Models at `/models`
 
@@ -136,7 +143,7 @@ Growth shows only from our own daily star counts. `/admin` can take down a paper
 
 ### Made for you: choices never leave the browser
 
-Role, followed topics and saved stories live in `localStorage` (`lib/reader.ts`). `/privacy` promises
+Role, followed topics, saved stories and days punched as read live in `localStorage` (`lib/reader.ts`). `/privacy` promises
 they are never sent, so do not add them to a request, a URL or analytics. `/api/reader-feed` is one
 static file for every reader; `rankForReader` (`lib/reader-feed.ts`) orders it in the browser and on
 the server for `/for/[role]`. Roles, their topics and which notes they see are in `lib/roles.ts`.

@@ -6,6 +6,7 @@ import { cache } from "react";
 import { AiSignalList, buildSignalRankIndex } from "@/components/AiSignalList";
 import { EvidenceRail } from "@/components/EvidenceRail";
 import { JsonLd } from "@/components/JsonLd";
+import { PageHead } from "@/components/PageHead";
 import { errorMessage } from "@/lib/error-message";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { getCuratedAiCorpus } from "@/lib/curated-ai-queries";
@@ -118,9 +119,9 @@ export default async function TopicPage({ params }: TopicPageProps) {
   } = data;
 
   return (
-    <div className="mx-auto max-w-5xl py-10 sm:py-14">
+    <div>
       <JsonLd data={topicBreadcrumbJsonLd(topic)} />
-      <header className="border-b border-fg pb-9">
+      <PageHead>
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
             <li>
@@ -135,7 +136,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
 
         <div className="mt-4 grid gap-7 lg:grid-cols-[minmax(0,1.45fr)_minmax(15rem,0.55fr)] lg:gap-14">
           <div>
-            <h1 className="font-display mt-3 text-balance text-[30px] font-semibold leading-[1.2] tracking-[-0.035em] sm:text-[36px]">
+            <h1 className="font-display mt-3">
               {topic.label}
             </h1>
             <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">
@@ -146,20 +147,20 @@ export default async function TopicPage({ params }: TopicPageProps) {
           <dl className="divide-y divide-rule border-y border-rule">
             <div className="flex items-baseline justify-between gap-4 py-3">
               <dt className="section-label">Verified writing</dt>
-              <dd className="font-display text-[16px] font-semibold tabular-nums">
+              <dd className="font-display text-[16px] tabular-nums">
                 {activity.writing.length}
               </dd>
             </div>
             <div className="flex items-baseline justify-between gap-4 py-3">
               <dt className="section-label">Reviewed signal</dt>
-              <dd className="font-display text-[16px] font-semibold tabular-nums">
+              <dd className="font-display text-[16px] tabular-nums">
                 {activity.signals.length}
               </dd>
             </div>
             {activity.handbook.length > 0 ? (
               <div className="flex items-baseline justify-between gap-4 py-3">
                 <dt className="section-label">Handbook</dt>
-                <dd className="font-display text-[16px] font-semibold tabular-nums">
+                <dd className="font-display text-[16px] tabular-nums">
                   {activity.handbook.length}
                 </dd>
               </div>
@@ -176,15 +177,15 @@ export default async function TopicPage({ params }: TopicPageProps) {
             ) : null}
           </dl>
         </div>
-      </header>
+      </PageHead>
 
       <div className="py-8">
-        <EvidenceRail compact />
+        <EvidenceRail />
       </div>
 
       {startHere.length > 0 ? (
         <section aria-labelledby="topic-start-title" className="border-t border-fg pt-5">
-          <h2 id="topic-start-title" className="font-display mt-1 text-[21px] font-semibold">
+          <h2 id="topic-start-title" className="font-display mt-1 text-[21px]">
             Start here
           </h2>
           <ul className="mt-4 divide-y divide-rule border-b border-rule">
@@ -195,7 +196,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
                     <time dateTime={post.date.toISOString()}>{isoDate(post.date)}</time>
                     {", "}{post.readingMinutes} min read
                   </p>
-                  <h3 className="font-display mt-2 max-w-[42ch] text-[18px] font-semibold leading-snug">
+                  <h3 className="font-display mt-2 max-w-[42ch] text-[18px] leading-snug">
                     {post.title}
                   </h3>
                   <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
@@ -213,7 +214,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
           aria-labelledby="topic-handbook-title"
           className={startHere.length > 0 ? "mt-12" : "border-t border-fg pt-5"}
         >
-          <h2 id="topic-handbook-title" className="font-display mt-1 text-[21px] font-semibold">
+          <h2 id="topic-handbook-title" className="font-display mt-1 text-[21px]">
             Reviewed references
           </h2>
           <ol className="mt-4 divide-y divide-rule border-y border-rule">
@@ -228,7 +229,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
                     <span className="mt-1 block">{entry.readingMinutes} min read</span>
                   </p>
                   <div>
-                    <h3 className="font-display max-w-[42ch] text-[18px] font-semibold leading-snug">
+                    <h3 className="font-display max-w-[42ch] text-[18px] leading-snug">
                       {entry.title}
                     </h3>
                     <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
@@ -251,7 +252,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
               : "border-t border-fg pt-5"
           }
         >
-          <h2 id="topic-reading-title" className="font-display mt-1 text-[21px] font-semibold">
+          <h2 id="topic-reading-title" className="font-display mt-1 text-[21px]">
             Verified Writing
           </h2>
           <ol className="mt-4 divide-y divide-rule border-y border-rule">
@@ -266,7 +267,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
                     <span className="mt-1 block">{post.readingMinutes} min read</span>
                   </p>
                   <div>
-                    <h3 className="font-display max-w-[42ch] text-[18px] font-semibold leading-snug">
+                    <h3 className="font-display max-w-[42ch] text-[18px] leading-snug">
                       {post.title}
                     </h3>
                     <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
@@ -289,7 +290,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
               : "border-t border-fg pt-5"
           }
         >
-          <h2 id="topic-signal-title" className="font-display mt-1 mb-5 text-[21px] font-semibold">
+          <h2 id="topic-signal-title" className="font-display mt-1 mb-5 text-[21px]">
             What changed
           </h2>
           <AiSignalList

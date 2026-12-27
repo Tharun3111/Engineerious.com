@@ -18,6 +18,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     badge: "AI model",
     kicker: labName(model.lab),
     title: model.name,
+    paper: "models",
     foot: [rating ? `Rated ${rating.rating}` : "Not rated yet", cost === null ? "no list price" : `${formatPrice(cost)} per 1,000 questions`].join(", "),
   });
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { StatTiles } from "@/components/StatTiles";
 import { WritingArchive } from "@/components/WritingArchive";
 import { toArchiveRow } from "@/lib/content/archive-filter";
@@ -24,17 +25,16 @@ export default async function BlogIndexPage() {
   const posts = await getPublishedWritingPosts();
 
   return (
-    <div className="space-y-8 py-10 sm:py-14">
-      <header className="border-b border-fg pb-6">
-        <h1 className="font-display mt-3 max-w-[22ch] text-balance text-[24px] font-semibold leading-[1.3] tracking-[-0.025em] sm:text-[30px]">
-          Engineering notes, explanations, and decisions worth writing down.
+    <div className="space-y-8">
+      <PageHead>
+        <h1 className="font-display">
+          Longer writing on AI and how to use it well
         </h1>
-        <p className="mt-4 max-w-[52ch] text-[16px] leading-7 text-muted">
+        <p className="mt-4 max-w-[52ch] text-[18px] leading-7 text-muted">
           Human-authored and clearly disclosed AI-assisted work lives here. Reviewed
           machine-produced briefs stay in Daily, where they belong.
         </p>
-      </header>
-
+      </PageHead>
 
       <StatTiles posts={posts} />
 

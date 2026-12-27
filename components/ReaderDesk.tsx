@@ -8,7 +8,7 @@ import { useReader } from "@/components/useReader";
 import { hasPreferences, NEW_READER, toggleSaved, updateReader } from "@/lib/reader";
 import { getRole } from "@/lib/roles";
 
-const HEADING = "font-display text-[21px] font-semibold";
+const HEADING = "font-display text-[21px]";
 
 /** Everything the site remembers about a reader, and the way to change or clear it. */
 export function ReaderDesk() {

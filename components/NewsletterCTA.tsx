@@ -12,8 +12,8 @@ const FAILED = "We couldn't add this email. Try again in a few minutes.";
  */
 export function NewsletterCTA({
   variant = "inline",
-  heading = "Get practical AI engineering notes",
-  blurb = "Receive source-checked analysis of models, agents, evaluation, retrieval, and production reliability. Sent only when there is useful work to share.",
+  heading = "Get new writing by email",
+  blurb = "Longer pieces on what is changing in AI and what to do about it. A person reviews every email, and there is no automatic daily send.",
   hideHeading = false,
 }: {
   variant?: "inline" | "compact";
@@ -64,12 +64,13 @@ export function NewsletterCTA({
   return (
     <section
       data-testid="newsletter-cta"
-      className={compact || hideHeading ? "" : "border-y border-rule py-10 sm:py-12"}
+      className={hideHeading ? "" : "card p-6 sm:p-9"}
     >
-      <div>
+      <div className={hideHeading ? "" : "grid gap-x-14 gap-y-1 lg:grid-cols-2 lg:items-end"}>
+        <div>
         {!hideHeading && (
           <>
-            <h2 className={compact ? "font-display mt-2 text-[24px] font-semibold leading-tight" : "font-display mt-2 text-[36px] font-semibold leading-tight"}>
+            <h2 className={`font-display leading-[1.08] ${compact ? "text-[24px] sm:text-[30px]" : "text-[30px] sm:text-[36px]"}`}>
               {heading}
             </h2>
           </>
@@ -78,17 +79,17 @@ export function NewsletterCTA({
           className={
             hideHeading
               ? "max-w-[58ch] text-[18px] leading-7 text-muted"
-              : compact
-                ? "mt-2 max-w-xl text-[16px] leading-6 text-muted"
-                : "mt-3 max-w-[58ch] text-[18px] leading-7 text-muted"
+              : "mt-3 max-w-[58ch] text-[18px] leading-7 text-muted"
           }
         >
           {blurb}
         </p>
+        </div>
 
+        <div>
         <form
           onSubmit={onSubmit}
-          className="relative mt-6 max-w-2xl"
+          className="relative mt-4 max-w-2xl"
           aria-busy={status === "submitting"}
         >
           <label htmlFor={`${fieldId}-email`} className="block text-[14px] font-semibold text-fg">
@@ -138,6 +139,7 @@ export function NewsletterCTA({
             {message}
           </p>
         )}
+        </div>
       </div>
     </section>
   );

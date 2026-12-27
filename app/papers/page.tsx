@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AiLabel } from "@/components/Explanation";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { PaperCredits } from "@/components/PaperCredits";
 import { PaperList } from "@/components/PaperList";
 import { feedAlternate, feedPath } from "@/lib/feeds";
@@ -31,19 +32,19 @@ export default async function PapersPage({ searchParams }: Props) {
   const summarised = shown.some((paper) => paper.summary);
   const chip = (href: string, label: string, current: boolean) => (
     <li key={href}>
-      <Link href={href} aria-current={current ? "true" : undefined} className={`btn btn-sm ${current ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
+      <Link href={href} aria-current={current ? "true" : undefined} className="chip">{label}</Link>
     </li>
   );
 
   return (
-    <div className="space-y-10 py-10 sm:py-14">
-      <header>
-        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">AI papers people are voting for</h1>
-        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
+    <div className="space-y-10">
+      <PageHead topic="research">
+        <h1 className="font-display">AI papers people are voting for</h1>
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
           The research getting attention now, with links to the paper and its code.
           {summarised && " The most popular papers come with a plain-language summary written by AI."}
         </p>
-      </header>
+      </PageHead>
 
       <nav aria-label="Filter papers">
         <ul className="flex flex-wrap gap-2">
@@ -54,7 +55,7 @@ export default async function PapersPage({ searchParams }: Props) {
 
       <section aria-labelledby="papers-title" data-feed-state={error ? "error" : papers.length === 0 ? "empty" : "ok"}>
         <div className="mb-5 flex flex-wrap items-center gap-3">
-          <h2 id="papers-title" className="font-display text-[21px] font-semibold">Most voted</h2>
+          <h2 id="papers-title" className="font-display text-[21px]">Most voted</h2>
           {summarised && <AiLabel />}
         </div>
         {error ? (

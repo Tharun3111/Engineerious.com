@@ -43,35 +43,29 @@ export function Nav() {
     const current = isCurrent(pathname, href);
     return {
       current,
-      className: `inline-flex min-h-11 items-center text-[14px] transition-colors duration-150 ${
-        mobile ? "w-full border-b border-rule px-1" : "border-b-2 border-transparent"
-      } ${
-        current
-          ? mobile
-            ? "font-medium text-accent"
-            : "border-accent font-medium text-accent"
-          : "text-muted hover:text-fg"
-      }`,
+      className: `inline-flex min-h-11 items-center text-[16px] font-medium underline-offset-[7px] hover:underline ${
+        current ? "underline decoration-2" : ""
+      } ${mobile ? "w-full" : ""}`,
     };
   };
 
   return (
-    <header className="border-b border-rule bg-surface">
-      <nav aria-label="Primary" className="mx-auto max-w-7xl px-3 min-[360px]:px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2 py-3 lg:gap-4">
+    <header className="page pt-3">
+      <nav aria-label="Primary" className="bind px-3 sm:px-5">
+        <div className="flex min-h-16 items-center gap-2 lg:gap-4">
           <Link
             href="/"
-            className="flex min-w-0 shrink items-center gap-2 min-[360px]:gap-2.5"
+            className="flex min-h-11 min-w-0 shrink items-center gap-2.5"
             aria-label="Engineerious home"
             onClick={() => setMenuOpen(false)}
           >
             <BrandMark />
-            <span className="font-display whitespace-nowrap text-[16px] font-semibold tracking-[-0.035em] text-fg">
+            <span className="font-display whitespace-nowrap text-[18px]">
               {SITE_NAME}
             </span>
           </Link>
 
-          <ul className="ml-5 hidden items-center gap-x-4 lg:flex xl:ml-8 xl:gap-x-5">
+          <ul className="ml-3 hidden items-center gap-x-4 lg:flex xl:ml-7 xl:gap-x-6">
             {LINKS.map((link) => {
               const { current, className } = linkClass(link.href);
               return (
@@ -91,12 +85,12 @@ export function Nav() {
           {/* One panel for every width: two would both answer the keyboard shortcut. */}
           <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-2">
             <CommandPalette />
-            <Link href="/subscribe" className="btn btn-primary btn-sm !hidden shrink-0 lg:!inline-flex">
+            <Link href="/subscribe" className="btn btn-sm !hidden shrink-0 bg-white text-ink xl:!inline-flex">
               Subscribe
             </Link>
             <button
               type="button"
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-md border border-rule-strong bg-surface text-fg"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-[5px] border-[1.5px] border-white/50"
               aria-expanded={menuOpen}
               aria-controls="mobile-primary-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -108,8 +102,8 @@ export function Nav() {
         </div>
 
         {menuOpen && (
-          <div id="mobile-primary-menu" className="border-t border-rule pb-4 lg:hidden">
-            <ul className="grid sm:grid-cols-2 sm:gap-x-6">
+          <div id="mobile-primary-menu" className="border-t border-white/25 pb-4 pt-2 lg:hidden">
+            <ul className="grid grid-cols-2 gap-x-6">
               {LINKS.map((link) => {
                 const { current, className } = linkClass(link.href, true);
                 return (
@@ -128,7 +122,7 @@ export function Nav() {
             </ul>
             <Link
               href="/subscribe"
-              className="btn btn-primary mt-4 w-full sm:w-auto"
+              className="btn mt-4 w-full bg-white text-ink sm:w-auto"
               onClick={() => setMenuOpen(false)}
             >
               Subscribe

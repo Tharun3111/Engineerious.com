@@ -29,12 +29,12 @@ export function CatchUp({ calendar }: { calendar: CalendarData }) {
   const stories = catchUp(calendar, role, days, STORIES);
 
   return (
-    <section aria-labelledby="catch-up-title" className="field-band py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="catch-up-title" className="font-display max-w-[20ch] text-balance text-[30px] leading-[1.08] sm:text-[36px]">
+    <section aria-labelledby="catch-up-title">
+      <div>
+        <h2 id="catch-up-title" className="font-display max-w-[20ch] text-balance text-[30px] leading-[1.05] sm:text-[48px]">
           {sinceVisit ? `You were last here ${sinceVisit} days ago` : "Been away? Start with these"}
         </h2>
-        <p className="mt-3 max-w-[56ch] text-[18px] leading-7 text-field-muted">The stories {getRole(role).readers} should not have missed.</p>
+        <p className="mt-3 max-w-[56ch] text-[18px] leading-7 text-muted">The stories {getRole(role).readers} should not have missed.</p>
         <div role="group" aria-label="How long were you away?" className="role-tabs mt-6">
           {options.map((option) => (
             <button key={option.days} type="button" aria-pressed={option.days === days} onClick={() => setChosen(option.days)}>{option.label}</button>
@@ -48,7 +48,7 @@ export function CatchUp({ calendar }: { calendar: CalendarData }) {
               const note = noteFor(story, role);
               return (
                 <li key={story.id} className={index < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
-                  <article className="card card-hover relative flex h-full flex-col p-5 text-fg">
+                  <article className="card card-hover relative flex h-full flex-col p-5">
                     <h3 className={`font-display text-pretty leading-[1.25] ${index < 2 ? "text-[21px]" : "text-[18px]"}`}>
                       <Link href={`/news/${story.slug}`} className="after:absolute after:inset-0 after:content-[''] hover:text-accent">{story.title}</Link>
                     </h3>

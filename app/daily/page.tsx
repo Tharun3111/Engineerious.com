@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { DailyBrief } from "@/components/DailyBrief";
 import { DailyEdition } from "@/components/DailyEdition";
+import { PageHead } from "@/components/PageHead";
 import { describeIssue, getIssueArchive, getLatestIssue } from "@/lib/daily-issues";
 import { publicDailyRobots } from "@/lib/daily-queries";
 import { env } from "@/lib/env";
@@ -48,13 +49,13 @@ export default async function DailyPage() {
   if (!issue) {
     const unavailable = Boolean(error || archive.error);
     return (
-      <div className="mx-auto max-w-5xl py-10 sm:py-14">
-        <h1 className="font-display max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
-          The day in AI, on one page.
-        </h1>
-        <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">{DESCRIPTION}</p>
-        <section data-feed-state={unavailable ? "unavailable" : "empty"} className="mt-10 border-y border-rule py-8">
-          <h2 className="font-display text-[21px] font-semibold leading-snug">
+      <div>
+        <PageHead>
+          <h1 className="font-display">The day in AI, on one page</h1>
+          <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">{DESCRIPTION}</p>
+        </PageHead>
+        <section data-feed-state={unavailable ? "unavailable" : "empty"} className="card mt-8 p-6 sm:p-8">
+          <h2 className="font-display text-[21px] leading-snug">
             {unavailable ? "The Daily could not load." : "The first edition is not out yet."}
           </h2>
           <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
@@ -72,10 +73,8 @@ export default async function DailyPage() {
 
   const shareUrl = `${env.siteUrl.replace(/\/$/, "")}/daily/${issue.date}`;
   const previous = archive.issues.filter((entry) => entry.date !== issue.date).slice(0, ARCHIVE_SIZE);
-  // A reviewed brief fills the width; an automatic edition leaves room beside it.
-  const beside = issue.kind === "automatic";
   return (
-    <div className={`mx-auto max-w-6xl py-10 sm:py-14 ${beside ? "lg:grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-14" : ""}`}>
+    <div className="lg:grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-x-20">
       {issue.kind === "reviewed" ? (
         <DailyBrief brief={issue.entry.brief} shareUrl={shareUrl} />
       ) : (
@@ -83,11 +82,11 @@ export default async function DailyPage() {
       )}
 
       {previous.length > 0 && (
-        <section aria-labelledby="daily-archive-title" className={`mt-14 ${beside ? "lg:mt-2" : ""}`}>
-          <h2 id="daily-archive-title" className="font-display border-b border-fg pb-3 text-[18px] font-semibold">
+        <section aria-labelledby="daily-archive-title" className="mt-14">
+          <h2 id="daily-archive-title" className="font-display text-[21px]">
             Earlier editions
           </h2>
-          <ol className="divide-y divide-rule">
+          <ol className="mt-3 divide-y divide-rule-strong">
             {previous.map((entry) => (
               <li key={entry.date}>
                 <Link href={`/daily/${entry.date}`} className="block py-4 hover:text-accent">

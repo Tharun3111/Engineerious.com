@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { BrandMark } from "@/components/BrandMark";
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { PostList } from "@/components/PostList";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { featuredPosts } from "@/lib/content/related";
@@ -56,11 +56,10 @@ export default async function AboutPage() {
   const profiles = socialProfiles(env);
 
   return (
-    <div className="py-10 sm:py-14">
+    <div>
       <JsonLd data={personJsonLd()} />
-      <header className="border-b border-fg pb-10 sm:pb-12">
-        <BrandMark size="lg" />
-        <h1 className="font-display mt-5 max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.2] tracking-[-0.03em] sm:text-[36px]">
+      <PageHead>
+        <h1 className="font-display">
           {AUTHOR_NAME}
         </h1>
         <p className="mt-4 max-w-[58ch] text-[18px] leading-8 text-muted">
@@ -71,10 +70,10 @@ export default async function AboutPage() {
           I&rsquo;m interested in how LLM applications, retrieval, agents, evaluation,
           and inference infrastructure fit together as real engineering systems.
         </p>
-      </header>
+      </PageHead>
 
       <div className="grid gap-12 py-12 lg:grid-cols-[minmax(0,42rem)_minmax(16rem,1fr)] lg:gap-16 lg:py-16">
-        <article className="prose order-2 lg:order-1">
+        <article className="prose order-2 mx-0 lg:order-1">
           <section aria-labelledby="who-i-am">
             <h2 id="who-i-am">Who I am</h2>
             <p>
@@ -94,7 +93,7 @@ export default async function AboutPage() {
               My interests span the full path from a model call to a system someone can
               operate and evaluate. These are the areas currently on the desk:
             </p>
-            <dl className="mt-6 grid gap-px overflow-hidden rounded-lg border border-rule bg-rule sm:grid-cols-2">
+            <dl className="mt-6 grid gap-px overflow-hidden rounded-[5px] border border-rule bg-rule sm:grid-cols-2">
               {interestGroups.map((group) => (
                 <div key={group.label} className="bg-surface p-5">
                   <dt className="section-label text-fg">{group.label}</dt>
@@ -163,9 +162,9 @@ export default async function AboutPage() {
         <aside
           id="connect"
           aria-labelledby="connect-heading"
-          className="order-1 h-fit border-y border-rule py-7 lg:order-2 lg:border-b-0 lg:border-l lg:border-t-0 lg:py-0 lg:pl-8"
+          className="card order-1 h-fit p-6 lg:order-2"
         >
-          <h2 id="connect-heading" className="font-display mt-3 text-[21px] font-semibold leading-tight">
+          <h2 id="connect-heading" className="font-display text-[24px] leading-tight">
             Find me elsewhere
           </h2>
           <p className="mt-4 text-[16px] leading-7 text-muted">
@@ -175,6 +174,11 @@ export default async function AboutPage() {
             {env.contactEmail && (
               <a href={`mailto:${env.contactEmail}`} className="btn btn-primary btn-sm">
                 Email me
+              </a>
+            )}
+            {env.coffeeUrl && (
+              <a href={env.coffeeUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                Buy me a coffee
               </a>
             )}
             {profiles.map((profile) => (
@@ -190,7 +194,7 @@ export default async function AboutPage() {
             ))}
           </div>
           {!env.contactEmail && profiles.length === 0 && (
-            <p className="mt-5 rounded-md bg-surface-2 p-4 text-[14px] leading-6 text-muted">
+            <p className="mt-5 rounded-[5px] bg-surface-2 p-4 text-[14px] leading-6 text-muted">
               Contact links have not been configured yet.
             </p>
           )}
@@ -204,7 +208,7 @@ export default async function AboutPage() {
       )}
 
       <NewsletterCTA
-        heading="Follow the engineering desk"
+        heading="Get new writing by email"
         blurb="New writing is sent only after it has been reviewed and published."
       />
     </div>

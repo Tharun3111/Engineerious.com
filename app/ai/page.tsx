@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { AiSignalList, buildSignalRankIndex } from "@/components/AiSignalList";
 import { EvidenceRail } from "@/components/EvidenceRail";
+import { PageHead } from "@/components/PageHead";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { getCuratedAiCorpus } from "@/lib/curated-ai-queries";
 import {
@@ -105,47 +106,23 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
   })).filter((collection) => collection.entries.length > 0);
 
   return (
-    <div className="mx-auto max-w-5xl py-10 sm:py-14">
-      <header className="grid gap-7 border-b border-fg pb-9 lg:grid-cols-[minmax(0,1.5fr)_minmax(15rem,0.65fr)] lg:gap-14">
-        <div>
-          <h1 className="font-display mt-3 max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.22] tracking-[-0.035em] sm:text-[36px]">
-            The useful signal starts after the feed.
-          </h1>
-          <p className="mt-5 max-w-[58ch] text-[16px] leading-7 text-muted">
-            Raw feeds collect candidates. This desk shows only the items a human has
-            classified, checked, and approved as immutable public copy. Rank can move as
-            the source feed changes; the reviewed copy cannot.
-          </p>
-        </div>
-
-        <aside className="border-l-2 border-accent pl-5" aria-label="Publication boundary">
-          <p className="section-label">Publication boundary</p>
-          <dl className="mt-3 divide-y divide-rule border-y border-rule">
-            <div className="py-3">
-              <dt className="text-[14px] text-muted">Input</dt>
-              <dd className="mt-1 text-[14px] leading-5">Approved feed candidate</dd>
-            </div>
-            <div className="py-3">
-              <dt className="text-[14px] text-muted">Public copy</dt>
-              <dd className="mt-1 text-[14px] leading-5">Reviewed, source-linked snapshot</dd>
-            </div>
-            <div className="py-3">
-              <dt className="text-[14px] text-muted">Automation</dt>
-              <dd className="mt-1 text-[14px] leading-5">Cannot publish by itself</dd>
-            </div>
-          </dl>
-        </aside>
-      </header>
+    <div>
+      <PageHead>
+        <h1 className="font-display">Items an editor has checked</h1>
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
+          A short list picked from the AI news and read by a person before it appears here. Each item links to its source.
+        </p>
+      </PageHead>
 
       <div className="py-8">
-        <EvidenceRail compact />
+        <EvidenceRail />
       </div>
 
       {handbookCollections.length > 0 ? (
         <section aria-labelledby="handbook-title" className="border-t border-fg pt-5">
           <div className="border-b border-rule pb-4">
             <div>
-              <h2 id="handbook-title" className="font-display text-[18px] font-semibold">
+              <h2 id="handbook-title" className="font-display text-[18px]">
                 Engineering references with an opinion attached
               </h2>
               <p className="mt-1 max-w-[58ch] text-[14px] leading-6 text-muted">
@@ -165,7 +142,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                 <div>
                   <h3
                     id={`handbook-${collection.routeKind}-title`}
-                    className="font-display text-[16px] font-semibold"
+                    className="font-display text-[16px]"
                   >
                     {collection.label}
                   </h3>
@@ -181,7 +158,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                         className="grid gap-2 py-4 hover:text-accent sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start sm:gap-6"
                       >
                         <span>
-                          <span className="font-display block text-[16px] font-semibold leading-snug">
+                          <span className="font-display block text-[16px] leading-snug">
                             {entry.title}
                           </span>
                           <span className="mt-1 block max-w-[58ch] text-[14px] leading-6 text-muted">
@@ -211,7 +188,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
         >
           <div className="border-b border-rule pb-4">
             <div>
-              <h2 id="active-topics-title" className="font-display text-[18px] font-semibold">
+              <h2 id="active-topics-title" className="font-display text-[18px]">
                 Topics with enough reviewed material to be useful
               </h2>
               <p className="mt-1 max-w-[58ch] text-[14px] leading-6 text-muted">
@@ -228,7 +205,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
                   href={`/topics/${activity.topic.slug}`}
                   className="grid min-h-20 gap-2 py-4 hover:text-accent sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-center sm:gap-6"
                 >
-                  <span className="font-display text-[16px] font-semibold">
+                  <span className="font-display text-[16px]">
                     {activity.topic.label}
                   </span>
                   <span className="text-[14px] leading-6 text-muted">
@@ -258,7 +235,7 @@ export default async function AiDeskPage({ searchParams }: AiDeskPageProps = {})
       >
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 id="reviewed-signal-title" className="font-display mt-1 text-[21px] font-semibold">
+            <h2 id="reviewed-signal-title" className="font-display mt-1 text-[21px]">
               Reviewed signal
             </h2>
           </div>

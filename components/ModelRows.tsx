@@ -27,7 +27,7 @@ export function ModelRows({ entries, scale }: { entries: Ranked[]; scale: Scale 
             <div className={`grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-4 ${COLUMNS}`}>
               <div className="col-span-2 min-w-0 md:col-span-1">
                 <h3 className="text-[16px] font-semibold leading-6">
-                  <Link href={`/models/${model.slug}`} className="hover:text-accent hover:underline">{model.name}</Link>
+                  <Link href={`/models/${model.slug}`} className="-my-2.5 inline-block py-2.5 hover:text-accent hover:underline">{model.name}</Link>
                 </h3>
                 <p className="text-[14px] leading-5 text-muted">
                   {[labName(model.lab), model.openWeights && "open", model.status === "preview" && "preview", model.status === "retired" && "retired"].filter(Boolean).join(", ")}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CalendarSubscribe } from "@/components/CalendarSubscribe";
 import { CatchUp } from "@/components/CatchUp";
 import { NewsCalendar } from "@/components/NewsCalendar";
+import { PageHead } from "@/components/PageHead";
 import { FIRST_MONTH, shiftMonth, type CalendarData } from "@/lib/calendar";
 import { env } from "@/lib/env";
 import { longDate } from "@/lib/time";
@@ -16,23 +17,20 @@ export function CalendarPage({ calendar, error, month }: { calendar: CalendarDat
   const later = month && month < current ? shiftMonth(month, 1) : null;
   const empty = calendar.stories.length === 0;
   return (
-    <div className="pt-10 sm:pt-14">
-      <header className="mb-8">
-        <h1 className="font-display max-w-[18ch] text-balance text-[36px] leading-[1.04] sm:text-[60px]">
-          {month ? `AI news in ${monthName(month)}` : "The AI news you should not miss"}
-        </h1>
+    <div>
+      <PageHead>
+        <h1 className="font-display">{month ? `AI news in ${monthName(month)}` : "The AI news you should not miss"}</h1>
         <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
           Each day shows the story that matters most for your role, chosen by a formula from who reported it and what it is about. Pick a day to read it.
         </p>
-      </header>
-
+      </PageHead>
       {empty ? (
-        <div data-feed-state={error ? "error" : "empty"} role={error ? "alert" : undefined} className="card p-6">
+        <div data-feed-state={error ? "error" : "empty"} role={error ? "alert" : undefined} className="card mt-8 p-6">
           <p className="font-semibold">{error ? "The calendar could not load" : "No stories here yet"}</p>
           <p className="mt-1 text-[16px] text-muted">{error ? "Refresh the page, or try again in a few minutes." : "Days fill in after the next news update."}</p>
         </div>
       ) : (
-        <div data-feed-state="ok">
+        <div data-feed-state="ok" className="mt-8 sm:mt-10">
           <NewsCalendar calendar={calendar} />
         </div>
       )}
@@ -43,8 +41,8 @@ export function CalendarPage({ calendar, error, month }: { calendar: CalendarDat
         {later && <Link href={`/calendar/${later}`} className="btn btn-secondary btn-sm">{monthName(later)}</Link>}
       </nav>
 
-      {!month && !empty && <div className="full-bleed mt-14 sm:mt-20"><CatchUp calendar={calendar} /></div>}
-      <div className="mt-14 sm:mt-20"><CalendarSubscribe site={env.siteUrl.replace(/\/$/, "")} /></div>
+      {!month && !empty && <div className="mt-14 sm:mt-24"><CatchUp calendar={calendar} /></div>}
+      <div className="mt-14 sm:mt-24"><CalendarSubscribe site={env.siteUrl.replace(/\/$/, "")} /></div>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Diagram } from "@/components/Diagram";
 import { JsonLd } from "@/components/JsonLd";
 import { KeyFacts } from "@/components/KeyFacts";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { PostList } from "@/components/PostList";
 import { ScopeBlock } from "@/components/ScopeBlock";
 import { ShareExcerpt } from "@/components/ShareExcerpt";
@@ -166,35 +167,31 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   // header and prose were centred while the tags, share block, newsletter and
   // prev/next still spanned the full 1280px shell.
   return (
-    <article className="mx-auto max-w-[860px] space-y-7 py-8">
+    <article>
       <JsonLd data={blogPostingJsonLd(post)} />
-      {/* Everything below is centred on the reading measure — the old header
-          pinned a 68ch column to the left of a 1280px shell and left 543px of
-          empty page beside it. */}
-      <header className="measure">
-        <Link href="/blog" className="mb-4 inline-block text-[14px]">
-          All writing
-        </Link>
-        <p className="text-[14px] text-muted">
+      <PageHead>
+        <Link href="/blog" className="inline-flex min-h-11 items-center text-[16px] text-accent">All writing</Link>
+        <h1 className="long font-display mt-2">{post.title}</h1>
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">{post.dek}</p>
+        <p className="mt-4 text-[16px] text-muted">
           {post.pillar && getPillar(post.pillar) ? `${getPillar(post.pillar)!.name}, ` : ""}
           {isoDate(post.date)}
         </p>
-        <h1 className="font-display mt-3 text-balance text-[30px] font-semibold leading-[1.2] tracking-[-0.025em] sm:text-[36px]">
-          {post.title}
-        </h1>
-        <p className="mt-4 text-[16px] leading-[1.6] text-muted">{post.dek}</p>
-
         {/* Human work is signed by a person; machine drafts by the publication. */}
         <div className="mt-5 flex items-center gap-2.5">
           <BrandMark />
-          <span className="text-[14px]">
+          <span className="text-[16px]">
             <Link href="/about" className="font-semibold text-fg">
               {bylineFor(post.origin).name}
             </Link>
             <span className="ver ml-2 text-muted">{post.readingMinutes} min read</span>
           </span>
         </div>
+      </PageHead>
 
+      {/* One column for the whole record, centred on the reading measure. */}
+      <div className="mx-auto max-w-[860px] space-y-7 pt-4">
+      <div className="measure">
         <div className="mt-6">
           <ScopeBlock teaches={post.teaches} notCovered={post.notCovered} />
         </div>
@@ -223,7 +220,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             </dd>
           </div>
         </dl>
-      </header>
+      </div>
 
       <TLDR text={post.tldr} />
       <KeyFacts items={post.keyFacts} />
@@ -268,6 +265,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         {older ? <Link href={`/blog/${older.slug}`}>Older: {older.title}</Link> : <span />}
         {newer ? <Link href={`/blog/${newer.slug}`}>Newer: {newer.title}</Link> : <span />}
       </nav>
+      </div>
     </article>
   );
 }

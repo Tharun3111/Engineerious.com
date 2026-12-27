@@ -15,7 +15,7 @@ export function PaperList({ papers, headingLevel: Heading = "h3" }: { papers: Pa
           </p>
           <div>
             <Heading className="text-[18px] font-semibold leading-snug">
-              <Link href={`/papers/${paper.id}`} className="hover:text-accent">{paper.title}</Link>
+              <Link href={`/papers/${paper.id}`} className="-my-2.5 inline-block py-2.5 hover:text-accent">{paper.title}</Link>
             </Heading>
             {paper.summary && <p className="mt-2 max-w-[58ch] text-[16px] leading-7">{paper.summary.inShort}</p>}
             <p className="mt-2 text-[14px] leading-6 text-muted">

@@ -19,9 +19,8 @@ export function EntryTable({
 }) {
   if (posts.length === 0) {
     return (
-      <div data-feed-state="empty" className="border-y border-rule py-8">
-        <p className="section-label">Status</p>
-        <p className="mt-2 max-w-[56ch] text-[16px] leading-7 text-muted">{emptyMessage}</p>
+      <div data-feed-state="empty" className="card p-6 sm:p-8">
+        <p className="max-w-[56ch] text-[18px] leading-7 text-muted">{emptyMessage}</p>
       </div>
     );
   }

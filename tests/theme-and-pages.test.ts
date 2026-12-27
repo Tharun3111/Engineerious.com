@@ -1,12 +1,38 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { paginate } from "@/lib/content/archive-filter";
-import { THEME_INIT_SCRIPT, THEME_KEY, applyTheme, parseTheme } from "@/lib/theme";
+import { markSheetSeen, SHEET_KEY, SHEET_SEEN, THEME_INIT_SCRIPT, THEME_KEY, applyTheme, parseTheme } from "@/lib/theme";
 
 afterEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute("data-theme");
+  document.documentElement.removeAttribute(SHEET_SEEN);
+});
+
+describe("the sheet that tears off once a day", () => {
+  const seen = () => document.documentElement.hasAttribute(SHEET_SEEN);
+
+  it("is remembered for the rest of the day", () => {
+    markSheetSeen(document.documentElement, new Date());
+    expect(seen()).toBe(true);
+    document.documentElement.removeAttribute(SHEET_SEEN);
+    new Function(THEME_INIT_SCRIPT)();
+    expect(seen()).toBe(true);
+  });
+
+  it("tears again on another day", () => {
+    localStorage.setItem(SHEET_KEY, "2020-01-01");
+    new Function(THEME_INIT_SCRIPT)();
+    expect(seen()).toBe(false);
+  });
+
+  it("still settles on this page when storage is blocked", () => {
+    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    markSheetSeen(document.documentElement, new Date());
+    expect(seen()).toBe(true);
+    write.mockRestore();
+  });
 });
 
 describe("theme", () => {

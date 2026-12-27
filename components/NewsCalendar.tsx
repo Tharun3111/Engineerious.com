@@ -2,13 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 
+import { DayCell } from "@/components/DayCell";
 import { DaySheet } from "@/components/DaySheet";
 import { RoleTabs } from "@/components/RoleTabs";
 import { TopicTags } from "@/components/TopicTags";
 import { useCalendarRole } from "@/components/useCalendarRole";
+import { useReader } from "@/components/useReader";
 import { activeDates, leadingBlanks, storiesOn, type CalendarData } from "@/lib/calendar";
 import { STORY_TOPICS } from "@/lib/story-topics";
-import { longDate } from "@/lib/time";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -21,9 +22,16 @@ function openDay(date: string) {
   window.history.replaceState(window.history.state, "", `#${date}`);
   window.dispatchEvent(new Event("hashchange"));
 }
+const SHEET = "day-sheet";
+/** On a phone the sheet is below the month, so a tap has to bring it into view. Beside it, nothing moves. */
+function openFromWall(date: string) {
+  openDay(date);
+  document.getElementById(SHEET)!.scrollIntoView({ block: "nearest" });
+}
 
 export function NewsCalendar({ calendar }: { calendar: CalendarData }) {
   const role = useCalendarRole();
+  const { punched } = useReader();
   const hash = useSyncExternalStore(subscribe, () => window.location.hash.slice(1), () => "");
   const dates = activeDates(calendar, role);
   const date = dates.includes(hash) ? hash : dates[dates.length - 1];
@@ -33,50 +41,39 @@ export function NewsCalendar({ calendar }: { calendar: CalendarData }) {
   return (
     <div>
       <RoleTabs label="Show the calendar for" />
-      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:items-start xl:gap-12">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:items-start xl:gap-12">
         <div>
-          <div aria-hidden="true" className="cal-grid mb-2 text-center text-[14px] font-semibold text-muted">
+          <div aria-hidden="true" className="cal-grid mb-2 text-[14px] font-semibold text-muted max-md:text-center">
             {WEEKDAYS.map((name) => (
               <span key={name}><span className="lg:hidden">{name[0]}</span><span className="hidden lg:inline">{name.slice(0, 3)}</span></span>
             ))}
           </div>
-          <ol className="cal-grid" key={role} aria-label="Days">
+          <ol className="cal-grid" aria-label="Days">
             {days.map((day, index) => {
-              const top = storiesOn(calendar, day.date, role)[0];
               const place = index === 0 ? { gridColumnStart: leadingBlanks(day.date) + 1 } : undefined;
-              const number = Number(day.date.slice(-2));
-              // Naming the month where it starts keeps five weeks readable across two months.
-              const label = number === 1 || index === 0 ? longDate(day.date).split(" ")[0].slice(0, 3) : null;
-              const face = <span className="cal-number">{label && <span className="mr-1 hidden sm:inline">{label}</span>}{number}</span>;
               return (
-                <li key={day.date} style={{ ...place, "--i": index } as React.CSSProperties} className="cal-rise">
-                  {top ? (
-                    <button
-                      type="button"
-                      data-topic={top.topics[0]}
-                      data-today={day.date === today || undefined}
-                      aria-pressed={day.date === date}
-                      aria-label={`${longDate(day.date)}: ${top.title}`}
-                      onClick={() => openDay(day.date)}
-                      className="cal-cell"
-                    >
-                      {face}
-                      <span aria-hidden="true" className="cal-title">{top.title}</span>
-                    </button>
-                  ) : (
-                    <div data-today={day.date === today || undefined} className="cal-cell cal-empty">{face}</div>
-                  )}
+                <li key={day.date} style={place}>
+                  <DayCell
+                    date={day.date}
+                    today={today}
+                    stories={storiesOn(calendar, day.date, role)}
+                    open={day.date === date}
+                    punch={punched.find((punch) => punch.date === day.date)?.role}
+                    onOpen={openFromWall}
+                  />
                 </li>
               );
             })}
           </ol>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-muted">
-            <span>Colors show the topic:</span>
+            <span>The paper shows the day&rsquo;s main topic:</span>
             <TopicTags topics={STORY_TOPICS.map(({ slug }) => slug).filter((slug) => leading.has(slug))} />
           </div>
         </div>
-        <div className="lg:sticky lg:top-6">
-          <DaySheet sheet={{ date, stories: storiesOn(calendar, date, role), role }} dates={dates} onChange={openDay} headingLevel="h2" />
+        <div className="pad pad-side lg:sticky lg:top-4">
+          <div aria-hidden="true" className="bind h-4" />
+          <DaySheet id={SHEET} sheet={{ date, stories: storiesOn(calendar, date, role), role }} dates={dates} onChange={openDay} headingLevel="h2" />
+          <div aria-hidden="true" className="edges" />
         </div>
       </div>
     </div>

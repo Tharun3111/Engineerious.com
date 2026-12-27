@@ -5,6 +5,7 @@ import { ModelChanges } from "@/components/ModelChanges";
 import { ModelCredits } from "@/components/ModelCredits";
 import { ModelFilters } from "@/components/ModelFilters";
 import { ModelRows } from "@/components/ModelRows";
+import { PageHead } from "@/components/PageHead";
 import { RatingRange, ratingScale } from "@/components/RatingRange";
 import { DEFAULT_QUERY, modelsHref, pickModels, rankModels, readQuery, type SearchValues } from "@/lib/model-choose";
 import { getModels, recentChanges } from "@/lib/model-queries";
@@ -38,19 +39,19 @@ export default async function ModelsPage({ searchParams }: Props) {
   const ratedOn = models.find((model) => model.ratedOn)?.ratedOn ?? null;
 
   return (
-    <div className="space-y-12 py-10 sm:py-14">
-      <header>
-        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">Which AI model should you use?</h1>
-        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
+    <div className="space-y-12">
+      <PageHead topic="models">
+        <h1 className="font-display">Which AI model should you use?</h1>
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
           Say what you need. We compare what people prefer, what each model costs, and whether you can run it yourself.
         </p>
-      </header>
+      </PageHead>
 
       <ModelFilters query={query} />
 
       {picks.length > 0 && (
         <section aria-labelledby="picks-title">
-          <h2 id="picks-title" className="font-display mb-5 text-[21px] font-semibold">
+          <h2 id="picks-title" className="font-display mb-5 text-[21px]">
             {query.task === "overall" ? "Good places to start" : `Good places to start for ${taskLabel(query.task).toLowerCase()}`}
           </h2>
           <ul className="grid gap-4 lg:grid-cols-3">
@@ -75,7 +76,7 @@ export default async function ModelsPage({ searchParams }: Props) {
       )}
 
       <section aria-labelledby="list-title" data-feed-state={error ? "error" : models.length === 0 ? "empty" : "ok"}>
-        <h2 id="list-title" className="font-display mb-5 text-[21px] font-semibold">
+        <h2 id="list-title" className="font-display mb-5 text-[21px]">
           {ranked.length > 0 ? `${ranked.length} ${ranked.length === 1 ? "model" : "models"}` : "Models"}
         </h2>
         {error ? (
@@ -88,7 +89,7 @@ export default async function ModelsPage({ searchParams }: Props) {
           </p>
         ) : (
           <form action="/models/compare" method="get" aria-label="Compare models">
-            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-bg py-3">
               <button type="submit" className="btn btn-secondary">Compare ticked models</button>
               <p className="text-[14px] text-muted">Tick two to four.</p>
             </div>
@@ -102,7 +103,7 @@ export default async function ModelsPage({ searchParams }: Props) {
 
       {news.length > 0 && (
         <section aria-labelledby="changes-title" className="max-w-[46rem]">
-          <h2 id="changes-title" className="font-display mb-4 text-[21px] font-semibold">What changed</h2>
+          <h2 id="changes-title" className="font-display mb-4 text-[21px]">What changed</h2>
           <ModelChanges news={news} named />
         </section>
       )}

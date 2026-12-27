@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Engineerious Proof Loop">
-  <title>Engineerious Proof Loop</title>
-  <path
-    d="M35.65 11.2A21.12 21.12 0 1 0 52.8 28.35"
-    fill="none"
-    stroke="#0F1729"
-    stroke-width="7"
-  />
-  <path fill="#0B57D0" d="M42.9 12.9H51v8.1h-8.1z" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Engineerious">
+  <title>Engineerious</title>
+  <path fill="#ffd036" d="M0 5a5 5 0 0 1 5-5h54a5 5 0 0 1 5 5v54a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" />
+  <path fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="square" d="M47 18H20v30h27M20 33h22" />
+  <path fill="none" stroke="#17163b" stroke-width="10" stroke-linecap="square" d="M47 18H20v30h27M20 33h22" />
 </svg>

@@ -11,5 +11,8 @@ export default defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Agent skills are local tooling, ignored by git.
+    ".agents/**",
+    ".claude/**",
   ]),
 ]);

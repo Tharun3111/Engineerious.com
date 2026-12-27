@@ -1,6 +1,9 @@
 import Link from "next/link";
 
+import { CutNumber } from "@/components/CutNumber";
+import { DailyBack } from "@/components/DailyEdition";
 import { DailyQuickSheet } from "@/components/DailyQuickSheet";
+import { PageHead } from "@/components/PageHead";
 import { ShareActions } from "@/components/ShareActions";
 import type { PublishedDailyBrief } from "@/lib/daily-brief";
 
@@ -74,7 +77,7 @@ function DailyModule({ module }: { module: BriefModule }) {
   );
 }
 
-export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; shareUrl: string }) {
+export function DailyBrief({ brief, shareUrl, back = false }: { brief: PublishedDailyBrief; shareUrl: string; back?: boolean }) {
   const modules: BriefModule[] = [];
   if (brief.oneThingToLearn) {
     modules.push({
@@ -116,31 +119,26 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
   }
 
   return (
-    <article>
-      <header className="border-b border-fg pb-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <p className="eyebrow">Reviewed Daily Brief</p>
-          <span className="pill pill-accent">Human approved</span>
-        </div>
-        <h1 className="font-display mt-4 max-w-[27ch] text-balance text-[30px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
-          {brief.title}
-        </h1>
-        <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">{brief.summary}</p>
-        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
-          <time dateTime={brief.date}>{formatEditorialDate(brief.date)}</time>
-          <span aria-hidden="true">/</span>
-          <Link href={`/daily/${brief.date}`} className="inline-flex min-h-11 items-center text-accent hover:underline">
-            Permanent issue
-          </Link>
+    <article className="lg:col-span-2">
+      <PageHead aside={<CutNumber value={Number(brief.date.slice(-2))} inside={["step"]} />}>
+        {back && <DailyBack />}
+        <p className="flex flex-wrap items-center gap-3 text-[16px] font-medium">
+          Reviewed Daily Brief <span className="pill pill-accent">Human approved</span>
         </p>
-      </header>
+        <h1 className="long font-display mt-3">{brief.title}</h1>
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">{brief.summary}</p>
+        <p className="mt-4 flex flex-wrap items-center gap-x-5 text-[16px] text-muted">
+          <time dateTime={brief.date}>{formatEditorialDate(brief.date)}</time>
+          {!back && <Link href={`/daily/${brief.date}`} className="inline-flex min-h-11 items-center text-accent">Permanent issue</Link>}
+        </p>
+      </PageHead>
 
       <div className="my-8">
         <DailyQuickSheet brief={brief} />
       </div>
 
       <section aria-labelledby="daily-stories-title">
-        <div className="border-b border-fg pb-2.5">
+        <div className="pb-1">
           <h2 id="daily-stories-title" className="font-display text-[24px]">
             Today&rsquo;s reviewed stories
           </h2>
@@ -156,7 +154,7 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
                   <p className="mt-2 text-[14px] leading-5 text-muted">{story.sourceLabel}</p>
                 </div>
                 <div>
-                  <h3 className="font-display max-w-[34ch] text-[21px] font-semibold leading-[1.35] tracking-[-0.02em]">
+                  <h3 className="font-display max-w-[34ch] text-[21px] leading-[1.35]">
                     {story.headline}
                   </h3>
                   <dl className="mt-5 grid gap-5 sm:grid-cols-3 sm:gap-6">
@@ -193,7 +191,7 @@ export function DailyBrief({ brief, shareUrl }: { brief: PublishedDailyBrief; sh
       ) : null}
 
       <section aria-labelledby="my-take-title" className="my-10 border-l-2 border-accent pl-5 sm:pl-7">
-        <h2 id="my-take-title" className="font-display mt-2 text-[21px] font-semibold">
+        <h2 id="my-take-title" className="font-display mt-2 text-[21px]">
           Editor&rsquo;s take
         </h2>
         <p className="mt-3 max-w-[58ch] text-[16px] leading-8 text-fg">{brief.myTake}</p>

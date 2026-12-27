@@ -48,7 +48,7 @@ export function DailyQuickSheet({ brief }: { brief: PublishedDailyBrief }) {
     >
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-rule pb-3">
         <div>
-          <h2 id="daily-quick-sheet-title" className="font-display mt-1 text-[18px] font-semibold">
+          <h2 id="daily-quick-sheet-title" className="font-display mt-1 text-[18px]">
             {sheet.label}
           </h2>
         </div>

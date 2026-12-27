@@ -50,7 +50,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
-    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@neondatabase/serverless": "^1.1.0",
     "@vercel/analytics": "2.0.1",
     "drizzle-orm": "^0.45.2",

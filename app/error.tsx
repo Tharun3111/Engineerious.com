@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { PageHead } from "@/components/PageHead";
+
 export default function ErrorPage({
   error,
   reset,
@@ -14,16 +16,16 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="max-w-xl space-y-4 py-16" role="alert">
-      <h1 className="font-display text-[24px] font-semibold leading-tight">
-        The desk hit a temporary problem.
-      </h1>
-      <p className="text-[16px] leading-7 text-muted">
-        Try the request again. If it keeps failing, the data service may be unavailable.
-      </p>
-      <button type="button" onClick={reset} className="btn btn-primary">
-        Try again
-      </button>
+    <div role="alert">
+      <PageHead>
+        <h1 className="font-display">This page could not load</h1>
+        <p className="mb-6 mt-4 max-w-[44ch] text-[18px] leading-7 text-muted">
+          Try again now, or come back in a few minutes.
+        </p>
+        <button type="button" onClick={reset} className="btn btn-primary">
+          Try again
+        </button>
+      </PageHead>
     </div>
   );
 }

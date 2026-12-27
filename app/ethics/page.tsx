@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHead } from "@/components/PageHead";
+
 export const metadata: Metadata = {
   title: "Code of Ethics",
   description: "Engineerious's conflict-of-interest, sourcing, and independence commitments.",
@@ -9,14 +11,14 @@ export const metadata: Metadata = {
 
 export default function EthicsPage() {
   return (
-    <div className="py-14 sm:py-20">
-      <header className="max-w-2xl border-b border-rule pb-10">
-        <h1 className="font-display mt-3 text-balance text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
+    <div>
+      <PageHead>
+        <h1 className="font-display">
           No paid placement. No hidden stake. No exceptions.
         </h1>
-      </header>
+      </PageHead>
 
-      <section className="prose max-w-2xl py-10">
+      <section className="prose py-10 sm:py-14">
         <h2>No pay-for-coverage</h2>
         <p>
           Nothing on this site is published, ranked, or featured because someone paid

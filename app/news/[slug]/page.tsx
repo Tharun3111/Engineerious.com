@@ -4,13 +4,16 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { CoverageTimeline } from "@/components/CoverageTimeline";
+import { CutNumber } from "@/components/CutNumber";
 import { Explanation } from "@/components/Explanation";
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { SaveStory } from "@/components/ReaderChoices";
 import { ReportProblem } from "@/components/ReportProblem";
 import { ShareActions } from "@/components/ShareActions";
 import { StoryFeed } from "@/components/StoryFeed";
+import { cutFor } from "@/lib/day-paper";
 import { env } from "@/lib/env";
 import { getExplanation } from "@/lib/explanation-queries";
 import { getPaper } from "@/lib/paper-queries";
@@ -19,6 +22,7 @@ import { SITE_NAME } from "@/lib/site";
 import { getStories, getStory } from "@/lib/story-queries";
 import { isStoryTopic, storyTopicLabel } from "@/lib/story-topics";
 import type { StoryView } from "@/lib/stories";
+import { longDate } from "@/lib/time";
 
 const RELATED = 3;
 
@@ -66,7 +70,7 @@ export default async function StoryPage({ params }: Props) {
   if (error) {
     return (
       <div data-feed-state="error" role="alert" className="py-16">
-        <h1 className="font-display text-[24px] font-semibold">This story could not load</h1>
+        <h1 className="font-display text-[24px]">This story could not load</h1>
         <p className="mt-3 text-muted">
           Refresh the page, or go back to <Link href="/news" className="text-accent underline">AI news</Link>.
         </p>
@@ -78,63 +82,63 @@ export default async function StoryPage({ params }: Props) {
   const topic = story.topics.find(isStoryTopic);
   const [more, explanation] = await Promise.all([getStories({ topic, limit: RELATED + 1 }), getExplanation(story)]);
   const paperId = story.coverage.map(({ url }) => paperIdFromUrl(url)).find((id) => id !== null);
-  const paper = paperId ? (await getPaper(paperId)).paper : null;
+  const research = paperId ? (await getPaper(paperId)).paper : null;
   const related = more.stories.filter((other) => other.id !== story.id).slice(0, RELATED);
   const several = story.coverage.length > 1;
+  const { paper, inside } = cutFor([story]);
 
   return (
-    <article data-feed-state="ok" className="py-8 sm:py-12">
+    <article data-feed-state="ok">
       <JsonLd data={storyJsonLd(story, env.siteUrl)} />
-      <nav aria-label="Breadcrumb">
-        <Link href="/news" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">
-          All AI news
-        </Link>
-      </nav>
-
-      <header className="max-w-[46rem]">
-        <h1 className="font-display mt-2 text-balance text-[24px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
-          {story.title}
-        </h1>
-        {/* The explanation covers the same ground, from every report. */}
-        {story.excerpt && !explanation && (
-          <figure className="mt-6">
-            <blockquote cite={story.lead.url} className="text-[18px] leading-8">
-              {story.excerpt}
-            </blockquote>
-            <figcaption className="mt-2 text-[14px] text-muted">Excerpt from {story.lead.publisher}</figcaption>
-          </figure>
-        )}
+      <PageHead topic={paper} aside={<CutNumber value={Number(story.firstPublishedAt.slice(8, 10))} inside={inside} />}>
+        <nav aria-label="Breadcrumb">
+          <Link href="/news" className="inline-flex min-h-11 items-center text-[16px] text-accent">All AI news</Link>
+        </nav>
+        <h1 className="long font-display mt-2">{story.title}</h1>
+        <p className="mt-4 text-[16px] font-medium">
+          <time dateTime={story.firstPublishedAt}>{longDate(story.firstPublishedAt)}</time>, {several ? `${story.coverage.length} reports` : "1 report"}
+        </p>
         <div className="mt-6 flex flex-wrap items-start gap-3">
-          <a href={story.lead.url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary btn-sm">
+          <a href={story.lead.url} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-primary">
             Read it on {story.lead.publisher}
           </a>
           <SaveStory story={{ slug: story.slug, title: story.title }} />
         </div>
         {story.topics.length > 0 && (
-          <ul aria-label="Topics" className="mt-6 flex flex-wrap gap-2">
+          <ul aria-label="Topics" className="mt-5 flex flex-wrap gap-x-5">
             {story.topics.filter(isStoryTopic).map((slug) => (
               <li key={slug}>
-                <Link href={`/news?topic=${slug}`} data-topic={slug} className="topic-tag inline-flex min-h-11 items-center px-4 hover:underline">
+                <Link href={`/news?topic=${slug}`} className="inline-flex min-h-11 items-center text-[16px] font-medium text-accent">
                   {storyTopicLabel(slug)}
                 </Link>
               </li>
             ))}
           </ul>
         )}
-      </header>
+      </PageHead>
+
+      {/* The explanation covers the same ground, from every report. */}
+      {story.excerpt && !explanation && (
+        <figure className="mt-10 max-w-[46rem]">
+          <blockquote cite={story.lead.url} className="text-[21px] leading-8">
+            {story.excerpt}
+          </blockquote>
+          <figcaption className="mt-2 text-[14px] text-muted">Excerpt from {story.lead.publisher}</figcaption>
+        </figure>
+      )}
 
       {explanation && <Explanation explanation={explanation} />}
 
-      {paper && (
+      {research && (
         <p className="mt-8 max-w-[46rem] text-[16px] leading-7">
-          <Link href={`/papers/${paper.id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
-            {paper.summary ? "Read the paper in plain words" : "See the paper behind this story"}
+          <Link href={`/papers/${research.id}`} className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
+            {research.summary ? "Read the paper in plain words" : "See the paper behind this story"}
           </Link>
         </p>
       )}
 
       <section aria-labelledby="coverage-title" className="mt-12 max-w-[46rem]">
-        <h2 id="coverage-title" className="font-display text-[21px] font-semibold">
+        <h2 id="coverage-title" className="font-display text-[21px]">
           {several ? "Who reported it, in order" : "Source"}
         </h2>
         <p className="mb-6 mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
@@ -155,7 +159,7 @@ export default async function StoryPage({ params }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="mt-14">
-          <h2 id="related-title" className="font-display mb-5 text-[21px] font-semibold">
+          <h2 id="related-title" className="font-display mb-5 text-[21px]">
             {topic ? `More on ${storyTopicLabel(topic)!.toLowerCase()}` : "More AI news"}
           </h2>
           <StoryFeed feed={{ ...more, stories: related }} emptyMessage="" headingLevel="h3" />

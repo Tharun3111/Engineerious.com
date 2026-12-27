@@ -3,11 +3,12 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { CARD_INK, PAPER_COLOURS } from "@/lib/share-card";
 import { STORY_TOPICS } from "@/lib/story-topics";
 
 /** Every pair of colours that text is set in must be readable in both themes (WCAG AA, 4.5 to 1). */
 const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
-const tokens = (block: string) => Object.fromEntries([...block.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})\b/g)].map(([, name, value]) => [name, value]));
+const tokens = (block: string) => Object.fromEntries([...block.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6})\b/g)].map(([, name, value]) => [name, value]));
 const block = (start: string) => {
   const from = css.indexOf(start);
   expect(from, start).toBeGreaterThan(-1);
@@ -22,37 +23,35 @@ const luminance = (rgb: number[]) => {
   const [r, g, b] = rgb.map((value) => value / 255).map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-const contrast = (a: number[], b: number[]) => {
-  const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+const contrast = (a: string, b: string) => {
+  const [high, low] = [luminance(channels(a)), luminance(channels(b))].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);
 };
-/** color-mix(in srgb, over share%, under) */
-const mix = (over: string, share: number, under: string) => channels(over).map((value, index) => value * share + channels(under)[index] * (1 - share));
+const PAPERS = [...STORY_TOPICS.map(({ slug }) => slug), "plain"] as const;
 
 describe.each([["light", light], ["dark", dark]])("%s theme", (_, color) => {
   it.each([
-    ["fg", "bg"], ["fg", "surface"], ["muted", "bg"], ["muted", "surface"], ["accent", "bg"], ["accent", "surface"], ["accent-fg", "accent"],
-    ["accent-strong", "accent-tint"], ["field-muted", "field"], ["field-muted", "field-deep"], ["sun-fg", "sun"],
+    ["fg", "bg"], ["fg", "surface"], ["fg", "surface-2"], ["muted", "bg"], ["muted", "surface"], ["muted", "surface-2"],
+    ["accent-fg", "accent"], ["accent-fg", "accent-strong"], ["accent-strong", "accent-tint"],
+    ["positive", "positive-tint"], ["positive", "surface"], ["negative", "surface"], ["alarm", "surface"], ["alarm", "bg"],
   ])("%s is readable on %s", (text, area) => {
-    expect(contrast(channels(color[text]), channels(color[area]))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color[text], color[area])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("keeps white readable on the blue areas", () => {
-    for (const area of ["field", "field-deep"]) expect(contrast([255, 255, 255], channels(color[area])), area).toBeGreaterThanOrEqual(4.5);
-  });
+  it("keeps white readable on the binding", () => expect(contrast("#ffffff", color.bind)).toBeGreaterThanOrEqual(4.5));
 
-  it.each(STORY_TOPICS.map(({ slug }) => slug))("%s has a readable colour, tint and fill", (topic) => {
-    const text = color[`topic-${topic}`];
-    // The strongest tint its own text sits on is a calendar square's.
-    for (const share of [0, 0.13]) {
-      const area = mix(text, share, color.surface);
-      expect(contrast(channels(text), area), `text on ${share}`).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(channels(color.fg), area), `title on ${share}`).toBeGreaterThanOrEqual(4.5);
-    }
-    expect(contrast(channels(color.muted), mix(text, 0.09, color.surface)), "muted on a lead card").toBeGreaterThanOrEqual(4.5);
-    const dim = css.match(new RegExp(`\\[data-topic="${topic}"\\] \\{([^}]*)\\}`))![1].includes("--t-fg");
-    expect(contrast(dim ? channels(color["sun-fg"]) : [255, 255, 255], channels(color[`fill-${topic}`])), "fill").toBeGreaterThanOrEqual(4.5);
-  });
+  // WCAG 1.4.11: the edge of a control needs 3 to 1.
+  it.each(["bg", "surface"])("shows the edge of a control on %s", (area) => expect(contrast(color["border-input"], color[area])).toBeGreaterThanOrEqual(3));
+});
+
+describe.each(PAPERS)("%s paper", (paper) => {
+  it("carries ink that can be read", () => expect(contrast(light.ink, light[`paper-${paper}`])).toBeGreaterThanOrEqual(4.5));
+  it("is the same in both themes, since a topic keeps its colour", () => expect(dark[`paper-${paper}`]).toBe(light[`paper-${paper}`]));
+});
+
+it("draws share pictures in the site's own colours", () => {
+  for (const [paper, colour] of Object.entries(PAPER_COLOURS)) expect(colour, paper).toBe(light[`paper-${paper}`]);
+  expect(CARD_INK).toBe(light.ink);
 });
 
 it("is the same dark theme whether chosen or set by the system", () => {

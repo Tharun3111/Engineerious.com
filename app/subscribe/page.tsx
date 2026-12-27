@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { env } from "@/lib/env";
 
 export const metadata: Metadata = {
@@ -12,28 +13,19 @@ export const metadata: Metadata = {
 
 export default function SubscribePage() {
   return (
-    <div className="max-w-4xl py-14 sm:py-20">
-      <header className="max-w-3xl border-b border-rule pb-10">
-        <h1 className="font-display mt-3 text-balance text-[48px] font-semibold leading-[1.02] tracking-[-0.04em] sm:text-[60px]">
-          Get useful AI engineering analysis, not another link dump.
-        </h1>
-        <p className="mt-6 max-w-[58ch] text-[18px] leading-8 text-muted">
-          Receive source-checked notes on evaluation, agents, retrieval, models, and
-          production reliability. Sent only when there is useful work to share.
+    <div>
+      <PageHead>
+        <h1 className="font-display">Get new writing by email</h1>
+        <p className="mb-6 mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
+          Longer pieces on what is changing in AI and what to do about it, for engineers, managers and anyone curious.
         </p>
-      </header>
+        <NewsletterCTA hideHeading blurb="Sent only when there is something worth reading. Unsubscribe in one click." />
+      </PageHead>
 
-      <div className="py-12">
-        <NewsletterCTA
-          hideHeading
-          blurb="No daily send, automated link dump, or invented certainty. Unsubscribe in one click."
-        />
-      </div>
-
-      <section className="divide-y divide-rule border-y border-rule text-[16px] text-muted">
+      <section className="mt-8 max-w-4xl divide-y divide-rule-strong text-[16px] text-muted sm:mt-12">
         <div className="grid gap-2 py-6 sm:grid-cols-[10rem_1fr]">
           <h2 className="font-semibold text-fg">What you get</h2>
-          <p className="max-w-[58ch]">Practical engineering guides, model analysis, and the evidence and limits behind every conclusion.</p>
+          <p className="max-w-[58ch]">Practical guides and analysis, with the evidence and the limits behind every conclusion. A person reviews each email.</p>
         </div>
         <div className="grid gap-2 py-6 sm:grid-cols-[10rem_1fr]">
           <h2 className="font-semibold text-fg">What you don’t get</h2>

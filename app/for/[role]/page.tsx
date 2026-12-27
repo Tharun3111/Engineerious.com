@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { RoleToggle } from "@/components/ReaderChoices";
 import { StoryFeed } from "@/components/StoryFeed";
 import { feedAlternate, feedPath } from "@/lib/feeds";
@@ -45,18 +46,18 @@ export default async function RolePage({ params }: Props) {
   const notes = notesFor(entries, audiences);
 
   return (
-    <div className="space-y-10 py-10 sm:py-14">
-      <header>
-        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">AI news for {readers}</h1>
-        <p className="mb-5 mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">{intro}</p>
+    <div className="space-y-10">
+      <PageHead>
+        <h1 className="font-display">AI news for {readers}</h1>
+        <p className="mb-5 mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">{intro}</p>
         <div className="flex flex-wrap items-start gap-4">
           <RoleToggle role={slug} />
           <a href={feedPath(slug)} className="inline-flex min-h-11 items-center text-[14px] text-accent underline underline-offset-2">RSS feed</a>
         </div>
-      </header>
+      </PageHead>
 
       <section aria-labelledby="role-stories">
-        <h2 id="role-stories" className="font-display text-[21px] font-semibold">Top stories</h2>
+        <h2 id="role-stories" className="font-display text-[21px]">Top stories</h2>
         {Object.keys(notes).length > 0 && (
           <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
             Notes marked AI-generated were written by AI from the reports on each story. No person checked them first.{" "}
@@ -75,7 +76,7 @@ export default async function RolePage({ params }: Props) {
       </section>
 
       <section aria-labelledby="role-next">
-        <h2 id="role-next" className="font-display text-[21px] font-semibold">Also useful for {readers}</h2>
+        <h2 id="role-next" className="font-display text-[21px]">Also useful for {readers}</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">
           {next.map(({ href, label, about }) => (
             <li key={href} className="card card-hover relative p-5">

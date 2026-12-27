@@ -5,6 +5,7 @@ import { cache } from "react";
 
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { PaperCredits } from "@/components/PaperCredits";
 import { PaperList } from "@/components/PaperList";
 import { PaperSummary } from "@/components/PaperSummary";
@@ -61,7 +62,7 @@ export default async function PaperPage({ params }: Props) {
   if (error) {
     return (
       <div data-feed-state="error" role="alert" className="py-16">
-        <h1 className="font-display text-[24px] font-semibold">This paper could not load</h1>
+        <h1 className="font-display text-[24px]">This paper could not load</h1>
         <p className="mt-3 text-muted">
           Refresh the page, or go back to <Link href="/papers" className="text-accent underline">AI papers</Link>.
         </p>
@@ -74,14 +75,13 @@ export default async function PaperPage({ params }: Props) {
   const more = rankPapers(papers, { period: "week", code: false }).filter((other) => other.id !== paper.id).slice(0, MORE);
 
   return (
-    <article data-feed-state="ok" className="py-8 sm:py-12">
+    <article data-feed-state="ok">
       <JsonLd data={paperJsonLd(paper, env.siteUrl)} />
-      <nav aria-label="Breadcrumb">
-        <Link href="/papers" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All AI papers</Link>
-      </nav>
-
-      <header className="max-w-[46rem]">
-        <h1 className="font-display mt-2 text-balance text-[24px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">{paper.title}</h1>
+      <PageHead topic="research">
+        <nav aria-label="Breadcrumb">
+          <Link href="/papers" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All AI papers</Link>
+        </nav>
+        <h1 className="long font-display mt-2">{paper.title}</h1>
         <p className="mt-4 text-[16px] leading-7 text-muted">
           {[authorLine(paper.authors), longDate(paper.publishedAt.slice(0, 10)), `${paper.votes} ${paper.votes === 1 ? "vote" : "votes"}`].filter(Boolean).join(", ")}
         </p>
@@ -95,7 +95,7 @@ export default async function PaperPage({ params }: Props) {
             </a>
           )}
         </div>
-      </header>
+      </PageHead>
 
       {paper.summary ? (
         <PaperSummary summary={paper.summary} />
@@ -113,7 +113,7 @@ export default async function PaperPage({ params }: Props) {
 
       {stories.length > 0 && (
         <section aria-labelledby="news-title" className="mt-14">
-          <h2 id="news-title" className="font-display mb-5 text-[21px] font-semibold">In the news</h2>
+          <h2 id="news-title" className="font-display mb-5 text-[21px]">In the news</h2>
           <StoryFeed feed={{ stories, hasMore: false, error: null }} emptyMessage="" headingLevel="h3" />
         </section>
       )}
@@ -127,7 +127,7 @@ export default async function PaperPage({ params }: Props) {
 
       {more.length > 0 && (
         <section aria-labelledby="more-title" className="mt-14">
-          <h2 id="more-title" className="font-display mb-5 text-[21px] font-semibold">Popular this week</h2>
+          <h2 id="more-title" className="font-display mb-5 text-[21px]">Popular this week</h2>
           <PaperList papers={more} />
         </section>
       )}

@@ -41,6 +41,19 @@ test("the home page opens on today's sheet, for the reader's role", async ({ pag
   expect(problems).toEqual([]);
 });
 
+test("a day punched as read stays punched, and the pad tears only once a day", async ({ page }) => {
+  const problems = guard(page);
+  await page.goto("/");
+  // The day before tears off on arrival, then the browser remembers it was seen.
+  await expect(page.locator("html")).toHaveAttribute("data-sheet-seen", "");
+  await page.getByRole("button", { name: "Punch as read" }).click();
+  await expect(page.getByRole("button", { name: "Punched as read", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/calendar");
+  await expect(page.locator("html")).toHaveAttribute("data-sheet-seen", "");
+  await expect(page.getByRole("list", { name: "Days" }).getByRole("button", { name: /punched as read$/ })).toHaveCount(1);
+  expect(problems).toEqual([]);
+});
+
 test("each calendar app gets a working feed", async ({ page, request }) => {
   await page.goto("/calendar");
   await page.getByRole("button", { name: "Fridays only" }).click();

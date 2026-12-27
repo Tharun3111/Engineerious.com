@@ -55,10 +55,10 @@ export function ReaderStories({ count, children }: { count: number; children: Re
 
   return (
     <section aria-labelledby="top-stories-title">
-      <h2 id="top-stories-title" className="font-display text-[30px] sm:text-[36px]">
+      <h2 id="top-stories-title" className="font-display text-[30px] leading-[1.05] sm:text-[48px]">
         {ready ? "Top stories for you" : "Top stories"}
       </h2>
-      <p className="mb-5 mt-1 flex flex-wrap items-center gap-x-3 text-[16px] text-muted">
+      <p className="mb-5 mt-2 flex flex-wrap items-center gap-x-3 text-[16px] text-muted sm:text-[18px]">
         <span role="status">{status}</span>
         <Link href="/you" className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
           Choose topics

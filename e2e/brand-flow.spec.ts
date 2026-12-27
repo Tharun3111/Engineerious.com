@@ -8,7 +8,7 @@ test("visitor-first public shell has a usable identity, primary navigation, and 
   await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Engineerious home" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI, explained for the work you do");
-  await expect(page.getByRole("region", { name: "Engineerious evidence standard" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Every day cuts its own number" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Open the calendar", exact: true })).toBeVisible();
 
   await page.goto("/about");
@@ -39,7 +39,7 @@ test("primary destinations are honest and linked", async ({ page, request }) => 
 
   await page.goto("/ai");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByText("Automation").first()).toBeVisible();
+  await expect(page.getByText("read by a person before it appears here")).toBeVisible();
 
   await page.goto("/projects/engineerious");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineerious");

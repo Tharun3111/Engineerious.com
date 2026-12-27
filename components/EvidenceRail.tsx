@@ -21,16 +21,11 @@ const signals = [
  * Engineerious's recurring trust signature. It keeps provenance visible without
  * turning every page into a compliance checklist.
  */
-export function EvidenceRail({ compact = false }: { compact?: boolean }) {
+export function EvidenceRail() {
   return (
     <section className="evidence-rail" aria-label="Engineerious evidence standard">
       <div className="evidence-rail__intro">
         <p className="section-label">The evidence rail</p>
-        {!compact && (
-          <p>
-            What is known, what was run, and what is judgment should never blur together.
-          </p>
-        )}
       </div>
       <dl className="evidence-rail__signals">
         {signals.map((signal) => (

@@ -81,6 +81,8 @@ export const env = {
   instagramUrl: process.env.NEXT_PUBLIC_INSTAGRAM_URL,
   linkedinUrl: process.env.NEXT_PUBLIC_LINKEDIN_URL,
   githubUrl: process.env.NEXT_PUBLIC_GITHUB_URL,
+  /** Where readers can buy the author a coffee: Buy Me a Coffee, Ko-fi or similar. */
+  coffeeUrl: process.env.NEXT_PUBLIC_COFFEE_URL,
 
   /**
    * Newly ingested intelligence is pending by default. An explicit `false` is

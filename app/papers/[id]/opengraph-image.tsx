@@ -16,6 +16,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     badge: "Research",
     kicker: paper.summary ? "In plain words" : `arXiv ${paper.id}`,
     title: paper.title,
+    paper: "research",
     foot: authorLine(paper.authors) || "Authors named on arXiv",
   });
 }

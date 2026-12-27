@@ -14,7 +14,7 @@ export function CalendarSubscribe({ site }: { site: string }) {
   return (
     <section aria-labelledby="subscribe-calendar-title" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
       <div>
-        <h2 id="subscribe-calendar-title" className="font-display max-w-[16ch] text-balance text-[30px] leading-[1.08] sm:text-[36px]">Get it in your own calendar</h2>
+        <h2 id="subscribe-calendar-title" className="font-display max-w-[16ch] text-balance text-[30px] leading-[1.05] sm:text-[48px]">Get it in your own calendar</h2>
         <p className="mt-4 max-w-[52ch] text-[18px] leading-7 text-muted">
           The news you should know shows up next to your meetings, so there is no site to remember. It is free, needs no account, and never marks you as busy.
         </p>

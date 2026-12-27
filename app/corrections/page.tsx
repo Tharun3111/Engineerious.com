@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHead } from "@/components/PageHead";
 import { env } from "@/lib/env";
 import { publicContactEmail } from "@/lib/site";
 
@@ -14,14 +15,14 @@ export default function CorrectionsPage() {
   const contactEmail = publicContactEmail(env.contactEmail);
 
   return (
-    <div className="py-14 sm:py-20">
-      <header className="max-w-2xl border-b border-rule pb-10">
-        <h1 className="font-display mt-3 text-balance text-[36px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">
+    <div>
+      <PageHead>
+        <h1 className="font-display">
           Errors get fixed and marked, not quietly edited away.
         </h1>
-      </header>
+      </PageHead>
 
-      <section className="prose max-w-2xl py-10">
+      <section className="prose py-10 sm:py-14">
         <h2>Reporting an error in a news story</h2>
         <p>
           Open the story and use &ldquo;Report a problem&rdquo;. No account or email is needed, so

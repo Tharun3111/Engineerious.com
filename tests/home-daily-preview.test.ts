@@ -33,7 +33,7 @@ describe("homepage Daily preview", () => {
     const html = render(automatic([makeEntry(1, false), makeEntry(2), makeEntry(3)]));
     expect(html).toContain("AI news for December 24, 2026");
     expect(html).toContain("AI-generated");
-    expect(html).toContain("Story 2. </strong>Smaller firms");
+    expect(html).toMatch(/Story 2<\/a><\/h3><p[^>]*>Smaller firms/);
     expect(html).not.toContain("Human approved");
   });
 

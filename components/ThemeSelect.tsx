@@ -31,7 +31,7 @@ export function ThemeSelect() {
     <label className="inline-flex items-center gap-2">
       <span>Appearance</span>
       <select
-        className="min-h-11 rounded-md border border-border-input bg-surface px-2 text-fg"
+        className="min-h-11 rounded-[5px] border border-border-input bg-surface px-2 text-fg"
         value={theme}
         onChange={(event) => {
           try {

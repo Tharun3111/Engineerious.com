@@ -44,7 +44,7 @@ export async function ItemDetail({ id, expectedType }: { id: string; expectedTyp
 
       <div>
         <span className="pill">{section.label}</span>
-        <h1 className="mt-2 text-[24px] font-bold leading-snug tracking-tight">{item.title}</h1>
+        <h1 className="font-display mt-2 text-[24px] leading-[1.15] sm:text-[36px]">{item.title}</h1>
         <p className="mt-1.5 text-[14px] text-muted">
           {item.source}
           {item.author ? ` by ${item.author}` : ""},{" "}

@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ModelChanges } from "@/components/ModelChanges";
 import { ModelCredits } from "@/components/ModelCredits";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { RatingRange, ratingScale } from "@/components/RatingRange";
 import { StoryFeed } from "@/components/StoryFeed";
 import { env } from "@/lib/env";
@@ -83,14 +84,14 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const H2 = "font-display mb-5 text-[21px] font-semibold";
+const H2 = "font-display mb-5 text-[21px]";
 
 export default async function ModelPage({ params }: Props) {
   const { model, models, error } = await loadModel((await params).slug);
   if (error) {
     return (
       <div data-feed-state="error" role="alert" className="py-16">
-        <h1 className="font-display text-[24px] font-semibold">This model could not load</h1>
+        <h1 className="font-display text-[24px]">This model could not load</h1>
         <p className="mt-3 text-muted">
           Refresh the page, or go back to <Link href="/models" className="text-accent underline">all models</Link>.
         </p>
@@ -115,13 +116,13 @@ export default async function ModelPage({ params }: Props) {
   const near = ratingScale([...settings, ...model.ratingHistory, ...rivals.map((rival) => bestRating(rival, "overall"))]);
 
   return (
-    <article data-feed-state="ok" className="space-y-12 py-8 sm:py-12">
+    <article data-feed-state="ok" className="space-y-12">
       <JsonLd data={modelJsonLd(model, env.siteUrl)} />
-      <header className="max-w-[46rem]">
+      <PageHead topic="models">
         <nav aria-label="Breadcrumb">
           <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All models</Link>
         </nav>
-        <h1 className="font-display mt-2 text-balance text-[24px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">{model.name}</h1>
+        <h1 className="font-display mt-2">{model.name}</h1>
         <p className="mt-3 text-[16px] text-muted">
           By {labName(model.lab)}{model.releasedOn && `, released ${longDate(model.releasedOn)}`}
         </p>
@@ -131,11 +132,11 @@ export default async function ModelPage({ params }: Props) {
           </p>
         )}
         {model.description && <p className="mt-4 max-w-[58ch] text-[18px] leading-8">{model.description}</p>}
-      </header>
+      </PageHead>
 
       <section aria-labelledby="facts-title">
         <h2 id="facts-title" className={H2}>Cost and limits</h2>
-        <dl className="grid gap-px overflow-hidden rounded-lg border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid gap-px overflow-hidden rounded-[5px] border border-rule bg-rule sm:grid-cols-2 lg:grid-cols-3">
           <Fact label="1,000 questions cost about">{cost === null ? "No list price" : formatPrice(cost)}</Fact>
           <Fact label="Price per million tokens">
             {model.priceInput === null || model.priceOutput === null ? "No list price" : `${formatPrice(model.priceInput)} in, ${formatPrice(model.priceOutput)} out`}

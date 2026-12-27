@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHead } from "@/components/PageHead";
 import { featuredProjects } from "@/lib/projects";
 
 export const metadata: Metadata = {
@@ -12,9 +13,9 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <div className="space-y-10 py-10 sm:py-14">
-      <header className="border-b border-fg pb-8">
-        <h1 className="font-display mt-3 max-w-[23ch] text-balance text-[30px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">
+    <div className="space-y-10">
+      <PageHead>
+        <h1 className="font-display">
           Projects, explained through the engineering decisions.
         </h1>
         <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">
@@ -22,7 +23,7 @@ export default function ProjectsPage() {
           ownership, status, architecture, and claims can be supported, not because
           a portfolio grid needs another card.
         </p>
-      </header>
+      </PageHead>
 
       <section aria-labelledby="project-list-heading">
         <div className="flex items-baseline justify-between gap-4 border-b border-rule pb-3">
@@ -41,7 +42,7 @@ export default function ProjectsPage() {
                     <span className="pill pill-accent">{project.status}</span>
                     <span className="ver text-muted">{project.role}</span>
                   </div>
-                  <h3 className="font-display mt-4 text-[24px] font-semibold leading-tight tracking-[-0.02em]">
+                  <h3 className="font-display mt-4 text-[24px] leading-tight">
                     <Link href={`/projects/${project.slug}`} className="hover:text-accent">
                       {project.title}
                     </Link>

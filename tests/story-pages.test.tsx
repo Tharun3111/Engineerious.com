@@ -30,6 +30,7 @@ import NewsPage, { generateMetadata as newsMetadata } from "@/app/news/page";
 import StoryPage, { generateMetadata as storyMetadata, storyJsonLd } from "@/app/news/[slug]/page";
 import { CoverageTimeline } from "@/components/CoverageTimeline";
 import { coverageLine, StoryCard } from "@/components/StoryCard";
+import { ScrollToCurrent } from "@/components/ScrollToCurrent";
 import { StoryQueue } from "@/components/StoryQueue";
 import { makeExplanation } from "@/tests/explanation-fixtures";
 import { makePaper, makeSummary } from "@/tests/listing-fixtures";
@@ -125,6 +126,15 @@ describe("news page", () => {
     expect((await meta({})).robots).toBeUndefined();
     expect(await meta({ topic: "agents" })).toMatchObject({ title: "Agents: AI news", alternates: { canonical: "/news?topic=agents" } });
     for (const params of [{ sort: "new" }, { page: "2" }] as Record<string, string>[]) expect((await meta(params)).robots).toEqual({ index: false, follow: true });
+  });
+});
+
+describe("a row that scrolls sideways", () => {
+  it("opens with the current link in view, when there is one", () => {
+    const place = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockReturnValue(300);
+    render(<><ScrollToCurrent label="Topics" className="x"><a href="/a">A</a><a href="/b" aria-current="true">B</a></ScrollToCurrent><ScrollToCurrent label="None" className="x"><a href="/a">A</a></ScrollToCurrent></>);
+    expect(["Topics", "None"].map((name) => screen.getByRole("navigation", { name }).scrollLeft)).toEqual([284, 0]);
+    place.mockRestore();
   });
 });
 

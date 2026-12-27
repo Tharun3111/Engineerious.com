@@ -49,6 +49,7 @@ type ContactConfig = {
   linkedinUrl?: string;
   twitterUrl?: string;
   instagramUrl?: string;
+  coffeeUrl?: string;
 };
 
 /** Configured public profiles, in display order. */
@@ -66,6 +67,16 @@ export function contactHref(config: ContactConfig): string | null {
   const email = publicContactEmail(config.contactEmail);
   if (email) return `mailto:${email}`;
   return config.contactEmail?.trim() || socialProfiles(config).length > 0 ? "/about#connect" : null;
+}
+
+/** The tabs at the foot of every page. Only what has been set up appears, so none leads nowhere. */
+export function helloLinks(config: ContactConfig): { label: string; about: string; href: string }[] {
+  const contact = contactHref(config);
+  return [
+    { label: "Buy me a coffee", about: "Help keep the site free", href: config.coffeeUrl },
+    { label: "LinkedIn", about: "Connect with me", href: config.linkedinUrl && "/linkedin" },
+    { label: "Email", about: "Say hello, or ask something", href: contact ?? undefined },
+  ].flatMap(({ href, ...tab }) => (href ? [{ ...tab, href }] : []));
 }
 
 /** A page that sets its own openGraph loses the inherited image unless it repeats it. */

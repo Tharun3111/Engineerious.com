@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
-import "@fontsource-variable/schibsted-grotesk/wght.css";
+import "@fontsource-variable/instrument-sans/wght.css";
 
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
@@ -58,6 +58,9 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+/** The colour of the header, so a phone's own bar carries on from it in both themes. */
+export const viewport: Viewport = { themeColor: "#17163b" };
+
 const site = env.siteUrl.replace(/\/$/, "");
 const organization = organizationJsonLd(site);
 
@@ -85,12 +88,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={websiteJsonLd} />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded-md focus:bg-accent focus:px-3 focus:py-1.5 focus:text-accent-fg"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:rounded-[5px] focus:bg-accent focus:px-3 focus:py-1.5 focus:text-accent-fg"
         >
           Skip to content
         </a>
         <Nav />
-        <main id="main" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <main id="main" className="page">
           {children}
         </main>
         <Footer />

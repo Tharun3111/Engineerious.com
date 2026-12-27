@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { HandbookProvenance } from "@/components/HandbookProvenance";
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { ShareActions } from "@/components/ShareActions";
 import { env } from "@/lib/env";
 import {
@@ -126,11 +127,11 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
 
   const url = handbookUrl(entry);
   return (
-    <article className="mx-auto max-w-5xl py-8 sm:py-12">
+    <article>
       <JsonLd data={handbookArticleJsonLd(entry)} />
       <JsonLd data={handbookBreadcrumbJsonLd(entry)} />
 
-      <header className="border-b border-fg pb-9 sm:pb-11">
+      <PageHead>
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-2 text-[14px] text-muted">
             <li>
@@ -147,7 +148,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
           </ol>
         </nav>
 
-        <h1 className="font-display mt-3 max-w-[24ch] text-balance text-[30px] font-semibold leading-[1.16] tracking-[-0.035em] sm:text-[36px]">
+        <h1 className="long font-display mt-3">
           {entry.title}
         </h1>
         <p className="mt-5 max-w-[58ch] text-[18px] leading-7 text-muted sm:leading-8">
@@ -174,7 +175,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
             ))}
           </ul>
         ) : null}
-      </header>
+      </PageHead>
 
       <div className="grid gap-10 py-10 lg:grid-cols-[minmax(0,42rem)_minmax(17rem,1fr)] lg:gap-14 lg:py-14">
         <div className="order-2 min-w-0 lg:order-1">
@@ -186,7 +187,7 @@ export default async function HandbookEntryPage({ params }: HandbookPageProps) {
             aria-labelledby="handbook-my-take"
             className="mt-12 border-l-2 border-accent bg-accent-tint px-5 py-6 sm:px-7"
           >
-            <h2 id="handbook-my-take" className="font-display mt-2 text-[21px] font-semibold">
+            <h2 id="handbook-my-take" className="font-display mt-2 text-[21px]">
               My Take
             </h2>
             <p className="mt-3 whitespace-pre-line text-[16px] leading-7 text-fg">{entry.myTake}</p>

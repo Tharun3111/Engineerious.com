@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { getRepos } from "@/lib/repo-queries";
 import { isRepoCategory, rankRepos, REPO_CATEGORIES, REPO_RULES, repoCategoryLabel, starGain, type RepoView } from "@/lib/repos";
 import { longDate } from "@/lib/time";
@@ -43,18 +44,18 @@ export default async function OpenSourcePage({ searchParams }: Props) {
     .sort((a, b) => b.size - a.size);
   const chip = (slug: string | null, label: string) => (
     <li key={label}>
-      <Link href={slug ? `/open-source?for=${slug}` : "/open-source"} aria-current={slug === category ? "true" : undefined} className={`btn btn-sm ${slug === category ? "btn-primary" : "btn-secondary"}`}>{label}</Link>
+      <Link href={slug ? `/open-source?for=${slug}` : "/open-source"} aria-current={slug === category ? "true" : undefined} className="chip">{label}</Link>
     </li>
   );
 
   return (
-    <div className="space-y-10 py-10 sm:py-14">
-      <header>
-        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">Open-source AI on the rise</h1>
-        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
+    <div className="space-y-10">
+      <PageHead topic="tools">
+        <h1 className="font-display">Open-source AI on the rise</h1>
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
           Projects gaining attention fast for their size. Pick what you want to do, then open the code.
         </p>
-      </header>
+      </PageHead>
 
       {used.length > 1 && (
         <nav aria-label="Filter projects">
@@ -63,7 +64,7 @@ export default async function OpenSourcePage({ searchParams }: Props) {
       )}
 
       <section aria-labelledby="projects-title" data-feed-state={error ? "error" : repos.length === 0 ? "empty" : "ok"}>
-        <h2 id="projects-title" className="font-display mb-5 text-[21px] font-semibold">
+        <h2 id="projects-title" className="font-display mb-5 text-[21px]">
           {category ? repoCategoryLabel(category) : "All projects"}{ranked.length > 0 && ` (${ranked.length})`}
         </h2>
         {error ? (
@@ -100,7 +101,7 @@ export default async function OpenSourcePage({ searchParams }: Props) {
       </section>
 
       <section aria-labelledby="rules-title" className="max-w-[58ch] text-[16px] leading-7">
-        <h2 id="rules-title" className="font-display mb-3 text-[21px] font-semibold">How projects are picked</h2>
+        <h2 id="rules-title" className="font-display mb-3 text-[21px]">How projects are picked</h2>
         <p>
           Software picks them each day from GitHub. A project needs at least {REPO_RULES.minStars} stars, a recognised licence, a change in the
           last {REPO_RULES.maxQuietDays} days, and to be at least {REPO_RULES.minAgeDays} days old. We leave out hacking, trading and adult projects.

@@ -35,7 +35,7 @@ export function StoryFeed({
   // Notes make every entry tall, so beside them the first story takes one row, not two.
   const leadSpan = notes ? "sm:col-span-2" : "sm:col-span-2 lg:row-span-2";
   return (
-    <ol data-feed-state="ok" data-feed-count={feed.stories.length} className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <ol data-feed-state="ok" data-feed-count={feed.stories.length} className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
       {feed.stories.map((story, index) => {
         const lead = featureFirst && index === 0;
         return (

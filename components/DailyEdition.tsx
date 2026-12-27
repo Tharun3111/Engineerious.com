@@ -1,10 +1,14 @@
 import Link from "next/link";
 
 import { AudienceNotes } from "@/components/AudienceNotes";
+import { CutNumber } from "@/components/CutNumber";
 import { AiLabel } from "@/components/Explanation";
+import { PageHead } from "@/components/PageHead";
 import { ShareActions } from "@/components/ShareActions";
 import { coverageLine } from "@/components/StoryCard";
+import { TopicTags } from "@/components/TopicTags";
 import { describeIssue } from "@/lib/daily-issues";
+import { cutFor } from "@/lib/day-paper";
 import type { Edition, EditionStory } from "@/lib/explanation-queries";
 
 const WORDS_PER_MINUTE = 220;
@@ -23,11 +27,21 @@ export function readingTime(edition: Edition): string {
   return `${stories} ${stories === 1 ? "story" : "stories"}, about ${minutes} ${minutes === 1 ? "minute" : "minutes"} to read`;
 }
 
+/** The way back from one day to the newest. */
+export function DailyBack() {
+  return (
+    <nav aria-label="Breadcrumb" className="mb-2">
+      <Link href="/daily" className="inline-flex min-h-11 items-center text-[16px] text-accent">Latest edition</Link>
+    </nav>
+  );
+}
+
 function EditionEntry({ story, explanation }: EditionStory) {
   const reports = story.coverage.length;
   return (
     <article>
-      <h2 className="font-display max-w-[36ch] text-pretty text-[21px] font-semibold leading-[1.35] tracking-[-0.02em] sm:text-[24px]">
+      <TopicTags topics={story.topics.slice(0, 1)} />
+      <h2 className="font-display mt-3 max-w-[30ch] text-pretty text-[24px] leading-[1.12] sm:text-[30px]">
         <Link href={`/news/${story.slug}`} className="hover:text-accent">
           {story.title}
         </Link>
@@ -65,38 +79,47 @@ function EditionEntry({ story, explanation }: EditionStory) {
   );
 }
 
-/** The day's top stories, ranked by formula and explained by AI, with nobody reviewing first, and labelled so. */
-export function DailyEdition({ edition, shareUrl }: { edition: Edition; shareUrl: string }) {
+/**
+ * The day's top stories, ranked by formula and explained by AI, with nobody reviewing first,
+ * and labelled so. Its header spans the page; the rest is one column of the page's grid.
+ */
+export function DailyEdition({ edition, shareUrl, back = false }: { edition: Edition; shareUrl: string; back?: boolean }) {
   const { title, description } = describeIssue({ kind: "automatic", date: edition.date, edition });
   const explained = edition.stories.some(({ explanation }) => explanation);
+  const { paper, inside } = cutFor(edition.stories.map(({ story }) => story));
   return (
-    <article data-feed-state="ok" className="max-w-[46rem]">
-      <header className="border-b border-fg pb-7">
-        <h1 className="font-display text-balance text-[30px] font-semibold leading-[1.25] tracking-[-0.03em] sm:text-[36px]">{title}</h1>
-        <p className="mt-4 text-[18px] leading-7">{readingTime(edition)}.</p>
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-[14px] leading-6 text-muted">
-          {explained && <AiLabel />}
-          <p className="max-w-[58ch]">
-            {explained
-              ? "AI wrote these summaries from the linked reports. No person checked them first."
-              : "Chosen automatically by who reported it and how recently. Summaries were not available for this edition."}{" "}
-            <Link href="/editorial-standards#ai-explanations" className="text-accent underline underline-offset-2">
-              How this works
-            </Link>
-          </p>
-        </div>
-      </header>
-      <ol className="divide-y divide-rule">
-        {edition.stories.map((entry) => (
-          <li key={entry.story.id} className="py-8">
-            <EditionEntry {...entry} />
-          </li>
-        ))}
-      </ol>
-      <section aria-labelledby="share-edition-title" className="border-y border-rule py-6">
-        <h2 id="share-edition-title" className="text-[16px] font-semibold">Share this edition</h2>
-        <ShareActions title={title} text={description} url={shareUrl} />
-      </section>
-    </article>
+    <>
+      <div className="lg:col-span-2">
+        <PageHead topic={paper} aside={<CutNumber value={Number(edition.date.slice(-2))} inside={inside} />}>
+          {back && <DailyBack />}
+          <h1 className="font-display">{title}</h1>
+          <p className="mt-4 text-[18px] leading-7 sm:text-[21px]">{readingTime(edition)}.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-[16px] leading-6">
+            {explained && <AiLabel />}
+            <p className="max-w-[58ch]">
+              {explained
+                ? "AI wrote these summaries from the linked reports. No person checked them first."
+                : "Chosen automatically by who reported it and how recently. Summaries were not available for this edition."}{" "}
+              <Link href="/editorial-standards#ai-explanations" className="text-accent">
+                How this works
+              </Link>
+            </p>
+          </div>
+        </PageHead>
+      </div>
+      <article data-feed-state="ok" className="min-w-0">
+        <ol className="divide-y divide-rule-strong">
+          {edition.stories.map((entry) => (
+            <li key={entry.story.id} className="py-9">
+              <EditionEntry {...entry} />
+            </li>
+          ))}
+        </ol>
+        <section aria-labelledby="share-edition-title" className="card p-6">
+          <h2 id="share-edition-title" className="text-[16px] font-semibold">Share this edition</h2>
+          <ShareActions title={title} text={description} url={shareUrl} />
+        </section>
+      </article>
+    </>
   );
 }

@@ -155,7 +155,7 @@ export function AiSignalList({
                   </p>
                   <p
                     aria-label={`Live rank ${rank}`}
-                    className="mt-1 font-display text-[21px] font-semibold tabular-nums text-accent-strong"
+                    className="mt-1 font-display text-[21px] tabular-nums text-accent-strong"
                   >
                     {String(rank).padStart(2, "0")}
                   </p>
@@ -178,7 +178,7 @@ export function AiSignalList({
                     ) : null}
                   </div>
 
-                  <h3 className="font-display mt-3 max-w-[45ch] break-words text-balance text-[18px] font-semibold leading-[1.4] tracking-[-0.015em] sm:text-[21px]">
+                  <h3 className="font-display mt-3 max-w-[45ch] break-words text-balance text-[18px] leading-[1.4] sm:text-[21px]">
                     <a
                       href={signal.url}
                       target="_blank"

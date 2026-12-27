@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHead } from "@/components/PageHead";
 import { ReaderDesk } from "@/components/ReaderDesk";
 
 export const metadata: Metadata = {
@@ -13,14 +14,14 @@ export const metadata: Metadata = {
 
 export default function YouPage() {
   return (
-    <div className="space-y-10 py-10 sm:py-14">
-      <header>
-        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">For you</h1>
-        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
+    <div className="space-y-10">
+      <PageHead>
+        <h1 className="font-display">For you</h1>
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
           No account needed. Your choices are kept only in this browser and are never sent to us.{" "}
           <Link href="/privacy#privacy-for-you" className="text-accent underline underline-offset-2">Privacy</Link>
         </p>
-      </header>
+      </PageHead>
       <ReaderDesk />
     </div>
   );

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { NewsletterCTA } from "@/components/NewsletterCTA";
+import { PageHead } from "@/components/PageHead";
 import { FollowTopic } from "@/components/ReaderChoices";
+import { ScrollToCurrent } from "@/components/ScrollToCurrent";
 import { StoryFeed } from "@/components/StoryFeed";
 import { feedAlternate, feedPath } from "@/lib/feeds";
 import { getStories, type StorySort } from "@/lib/story-queries";
@@ -41,31 +43,25 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   };
 }
 
-function chipClass(active: boolean): string {
-  return `inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-[14px] ${
-    active ? "border-accent bg-accent font-semibold text-accent-fg" : "border-rule-strong bg-surface text-muted hover:text-fg"
-  }`;
-}
-
 export default async function NewsPage({ searchParams }: { searchParams: SearchParams }) {
   const { topic, sort, page } = readParams(await searchParams);
   const feed = await getStories({ topic, sort, limit: PAGE_SIZE[sort], offset: (page - 1) * PAGE_SIZE[sort] });
   const label = topic && storyTopicLabel(topic);
 
   return (
-    <div className="space-y-8 py-10 sm:py-14">
-      <header>
-        <h1 className="font-display text-[36px] leading-[1.1] sm:text-[48px]">AI news</h1>
-        <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
+    <div className="space-y-8">
+      <PageHead topic={topic}>
+        <h1 className="font-display">AI news</h1>
+        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
           Each story appears once. Open it to see who reported it first and every source we found.
         </p>
-      </header>
+      </PageHead>
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <nav aria-label="Topics" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <ScrollToCurrent label="Topics" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0">
           <ul className="flex gap-2 sm:flex-wrap">
             <li className="shrink-0">
-              <Link href={newsHref({ sort })} aria-current={topic ? undefined : "true"} className={chipClass(!topic)}>
+              <Link href={newsHref({ sort })} aria-current={topic ? undefined : "true"} className="chip">
                 All
               </Link>
             </li>
@@ -74,14 +70,15 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
                 <Link
                   href={newsHref({ topic: item.slug, sort })}
                   aria-current={item.slug === topic ? "true" : undefined}
-                  className={chipClass(item.slug === topic)}
+                  data-topic={item.slug}
+                  className="chip"
                 >
                   {item.label}
                 </Link>
               </li>
             ))}
           </ul>
-        </nav>
+        </ScrollToCurrent>
         <nav aria-label="Sort" className="flex shrink-0 gap-4 text-[14px]">
           {(["hot", "new"] as const).map((option) => (
             <Link
