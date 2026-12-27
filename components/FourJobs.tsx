@@ -48,11 +48,13 @@ export function FourJobs({ calendar }: { calendar: CalendarData }) {
                     {roles.map(({ slug }) => <RoleShape key={slug} role={slug} className="h-4 w-4 shrink-0 fill-current" />)}
                     For {list.format(roles.map(({ readers }) => readers))}
                   </h4>
-                  {note && (
+                  {note ? (
                     <>
                       <p className="mb-3 mt-2.5 text-[16px] leading-[1.55]">{note}</p>
                       <AiLabel />
                     </>
+                  ) : (
+                    <p className="mt-2.5 text-[16px] leading-[1.55] text-muted">No note written yet. Open the story for the original reports.</p>
                   )}
                 </div>
               ))}

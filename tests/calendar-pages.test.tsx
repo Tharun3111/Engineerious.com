@@ -312,6 +312,7 @@ describe("the calendar on the home page", () => {
     expect(screen.getAllByRole("heading", { level: 3 }).map((title) => title.textContent)).toEqual(["Story 4"]);
     expect(screen.getAllByRole("heading", { level: 4 }).map((title) => title.textContent)).toEqual(["For engineers", "For tech leads and managers", "For curious people"]);
     expect(screen.queryByText("AI-generated")).toBeNull();
+    expect(screen.getAllByText(/^No note written yet/)).toHaveLength(3);
     const [first, second] = groupByStory(calendar, "2026-12-30");
     expect([first.story.id, second.story.id]).toEqual([2, 3]);
     expect(first.readings.map(({ note }) => note)).toContain("Note for engineers.");
