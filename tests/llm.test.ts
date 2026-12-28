@@ -101,12 +101,16 @@ describe("environment access", () => {
     }
   });
 
-  it("applies documented defaults and overrides", async () => {
+  it("stays on the cheapest model whatever the environment says", async () => {
     vi.resetModules();
     vi.stubEnv("LLM_MODEL", "a");
     vi.stubEnv("LLM_MODEL_PREMIUM", "b");
+    vi.stubEnv("EXPLAIN_MODEL", "c");
+    vi.stubEnv("EXPLAIN_DAILY_BUDGET_USD", "5");
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://x.dev");
     const { env: custom } = await vi.importActual<typeof import("@/lib/env")>("@/lib/env");
-    expect([custom.llmModel, custom.llmModelPremium, custom.siteUrl]).toEqual(["a", "b", "https://x.dev"]);
+    expect([custom.llmModel, custom.llmModelPremium, custom.explainModel]).toEqual(Array(3).fill("claude-haiku-5-5"));
+    expect(custom.explainDailyBudgetUsd).toBe(0.05);
+    expect(custom.siteUrl).toBe("https://x.dev");
   });
 });

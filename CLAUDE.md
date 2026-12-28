@@ -177,6 +177,7 @@ root `app/loading.tsx`: it starts the response early, so missing pages answer 20
 - `checkDraft` (`lib/explain-rules.ts`) rejects unsupported numbers and quotes, copied passages,
   first person, and claims of being checked. A story with no accepted draft shows its headline.
 - `ai_spend` reserves the worst-case cost before each call, so `EXPLAIN_DAILY_BUDGET_USD` is a cap.
+  It can lower the limit in `lib/env.ts`, never raise it. The model is set there too, not in Vercel.
 - Pages read explanations only through `lib/explanation-queries.ts`, which drops hidden ones, those
   citing a removed report, and all of them when the admin switch is off.
 - `daily_editions` stores story ids only. A reviewed brief for the same date wins (`lib/daily-issues.ts`).

@@ -4,12 +4,15 @@
  * configured. Callers use `requireEnv` at the point of use instead.
  */
 
-const DEFAULT_DAILY_BUDGET_USD = 0.15;
+/** The cheapest current Claude model. Set here, not in the environment, so a forgotten setting cannot pick a dearer one. */
+const AI_MODEL = "claude-haiku-5-5";
 
-/** A typo must not remove the cap, so anything unreadable falls back to the default. */
+const MAX_DAILY_BUDGET_USD = 0.05;
+
+/** The setting can lower the cap or turn AI off, never raise it. Anything unreadable gives the full cap. */
 export function dailyBudget(value: string | undefined): number {
   const amount = value?.trim() ? Number(value) : Number.NaN;
-  return Number.isFinite(amount) && amount >= 0 ? amount : DEFAULT_DAILY_BUDGET_USD;
+  return amount >= 0 ? Math.min(amount, MAX_DAILY_BUDGET_USD) : MAX_DAILY_BUDGET_USD;
 }
 
 export const env = {
@@ -54,19 +57,19 @@ export const env = {
   openaiApiKey: process.env.OPENAI_API_KEY,
   anthropicApiKey: process.env.ANTHROPIC_API_KEY,
   /** RESEARCH stage of the private daily draft. */
-  llmModel: process.env.LLM_MODEL ?? "claude-haiku-5-5",
+  llmModel: AI_MODEL,
   /**
    * WRITE and REVIEW stages. A person edits these drafts before anything is published,
-   * so the cheapest current model is enough. Set LLM_MODEL_PREMIUM to raise it.
+   * so the cheapest current model is enough.
    */
-  llmModelPremium: process.env.LLM_MODEL_PREMIUM ?? "claude-haiku-5-5",
+  llmModelPremium: AI_MODEL,
 
   /**
    * Writes the explanations on news stories. See lib/explain.ts. Tested on 12 real
    * stories on 2026-12-25: a thirteenth of Sonnet's cost, with 8 accepted against 9.
    */
-  explainModel: process.env.EXPLAIN_MODEL ?? "claude-haiku-5-5",
-  /** The most explanations may cost per UTC day, in dollars. 0 turns them off. */
+  explainModel: AI_MODEL,
+  /** The most explanations and paper summaries may cost per UTC day, in dollars. 0 turns them off. */
   explainDailyBudgetUsd: dailyBudget(process.env.EXPLAIN_DAILY_BUDGET_USD),
 
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://engineerious.com",
