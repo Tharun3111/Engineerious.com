@@ -16,13 +16,13 @@ function CodeLink({ paper }: { paper: PaperView }) {
   );
 }
 
-/** The papers with the most votes, with the count cut out of each. */
+/** The papers with the most votes. */
 export function PaperPodium({ papers }: { papers: PaperView[] }) {
   return (
     <ol className="podium">
       {papers.map((paper, index) => (
-        <PodiumCard key={paper.id} topic="research" first={index === 0} label={PLACES[index]} note={day(paper)} number={paper.votes} unit={paper.votes === 1 ? "vote" : "votes"}>
-          <h3 className="font-display text-pretty text-[21px] leading-[1.2] [overflow-wrap:anywhere] sm:text-[24px]">
+        <PodiumCard key={paper.id} label={PLACES[index]} note={day(paper)} number={paper.votes} unit={paper.votes === 1 ? "vote" : "votes"}>
+          <h3 className="font-display text-pretty text-[18px] leading-[1.3] [overflow-wrap:anywhere] sm:text-[21px]">
             <Link href={`/papers/${paper.id}`} className="after:absolute after:inset-0 after:content-[''] hover:text-accent">{paper.title}</Link>
           </h3>
           {paper.summary && <p className="mt-3 text-[16px] leading-6">{paper.summary.inShort}</p>}

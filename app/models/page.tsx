@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { ModelChanges } from "@/components/ModelChanges";
 import { ModelCredits } from "@/components/ModelCredits";
@@ -8,7 +9,7 @@ import { ModelRows } from "@/components/ModelRows";
 import { HeadCount, PageHead } from "@/components/PageHead";
 import { PodiumCard } from "@/components/Podium";
 import { ratingScale } from "@/components/RatingRange";
-import { DEFAULT_QUERY, modelsHref, pickModels, rankModels, readQuery, type SearchValues } from "@/lib/model-choose";
+import { DEFAULT_QUERY, isUntidy, modelsHref, pickModels, rankModels, readQuery, type SearchValues } from "@/lib/model-choose";
 import { getModels, recentChanges } from "@/lib/model-queries";
 import { formatPrice, labName, taskLabel } from "@/lib/models";
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const query = readQuery(await searchParams);
   const plain = modelsHref(query) === modelsHref({ ...DEFAULT_QUERY, task: query.task });
   return {
-    title: query.task === "overall" ? "Compare AI models" : `Best AI models for ${taskLabel(query.task).toLowerCase()}`,
+    title: query.task === "overall" ? "Compare AI models: ratings, prices and limits" : `Best AI models for ${taskLabel(query.task).toLowerCase()}`,
     description: "Find an AI model by task, budget and openness. See ratings with their error range, real prices and what changed.",
     alternates: { canonical: modelsHref({ ...DEFAULT_QUERY, task: query.task }) },
     // Narrower filters repeat the same models.
@@ -30,7 +31,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function ModelsPage({ searchParams }: Props) {
-  const query = readQuery(await searchParams);
+  const params = await searchParams;
+  const query = readQuery(params);
+  // The form sends every choice, even the ones nobody made. One answer keeps one address.
+  if (isUntidy(params)) redirect(modelsHref(query));
   const { models, error } = await getModels();
   const ranked = rankModels(models, query);
   const shown = query.all ? ranked : ranked.slice(0, FIRST_ROWS);
@@ -42,8 +46,7 @@ export default async function ModelsPage({ searchParams }: Props) {
   return (
     <div className="space-y-12">
       <PageHead
-        topic="models"
-        aside={<HeadCount value={ranked.length} label={ranked.length === 1 ? "model" : "models"} inside={["plain"]} />}
+        aside={<HeadCount value={ranked.length} label={ranked.length === 1 ? "model" : "models"} />}
         foot={<ModelFilters query={query} />}
       >
         <h1 className="font-display">Which AI model should you use?</h1>
@@ -58,9 +61,9 @@ export default async function ModelsPage({ searchParams }: Props) {
             {query.task === "overall" ? "Good places to start" : `Good places to start for ${taskLabel(query.task).toLowerCase()}`}
           </h2>
           <ul className="podium">
-            {picks.map(({ title, reason, entry: { model, rating, cost } }, index) => (
-              <PodiumCard key={title} topic="models" first={index === 0} label={title} note={labName(model.lab)} number={rating.rating} unit={`Rating, likely ${rating.lower} to ${rating.upper}`}>
-                <h3 className="font-display text-[24px] leading-[1.15] sm:text-[30px]">
+            {picks.map(({ title, reason, entry: { model, rating, cost } }) => (
+              <PodiumCard key={title} label={title} note={labName(model.lab)} number={rating.rating} unit={`Rating, likely ${rating.lower} to ${rating.upper}`}>
+                <h3 className="font-display text-[21px] leading-[1.2] sm:text-[24px]">
                   <Link href={`/models/${model.slug}`} className="after:absolute after:inset-0 after:content-['']">{model.name}</Link>
                 </h3>
                 <p className="mb-5 mt-3 text-[16px] leading-6">{reason}</p>
@@ -87,9 +90,9 @@ export default async function ModelsPage({ searchParams }: Props) {
           </p>
         ) : (
           <form action="/models/compare" method="get" aria-label="Compare models">
-            <div className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-bg py-3">
+            <div className="sticky top-16 z-10 mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-bg py-3">
               <button type="submit" className="btn btn-secondary">Compare ticked models</button>
-              <p className="text-[14px] text-muted">Tick two to four.</p>
+              <p className="text-[14px] text-muted">Tick two to four. Cost is for 1,000 questions of about 750 words with 375-word answers, at list price.</p>
             </div>
             <ModelRows entries={shown} scale={scale} />
           </form>

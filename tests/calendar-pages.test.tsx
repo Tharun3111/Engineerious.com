@@ -11,11 +11,9 @@ import MonthPage, * as month from "@/app/calendar/[month]/page";
 import * as feeds from "@/app/calendar/feeds/[feed]/route";
 import CalendarHome, { metadata } from "@/app/calendar/page";
 import HomePage from "@/app/page";
-import { FourJobs, groupByStory } from "@/components/FourJobs";
 import { HeroCalendar } from "@/components/HeroCalendar";
 import type { CalendarData, DateRange } from "@/lib/calendar";
 import { NEW_READER, readReader, togglePunch, updateReader } from "@/lib/reader";
-import { SHEET_KEY, SHEET_SEEN } from "@/lib/theme";
 import { VISIT_KEY } from "@/lib/visits";
 import { makeCalendar, makeCalendarStory as story } from "@/tests/calendar-fixtures";
 
@@ -24,7 +22,7 @@ const TODAY = "2027-01-02";
 const STORIES = [
   story(1, "2026-12-15", { topics: ["policy"], weight: 8 }),
   story(2, "2026-12-30", { topics: ["models"], weight: 5, publishers: 3, notes: { engineers: "Note for engineers.", leaders: "Note for leaders." }, explained: true }),
-  story(3, "2026-12-30", { topics: ["business"], weight: 4 }),
+  story(3, "2026-12-30", { topics: ["business"], weight: 4, explained: true }),
   story(4, "2027-01-01", { topics: ["tools"], weight: 4 }),
 ];
 const scrolled = vi.fn();
@@ -44,7 +42,6 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
   localStorage.clear();
-  document.documentElement.removeAttribute(SHEET_SEEN);
   window.history.replaceState(null, "", "/");
 });
 
@@ -57,7 +54,7 @@ describe("the calendar page", () => {
     expect(button(/^January 1, 2027/).getAttribute("aria-pressed")).toBe("true");
     // Weeks before the first story are left out.
     expect(within(screen.getByRole("list", { name: "Days" })).getAllByRole("listitem")).toHaveLength(21);
-    expect(document.querySelector("[data-feed-state=ok] [data-today]")?.textContent).toBe("January 2, 2027Today");
+    expect(document.querySelector("[data-feed-state=ok] [data-today]")?.textContent).toBe("January 2, 20272Today");
     // At the last day the button stays in reach of the keyboard but does nothing.
     expect(button("Day after").getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(button("Day after"));
@@ -72,7 +69,7 @@ describe("the calendar page", () => {
     // On a phone the sheet is below the month.
     expect(scrolled.mock.contexts).toEqual([document.getElementById("day-sheet")]);
     expect(heading()).toBe("Story 2");
-    const sheet = within(document.querySelector<HTMLElement>(".sheet-stack")!);
+    const sheet = within(document.querySelector<HTMLElement>("#day-sheet")!);
     expect(sheet.getByText("Note for engineers.")).toBeTruthy();
     expect(sheet.getByText("AI-generated")).toBeTruthy();
     expect(within(screen.getByRole("list", { name: "Also that day" })).getByRole("link").getAttribute("href")).toBe("/news/story-3-01234567");
@@ -94,10 +91,19 @@ describe("the calendar page", () => {
     expect(heading()).toBe("Story 4");
   });
 
-  it("marks a day the reader has punched", async () => {
+  it("marks a day the reader has read", async () => {
     updateReader((reader) => togglePunch(reader, { date: "2026-12-30", role: "curious" }));
     await open();
-    expect(button("December 30, 2026: Story 2, punched as read")).toBeTruthy();
+    expect(button("December 30, 2026: Story 2, marked as read")).toBeTruthy();
+  });
+
+  it("says which day is today, and whether it is read", async () => {
+    m.calendar.mockImplementation(async (range: DateRange, today: string) => ({ calendar: makeCalendar(range, today, [story(9, TODAY)]), error: null }));
+    await open();
+    expect(button("January 2, 2027, today: Story 9")).toBeTruthy();
+    expect(screen.getByText("Today's news, updated through the day")).toBeTruthy();
+    fireEvent.click(button("Mark day as read"));
+    expect(button("January 2, 2027, today: Story 9, marked as read").textContent).toContain("Today, Read");
   });
 
   it("changes with the role, and shares that choice with the rest of the site", async () => {
@@ -221,128 +227,79 @@ describe("a month", () => {
 
 describe("the calendar on the home page", () => {
   const data = (): CalendarData => makeCalendar({ from: "2026-12-15", to: TODAY }, TODAY, STORIES);
+  const week = () => within(screen.getByRole("list", { name: "Past week" }));
 
-  it("tears earlier days away on arrival, and tears or lays a sheet when the reader moves", () => {
-    const { container } = render(<HeroCalendar calendar={data()} title="AI, explained" />);
-    expect(container.querySelectorAll(".sheet-arrive[aria-hidden=true]")).toHaveLength(1);
-    // One title on the page, however many sheets are in view.
-    expect(screen.getAllByRole("heading", { level: 1 }).map((title) => title.textContent)).toEqual(["AI, explained"]);
-    fireEvent.animationEnd(container.querySelector(".sheet-arrive")!);
-    expect([localStorage.getItem(SHEET_KEY), document.documentElement.hasAttribute(SHEET_SEEN)]).toEqual([TODAY, true]);
-    fireEvent.click(button("Day before"));
-    expect(container.querySelector(".sheet-arrive")).toBeNull();
-    expect(heading()).toBe("Story 2");
-    expect([container.querySelector(".sheet-lay") !== null, container.querySelector(".sheet-tear")]).toEqual([true, null]);
-    expect(screen.getByRole("status").textContent).toBe("December 30, 2026: Story 2");
-    fireEvent.animationEnd(container.querySelector(".sheet-lay h1")!);
-    expect(container.querySelector(".sheet-lay")).not.toBeNull();
-    fireEvent.animationEnd(container.querySelector(".sheet-lay")!);
-    expect(container.querySelector(".sheet-lay")).toBeNull();
-    fireEvent.click(button("Day after"));
+  it("opens the newest day, then any other day of the week", () => {
+    const { container } = render(<HeroCalendar calendar={data()} />);
     expect(heading()).toBe("Story 4");
-    const torn = container.querySelector(".sheet-tear")!;
-    expect([torn.getAttribute("aria-hidden"), torn.hasAttribute("inert")]).toEqual(["true", true]);
-    fireEvent.animationEnd(torn);
-    expect(container.querySelector(".sheet-tear")).toBeNull();
+    expect(screen.getByText("Headline as published. Reported by 1 publisher")).toBeTruthy();
+    // Nothing has changed yet, so nothing moves and nothing is announced.
+    expect([container.querySelector(".swap"), screen.getByRole("status").textContent]).toEqual([null, ""]);
+    expect(week().getAllByRole("listitem")).toHaveLength(7);
+    fireEvent.click(week().getByRole("button", { name: /^December 30, 2026/ }));
+    expect([heading(), screen.getByRole("status").textContent]).toEqual(["Story 2", "December 30, 2026: Story 2"]);
+    expect(container.querySelector(".swap")).not.toBeNull();
+    expect(screen.getByText("Reported by 3 publishers")).toBeTruthy();
+    expect(week().getByText("January 2, 2027: no stories")).toBeTruthy();
+  });
+
+  it("uses the reader's own date, and hides a tomorrow that has no news", () => {
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    vi.setSystemTime(new Date("2027-01-02T03:00:00Z"));
+    render(<HeroCalendar calendar={data()} />);
+    expect(week().getAllByRole("listitem").at(-1)?.textContent).toBe("Today1");
+    expect(screen.getByText(/^Today's news/)).toBeTruthy();
+    vi.unstubAllEnvs();
   });
 
   it("turns with a swipe across, not with a scroll or a tap", () => {
-    const { container } = render(<HeroCalendar calendar={data()} title="AI, explained" />);
+    const { container } = render(<HeroCalendar calendar={data()} />);
     const swipe = (across: number, down = 0) => {
-      const stack = container.querySelector(".sheet-stack")!;
-      fireEvent.touchStart(stack, { touches: [{ clientX: 200, clientY: 200 }] });
-      fireEvent.touchEnd(stack, { changedTouches: [{ clientX: 200 + across, clientY: 200 + down }] });
+      const sheet = container.querySelector(".sheet")!;
+      fireEvent.touchStart(sheet, { touches: [{ clientX: 200, clientY: 200 }] });
+      fireEvent.touchEnd(sheet, { changedTouches: [{ clientX: 200 + across, clientY: 200 + down }] });
       return heading();
     };
     expect([swipe(-120), swipe(10), swipe(120, 100), swipe(120), swipe(120), swipe(120), swipe(-120)]).toEqual(["Story 4", "Story 4", "Story 4", "Story 2", "Story 1", "Story 1", "Story 2"]);
   });
 
-  it("punches a day as read with the reader's own shape", () => {
-    const { container } = render(<HeroCalendar calendar={data()} title="AI, explained" />);
-    fireEvent.click(button("Punch as read"));
+  it("marks a day as read, and takes the mark back", () => {
+    render(<HeroCalendar calendar={data()} />);
+    fireEvent.click(button("Mark day as read"));
     expect(readReader().punched).toEqual([{ date: "2027-01-01", role: "engineer" }]);
-    expect(button("Punched as read").getAttribute("aria-pressed")).toBe("true");
-    expect(button("January 1, 2027: Story 4, punched as read")).toBeTruthy();
-    fireEvent.animationEnd(container.querySelector(".punch-piece")!);
-    expect([container.querySelector(".punch-piece"), container.querySelector(".punch-hole") !== null]).toEqual([null, true]);
-    fireEvent.click(button("Punched as read"));
+    expect(button("Day marked as read").getAttribute("aria-pressed")).toBe("true");
+    expect(button("January 1, 2027: Story 4, marked as read")).toBeTruthy();
+    fireEvent.click(button("Day marked as read"));
     expect(readReader()).toEqual(NEW_READER);
   });
 
-  it("says when the browser will not keep a punch", () => {
-    render(<HeroCalendar calendar={data()} title="AI, explained" />);
+  it("says when the browser will not keep a mark", () => {
+    render(<HeroCalendar calendar={data()} />);
     const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
-    fireEvent.click(button("Punch as read"));
+    fireEvent.click(button("Mark day as read"));
     expect(screen.getByRole("alert").textContent).toContain("blocks storage");
     write.mockRestore();
-  });
-
-  it("opens a day from the week, and shows the days that are blank or still to come", () => {
-    const { container } = render(<HeroCalendar calendar={data()} title="AI, explained" />);
-    fireEvent.click(within(screen.getByRole("list", { name: "Past week" })).getByRole("button", { name: /^December 30, 2026/ }));
-    expect(heading()).toBe("Story 2");
-    expect(container.querySelector("[data-today]")?.textContent).toContain("Today");
-    expect(screen.getAllByText("No stories").length).toBeGreaterThan(0);
-  });
-
-  it("counts the sheets left, and shows next year's pad only as this one runs out", () => {
-    const { container, rerender } = render(<HeroCalendar calendar={data()} title="AI, explained" />);
-    expect([container.querySelector(".next-year"), container.querySelector(".sheet-left")?.textContent]).toEqual([null, "Latest sheet, 364 sheets left in 2027"]);
-    const december = (today: string) => makeCalendar({ from: "2026-12-15", to: today }, today, STORIES.slice(0, 3));
-    rerender(<HeroCalendar calendar={december("2026-12-30")} title="AI, explained" />);
-    expect(container.querySelector(".next-year")?.textContent).toBe("365 new sheets for 2027, none cut yet. The first is Friday, January 1.");
-    expect(container.querySelector(".sheet-left")?.textContent).toBe("Latest sheet, 1 sheet left in 2026");
-  });
-
-  it("sets a long headline smaller", () => {
-    const long = { ...STORIES[0], title: "Long ".repeat(30).trim() };
-    const { container } = render(<HeroCalendar calendar={makeCalendar({ from: "2026-12-15", to: TODAY }, TODAY, [long])} title="AI, explained" />);
-    expect(container.querySelector("h2.sheet-story")?.classList.contains("long")).toBe(true);
-  });
-
-  it("has nothing to tear off when there is only one day", () => {
-    const { container } = render(<HeroCalendar calendar={makeCalendar({ from: "2026-12-15", to: TODAY }, TODAY, [STORIES[0]])} title="AI, explained" />);
-    expect(container.querySelector(".sheet-arrive")).toBeNull();
-  });
-
-  it("shows one day as each role needs it, and prints a shared headline once", () => {
-    const calendar = data();
-    render(<FourJobs calendar={calendar} />);
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("One Friday, four jobs");
-    expect(screen.getAllByRole("heading", { level: 3 }).map((title) => title.textContent)).toEqual(["Story 4"]);
-    expect(screen.getAllByRole("heading", { level: 4 }).map((title) => title.textContent)).toEqual(["For engineers", "For tech leads and managers", "For curious people"]);
-    expect(screen.queryByText("AI-generated")).toBeNull();
-    expect(screen.getAllByText(/^No note written yet/)).toHaveLength(3);
-    const [first, second] = groupByStory(calendar, "2026-12-30");
-    expect([first.story.id, second.story.id]).toEqual([2, 3]);
-    expect(first.readings.map(({ note }) => note)).toContain("Note for engineers.");
-  });
-
-  it("prints a role's note with its AI label", () => {
-    render(<FourJobs calendar={makeCalendar({ from: "2026-12-15", to: TODAY }, TODAY, STORIES.slice(0, 2))} />);
-    expect(screen.getByText("Note for leaders.")).toBeTruthy();
-    expect(screen.getAllByText("AI-generated").length).toBeGreaterThan(1);
   });
 
   it("is there when it has news, and the page stands without it", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const home = async () => renderToStaticMarkup(await HomePage());
     expect(await home()).toContain("For engineers, the one to know");
-    expect(m.calendar).toHaveBeenCalledWith({ from: "2026-12-27", to: TODAY }, TODAY);
+    expect(m.calendar).toHaveBeenCalledWith({ from: "2026-12-26", to: TODAY }, TODAY);
     m.calendar.mockImplementation(async (range: DateRange, today: string) => ({ calendar: makeCalendar(range, today, []), error: "down" }));
     const bare = await home();
     expect(bare).not.toContain("the one to know");
-    expect(bare).toContain('href="/calendar"');
+    expect(bare).toContain('href="/calendar#subscribe"');
   });
 
   it("says when a role has nothing for the chosen day", () => {
     const calendar = data();
     // Only possible while a page is open and the reader changes role.
     calendar.days = calendar.days.map((day) => (day.date === "2026-12-30" ? { ...day, picks: { ...day.picks, manager: [] } } : day));
-    render(<HeroCalendar calendar={calendar} title="AI, explained" />);
-    fireEvent.click(button("Day before"));
+    render(<HeroCalendar calendar={calendar} />);
+    fireEvent.click(week().getByRole("button", { name: /^December 30, 2026/ }));
     fireEvent.click(button("Manager"));
     expect(screen.getByText("No stories for this day yet.")).toBeTruthy();
-    expect(button("Day before").getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByRole("status").textContent).toBe("December 30, 2026: no stories");
   });
 });

@@ -60,7 +60,7 @@ export default async function RolePage({ params }: Props) {
         <h2 id="role-stories" className="font-display text-[24px] sm:text-[30px]">Top stories</h2>
         {Object.keys(notes).length > 0 && (
           <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
-            Notes marked AI-generated were written by AI from the reports on each story. No person checked them first.{" "}
+            Notes marked AI-generated were written by AI from each story&rsquo;s headlines and short excerpts. No person checked them first.{" "}
             <Link href="/editorial-standards#ai-explanations" className="text-accent underline underline-offset-2">How this works</Link>
           </p>
         )}

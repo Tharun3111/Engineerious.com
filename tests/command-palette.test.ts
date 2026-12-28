@@ -66,6 +66,17 @@ afterEach(() => {
 });
 
 describe("CommandPalette", () => {
+  it("names the shortcut key on this keyboard", () => {
+    const platform = vi.spyOn(navigator, "platform", "get");
+    for (const [value, key] of [["MacIntel", "\u2318"], ["Win32", "Ctrl"], ["Linux x86_64", "Ctrl"]]) {
+      platform.mockReturnValue(value);
+      render(React.createElement(CommandPalette));
+      expect(document.querySelector(".kbd")?.textContent, value).toBe(key);
+      cleanup();
+    }
+    platform.mockRestore();
+  });
+
   it("loads lazily and navigates a non-blog result using its supplied href", async () => {
     const fetchMock = successfulFetch();
     vi.stubGlobal("fetch", fetchMock);

@@ -13,7 +13,7 @@ const FAILED = "We couldn't add this email. Try again in a few minutes.";
 export function NewsletterCTA({
   variant = "inline",
   heading = "Get new writing by email",
-  blurb = "Longer pieces on what is changing in AI and what to do about it. A person reviews every email, and there is no automatic daily send.",
+  blurb = "AI engineering guides, model comparisons and practical analysis, sent when a new piece is ready. A person reviews every email, and there is no automatic daily send.",
   hideHeading = false,
 }: {
   variant?: "inline" | "compact";
@@ -70,7 +70,7 @@ export function NewsletterCTA({
         <div>
         {!hideHeading && (
           <>
-            <h2 className={`font-display leading-[1.08] ${compact ? "text-[24px] sm:text-[30px]" : "text-[30px] sm:text-[36px]"}`}>
+            <h2 className={`font-display leading-[1.08] ${compact ? "text-[21px] sm:text-[24px]" : "text-[24px] sm:text-[30px]"}`}>
               {heading}
             </h2>
           </>
@@ -78,8 +78,8 @@ export function NewsletterCTA({
         <p
           className={
             hideHeading
-              ? "max-w-[58ch] text-[18px] leading-7 text-muted"
-              : "mt-3 max-w-[58ch] text-[18px] leading-7 text-muted"
+              ? "max-w-[58ch] text-[16px] leading-7 text-muted"
+              : "mt-3 max-w-[58ch] text-[16px] leading-7 text-muted"
           }
         >
           {blurb}

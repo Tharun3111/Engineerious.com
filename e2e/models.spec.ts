@@ -14,7 +14,8 @@ test("a reader narrows the list, compares two models and opens one", async ({ pa
 
   await page.getByLabel("How will you run it?").selectOption({ label: "On my own machines (open models)" });
   await page.getByRole("button", { name: "Show models" }).click();
-  await expect(page).toHaveURL(/open=1/);
+  // Choices nobody made are left out of the address.
+  await expect(page).toHaveURL(/\/models\?open=1$/);
   await expect(page.getByLabel("How will you run it?")).toHaveValue("1");
   await expect(page.getByRole("form", { name: "Compare models" }).getByRole("heading")).toHaveText(["Gemma Fixture 3"]);
 

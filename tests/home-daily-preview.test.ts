@@ -8,7 +8,7 @@ import type { IssueResult } from "@/lib/daily-issues";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
 import { makeEdition, makeEntry } from "@/tests/explanation-fixtures";
 
-const render = (result: IssueResult) => renderToStaticMarkup(createElement(DailyHomeModule, { result }));
+const render = (result: IssueResult) => renderToStaticMarkup(createElement(DailyHomeModule, { result, preview: result.issue?.kind === "automatic" ? result.issue.edition.stories : [] }));
 const automatic = (stories: ReturnType<typeof makeEntry>[]): IssueResult => ({
   issue: { kind: "automatic", date: "2026-12-24", edition: makeEdition({ stories }) }, error: null,
 });
@@ -41,6 +41,12 @@ describe("homepage Daily preview", () => {
     const html = render(automatic([makeEntry(1, false), makeEntry(2, false), makeEntry(3, false)]));
     expect(html).toContain("3 stories, about 1 minute to read");
     expect(html).not.toContain("AI-generated");
+  });
+
+  it("still links to an edition whose stories are all shown higher up", () => {
+    const html = renderToStaticMarkup(createElement(DailyHomeModule, { result: automatic([makeEntry(1)]), preview: [] }));
+    expect(html).toContain('href="/daily/2026-12-24"');
+    expect(html).not.toContain("<ol");
   });
 
   it("separates nothing yet from an outage", () => {

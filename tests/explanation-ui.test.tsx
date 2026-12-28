@@ -29,7 +29,7 @@ describe("an explanation", () => {
   it("drops the suggestion when there is none, and counts one report", () => {
     const html = renderToStaticMarkup(<Explanation explanation={makeExplanation(makeStory(), { tryThis: null })} />);
     expect(html).not.toContain("Try this");
-    expect(html).toContain("from the report named");
+    expect(html).toContain("headline and short excerpt of the report named at the end, not the full article.");
   });
 
   it("escapes model output", () => {

@@ -41,8 +41,7 @@ describe("sitemap", () => {
   it("lists only pages with something on them", async () => {
     const list = await urls();
     expect(list).toContain("/about");
-    for (const path of ["/news", "/models", "/daily", "/ai", "/papers", "/open-source"]) expect(list, path).not.toContain(path);
-    expect((await sitemap()).find((entry) => entry.url.endsWith("/blog"))).not.toHaveProperty("lastModified");
+    for (const path of ["/news", "/models", "/daily", "/ai", "/papers", "/open-source", "/blog", "/archive"]) expect(list, path).not.toContain(path);
   });
 
   it("adds stories, posts, and archive days with their real dates", async () => {

@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { CARD_INK, PAPER_COLOURS } from "@/lib/share-card";
+import { CARD, TOPIC_COLOURS } from "@/lib/share-card";
 import { STORY_TOPICS } from "@/lib/story-topics";
 
 /** Every pair of colours that text is set in must be readable in both themes (WCAG AA, 4.5 to 1). */
@@ -27,7 +27,7 @@ const contrast = (a: string, b: string) => {
   const [high, low] = [luminance(channels(a)), luminance(channels(b))].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);
 };
-const PAPERS = [...STORY_TOPICS.map(({ slug }) => slug), "plain"] as const;
+const TOPICS = [...STORY_TOPICS.map(({ slug }) => slug), "plain"] as const;
 
 describe.each([["light", light], ["dark", dark]])("%s theme", (_, color) => {
   it.each([
@@ -38,32 +38,32 @@ describe.each([["light", light], ["dark", dark]])("%s theme", (_, color) => {
     expect(contrast(color[text], color[area])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("keeps white readable on the binding", () => expect(contrast("#ffffff", color.bind)).toBeGreaterThanOrEqual(4.5));
+  it("keeps the menu readable on the header", () => {
+    for (const text of ["#ffffff", "#cbd5e1"]) expect(contrast(text, color.bind)).toBeGreaterThanOrEqual(4.5);
+  });
 
   // WCAG 1.4.11: the edge of a control needs 3 to 1.
   it.each(["bg", "surface"])("shows the edge of a control on %s", (area) => expect(contrast(color["border-input"], color[area])).toBeGreaterThanOrEqual(3));
 });
 
-describe.each(PAPERS)("%s paper", (paper) => {
-  it("carries ink that can be read", () => expect(contrast(light.ink, light[`paper-${paper}`])).toBeGreaterThanOrEqual(4.5));
-  it("is the same in both themes, since a topic keeps its colour", () => expect(dark[`paper-${paper}`]).toBe(light[`paper-${paper}`]));
-});
-
-/** Lists are printed on a pale tint: a share of the paper mixed into the surface (color-mix in srgb). */
-describe.each([["light", light, block(":root {")], ["dark", dark, block(':root[data-theme="dark"] {')], ["system dark", system, block(':root:not([data-theme="light"]) {')]] as const)("%s tints", (_, color, source) => {
-  const share = Number(/--tint: (\d+)%/.exec(source)![1]) / 100;
-  const tint = (paper: string) => {
-    const [over, under] = [channels(light[`paper-${paper}`]), channels(color.surface)];
+/** A topic's name is set in its colour on a pale wash of it (color-mix in srgb), and its dot stands on the plain surface. */
+describe.each([["light", light, block(":root {")], ["dark", dark, block(':root[data-theme="dark"] {')], ["system dark", system, block(':root:not([data-theme="light"]) {')]] as const)("%s topics", (_, color, source) => {
+  const share = Number(/--wash: (\d+)%/.exec(source)![1]) / 100;
+  const wash = (topic: string) => {
+    const [over, under] = [channels(color[`topic-${topic}`]), channels(color.surface)];
     return `#${over.map((value, at) => Math.round(value * share + under[at] * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
   };
-  it.each(PAPERS)("text can be read on a tint of %s", (paper) => {
-    for (const text of ["fg", "muted"]) expect(contrast(color[text], tint(paper)), text).toBeGreaterThanOrEqual(4.5);
+  it.each(TOPICS)("%s can be read on its own tag, and its dot can be seen", (topic) => {
+    // A story without a topic has a dot but no tag.
+    if (topic !== "plain") expect(contrast(color[`topic-${topic}`], wash(topic))).toBeGreaterThanOrEqual(4.5);
+    for (const area of ["surface", "surface-2", "accent-tint"]) expect(contrast(color[`topic-${topic}`], color[area]), area).toBeGreaterThanOrEqual(3);
   });
+  it("gives every topic its own colour", () => expect(new Set(TOPICS.map((topic) => color[`topic-${topic}`])).size).toBe(TOPICS.length));
 });
 
 it("draws share pictures in the site's own colours", () => {
-  for (const [paper, colour] of Object.entries(PAPER_COLOURS)) expect(colour, paper).toBe(light[`paper-${paper}`]);
-  expect(CARD_INK).toBe(light.ink);
+  for (const [topic, colour] of Object.entries(TOPIC_COLOURS)) expect(colour, topic).toBe(light[`topic-${topic}`]);
+  expect(CARD).toEqual({ ink: light.fg, muted: light.muted, accent: light.accent, header: light.bind });
 });
 
 it("is the same dark theme whether chosen or set by the system", () => {

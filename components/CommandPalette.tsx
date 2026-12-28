@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 import { MAX_RESULTS, searchItems } from "@/lib/search";
@@ -24,6 +24,10 @@ const KIND_LABELS = {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 const EDITABLE = 'input, textarea, select, [contenteditable="true"], [contenteditable="true"] *';
+
+const never = () => () => undefined;
+/** Both keys work everywhere; the hint names the one on this keyboard. */
+const modifierKey = () => (/Mac|iP/.test(navigator.platform) ? "\u2318" : "Ctrl");
 
 /**
  * Keyboard-first search. ⌘K / Ctrl+K or "/" opens it from anywhere on the
@@ -49,6 +53,7 @@ export function CommandPalette() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const listboxId = useId();
+  const modifier = useSyncExternalStore(never, modifierKey, () => "Ctrl");
   const router = useRouter();
 
   const close = useCallback(() => {
@@ -162,7 +167,7 @@ export function CommandPalette() {
         ref={triggerRef}
         type="button"
         onClick={openPalette}
-        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-[5px] border-[1.5px] border-white/50 text-[14px] font-semibold hover:underline lg:px-3"
+        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 nav-tool text-[14px] font-semibold lg:px-3"
         aria-label="Search Engineerious"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -175,7 +180,7 @@ export function CommandPalette() {
         </svg>
         <span className="hidden lg:inline">Search&hellip;</span>
         <span className="hidden shrink-0 items-center gap-1 lg:flex">
-          <span className="kbd">&#8984;</span>
+          <span className="kbd">{modifier}</span>
           <span className="kbd">K</span>
         </span>
       </button>

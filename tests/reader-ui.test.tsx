@@ -31,7 +31,7 @@ const FEED: ReaderFeed = {
 const choose = (change: Partial<Reader>) => act(() => void updateReader(() => ({ ...NEW_READER, ...change })));
 const button = (name: string) => screen.getByRole("button", { name });
 const headlines = () => screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
-const home = () => render(<><RolePicker /><ReaderStories count={3}><p>Same for everyone</p></ReaderStories></>);
+const home = (shown: number[] = []) => render(<><RolePicker /><ReaderStories count={3} shown={shown}><p>Same for everyone</p></ReaderStories></>);
 
 beforeEach(() => {
   updateReader(() => NEW_READER);
@@ -59,8 +59,8 @@ describe("home page stories", () => {
     fireEvent.click(button("Manager"));
     expect(screen.getByRole("status").textContent).toBe("Loading your stories…");
     expect(screen.getByText("Same for everyone")).toBeTruthy();
-    await screen.findByRole("heading", { name: "Top stories for you" });
-    expect(headlines()).toEqual(["Story 3", "Story 1"]);
+    await screen.findByRole("heading", { name: "More stories for you" });
+    expect(headlines()).toEqual(["Story 3", "Story 1", "Story 2"]);
     expect(screen.getAllByText("Note for L")).toHaveLength(2);
     expect(screen.getAllByText("AI-generated")).toHaveLength(2);
     expect(button("Manager").getAttribute("aria-pressed")).toBe("true");
@@ -68,7 +68,7 @@ describe("home page stories", () => {
 
     fireEvent.click(button("Engineer"));
     expect(screen.getByRole("status").textContent).toBe("Ordered for engineers.");
-    expect(headlines()).toEqual(["Story 2", "Story 1"]);
+    expect(headlines()).toEqual(["Story 2", "Story 1", "Story 3"]);
     choose({ role: "engineer", topics: ["agents", "policy"] });
     expect(screen.getByRole("status").textContent).toBe("Ordered for engineers, with more on Agents and Policy and law.");
     fireEvent.click(button("Engineer"));
@@ -78,6 +78,13 @@ describe("home page stories", () => {
     expect(m.fetch).toHaveBeenCalledOnce();
     choose({});
     expect(screen.getByText("Same for everyone")).toBeTruthy();
+  });
+
+  it("leaves out stories the page already shows", async () => {
+    choose({ role: "manager" });
+    home([3]);
+    await screen.findByRole("heading", { name: "More stories for you" });
+    expect(headlines()).toEqual(["Story 1", "Story 2"]);
   });
 
   it.each([
@@ -148,7 +155,13 @@ describe("For you page", () => {
     expect(youMetadata.robots).toEqual({ index: false, follow: true });
     render(<YouPage />);
     expect(screen.getByText(/Nothing saved yet/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Clear everything" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Start again" })).toBeNull();
+  });
+
+  it("does not say nothing is saved before it has looked", () => {
+    const page = renderToStaticMarkup(<YouPage />);
+    expect(page).toContain("Looking in this browser");
+    expect(page).not.toContain("Nothing saved yet");
   });
 
   it("changes, removes, and clears choices, keeping keyboard focus on the page", () => {
@@ -162,11 +175,24 @@ describe("For you page", () => {
     fireEvent.click(button("Remove A"));
     expect(readReader().saved).toHaveLength(1);
     expect(document.activeElement?.textContent).toBe("Saved stories");
-    fireEvent.click(button("Clear everything"));
+    // Each thing goes on its own, and only after a second click.
+    fireEvent.click(button("Reset role and topics"));
+    expect(readReader().role).toBe("curious");
+    fireEvent.click(button("Reset role and topics"));
+    expect(screen.queryByRole("button", { name: "Yes, reset" })).toBeNull();
+    fireEvent.click(button("Reset role and topics"));
+    fireEvent.click(button("Yes, reset"));
+    expect([readReader().role, readReader().topics, readReader().saved.length]).toEqual([null, [], 1]);
+    expect(document.activeElement?.textContent).toBe("Saved stories");
+    fireEvent.click(button("Delete saved stories"));
+    expect(screen.getByText("This deletes 1 saved story.")).toBeTruthy();
+    choose({ saved: [{ slug: "a-01234567", title: "A" }, { slug: "b-01234567", title: "B" }], punched: [{ date: "2026-12-24", role: "engineer" }] });
+    expect(screen.getByText("This deletes 2 saved stories.")).toBeTruthy();
+    fireEvent.click(button("Yes, delete"));
+    fireEvent.click(button("Forget days marked as read"));
+    fireEvent.click(button("Yes, forget"));
     expect(localStorage.getItem(READER_KEY)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Clear everything" })).toBeNull();
-    choose({ saved: [{ slug: "a-01234567", title: "A" }], punched: [] });
-    expect(button("Clear everything")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Start again" })).toBeNull();
   });
 });
 

@@ -1,12 +1,11 @@
 import Link from "next/link";
 
-import { CutNumber } from "@/components/CutNumber";
 import { PageHead } from "@/components/PageHead";
 
 export default function NotFound() {
   return (
-    <PageHead aside={<CutNumber value={404} inside={["policy", "security", "tools"]} />}>
-      <h1 className="font-display">This sheet has been torn off</h1>
+    <PageHead>
+      <h1 className="font-display">This page does not exist</h1>
       <p className="mt-4 max-w-[44ch] text-[18px] leading-7 text-muted">
         The page doesn&rsquo;t exist or isn&rsquo;t public yet. Today&rsquo;s news is still on the wall.
       </p>

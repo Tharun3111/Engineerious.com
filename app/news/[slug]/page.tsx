@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { CoverageTimeline } from "@/components/CoverageTimeline";
-import { CutNumber } from "@/components/CutNumber";
 import { Explanation } from "@/components/Explanation";
 import { JsonLd } from "@/components/JsonLd";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
@@ -13,7 +12,6 @@ import { SaveStory } from "@/components/ReaderChoices";
 import { ReportProblem } from "@/components/ReportProblem";
 import { ShareActions } from "@/components/ShareActions";
 import { StoryFeed } from "@/components/StoryFeed";
-import { cutFor } from "@/lib/day-paper";
 import { env } from "@/lib/env";
 import { getExplanation } from "@/lib/explanation-queries";
 import { getPaper } from "@/lib/paper-queries";
@@ -85,12 +83,11 @@ export default async function StoryPage({ params }: Props) {
   const research = paperId ? (await getPaper(paperId)).paper : null;
   const related = more.stories.filter((other) => other.id !== story.id).slice(0, RELATED);
   const several = story.coverage.length > 1;
-  const { paper, inside } = cutFor([story]);
 
   return (
     <article data-feed-state="ok">
       <JsonLd data={storyJsonLd(story, env.siteUrl)} />
-      <PageHead topic={paper} aside={<CutNumber value={Number(story.firstPublishedAt.slice(8, 10))} inside={inside} />}>
+      <PageHead>
         <nav aria-label="Breadcrumb">
           <Link href="/news" className="inline-flex min-h-11 items-center text-[16px] text-accent">All AI news</Link>
         </nav>

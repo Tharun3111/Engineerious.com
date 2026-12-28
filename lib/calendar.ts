@@ -19,7 +19,8 @@ export type CalendarStory = {
   notes: Partial<StoryNotes>;
 };
 export type CalendarDay = { date: string; picks: Record<RoleSlug, number[]> };
-export type CalendarData = { today: string; days: CalendarDay[]; stories: CalendarStory[] };
+/** `began` is the first day with news, when the days asked for reach back to the first month. */
+export type CalendarData = { today: string; began: string | null; days: CalendarDay[]; stories: CalendarStory[] };
 
 export type Candidate = Omit<CalendarStory, "slug" | "notes">;
 
@@ -78,14 +79,19 @@ export function rankForRole<T extends Candidate>(stories: readonly T[], role: Ro
   return [...stories].sort((a, b) => score(b) - score(a) || b.id - a.id).slice(0, limit);
 }
 
+/** The story shown first has to say what it means for the reader, so one that is explained leads whenever the day has one. */
+function pickForDay(sameDay: readonly Candidate[], role: RoleSlug): Candidate[] {
+  const ranked = rankForRole(sameDay, role, sameDay.length);
+  const lead = ranked.find(({ explained }) => explained);
+  return (lead ? [lead, ...ranked.filter((story) => story !== lead)] : ranked).slice(0, PICKS_PER_DAY);
+}
+
 /** Every day in the range, in order, with nothing picked on a day without stories. */
 export function buildDays({ from, to }: DateRange, candidates: readonly Candidate[]): CalendarDay[] {
   return Array.from({ length: daysBetween(from, to) + 1 }, (_, index) => {
     const date = addDays(from, index);
     const sameDay = candidates.filter((story) => story.date === date);
-    const picks = Object.fromEntries(
-      ROLES.map(({ slug }) => [slug, rankForRole(sameDay, slug, PICKS_PER_DAY).map(({ id }) => id)]),
-    ) as CalendarDay["picks"];
+    const picks = Object.fromEntries(ROLES.map(({ slug }) => [slug, pickForDay(sameDay, slug).map(({ id }) => id)])) as CalendarDay["picks"];
     return { date, picks };
   });
 }
@@ -105,6 +111,26 @@ export function storiesOn({ days, stories }: CalendarData, date: string, role: R
 /** Days that have something to show, oldest first. */
 export const activeDates = (data: CalendarData, role: RoleSlug): string[] =>
   data.days.filter(({ date }) => storiesOn(data, date, role).length > 0).map(({ date }) => date);
+
+/** Days before the calendar began are not days without news. */
+export function coverageBegan(days: readonly CalendarDay[]): string | null {
+  if (days[0].date > `${FIRST_MONTH}-01`) return null;
+  return days.find(({ picks }) => Object.values(picks).some((ids) => ids.length > 0))?.date ?? null;
+}
+
+/** How the newest day relates to the reader's own date. Stories are filed under their day in UTC. */
+export function freshness(latest: string, today: string): string {
+  if (latest === today) return "Today's news, updated through the day";
+  return latest < today ? "Latest day with news. Today's opens with its first story" : "Latest day with news. Days change at midnight UTC";
+}
+
+/** Every story picked for any role on the newest day with news. */
+export function newestPicks({ days }: CalendarData): number[] {
+  return days.reduce<number[]>((newest, { picks }) => {
+    const ids = [...new Set(Object.values(picks).flat())];
+    return ids.length > 0 ? ids : newest;
+  }, []);
+}
 
 /** What mattered most from one day to another, both included. */
 export function bestBetween({ stories }: CalendarData, role: RoleSlug, { from, to }: DateRange, limit: number): CalendarStory[] {

@@ -22,6 +22,7 @@ export function CalendarPage({ calendar, error, month }: { calendar: CalendarDat
         <h1 className="font-display">{month ? `AI news in ${monthName(month)}` : "The AI news you should not miss"}</h1>
         <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
           Each day shows the story that matters most for your role, chosen by a formula from who reported it and what it is about. Pick a day to read it.
+          {calendar.began && ` The calendar began on ${longDate(calendar.began)}.`}
         </p>
       </PageHead>
       {empty ? (
@@ -42,7 +43,7 @@ export function CalendarPage({ calendar, error, month }: { calendar: CalendarDat
       </nav>
 
       {!month && !empty && <div className="mt-14 sm:mt-24"><CatchUp calendar={calendar} /></div>}
-      <div className="mt-14 sm:mt-24"><CalendarSubscribe site={env.siteUrl.replace(/\/$/, "")} /></div>
+      <div id="subscribe" className="mt-14 sm:mt-24"><CalendarSubscribe site={env.siteUrl.replace(/\/$/, "")} /></div>
     </div>
   );
 }

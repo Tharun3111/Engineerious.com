@@ -52,7 +52,7 @@ export default function PrivacyPage() {
         <section aria-labelledby="privacy-for-you" className="py-7">
           <h2 id="privacy-for-you" className="font-display text-[21px]">Your role, topics, saved stories, and days read</h2>
           <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
-            These choices, the days you mark as read on the calendar, the last day whose sheet you saw torn off, and your light or dark appearance are kept in your browser and never sent to Engineerious. Every reader downloads the same stories, and your own browser puts them in order. Clear them at any time on <Link className="text-accent underline underline-offset-2" href="/you">For you</Link>; clearing your browser data removes them too.
+            These choices, the days you mark as read on the calendar, and your light or dark appearance are kept in your browser and never sent to Engineerious. Every reader downloads the same stories, and your own browser puts them in order. Clear them at any time on <Link className="text-accent underline underline-offset-2" href="/you">For you</Link>; clearing your browser data removes them too.
           </p>
         </section>
 

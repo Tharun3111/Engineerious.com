@@ -77,7 +77,7 @@ export default async function PaperPage({ params }: Props) {
   return (
     <article data-feed-state="ok">
       <JsonLd data={paperJsonLd(paper, env.siteUrl)} />
-      <PageHead topic="research">
+      <PageHead>
         <nav aria-label="Breadcrumb">
           <Link href="/papers" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All AI papers</Link>
         </nav>

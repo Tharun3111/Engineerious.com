@@ -1,12 +1,10 @@
 import Link from "next/link";
 
-import { CutNumber } from "@/components/CutNumber";
 import { AiLabel } from "@/components/Explanation";
-import { cutFor } from "@/lib/day-paper";
+import { TopicTags } from "@/components/TopicTags";
 import type { StoryNote } from "@/lib/reader-feed";
 import type { StoryView } from "@/lib/stories";
-import { storyTopicLabel } from "@/lib/story-topics";
-import { timeAgo } from "@/lib/time";
+import { longDate, timeAgo } from "@/lib/time";
 
 const NAMED_PUBLISHERS = 3;
 
@@ -29,19 +27,22 @@ export function StoryCard({
   story: StoryView;
   /** Written by AI. They replace the excerpt, which covers the same ground. */
   notes?: readonly StoryNote[];
-  /** The first story on a page: printed on its topic's paper, not on a tint of it. */
+  /** The first story on a page, across the full row. */
   lead?: boolean;
   headingLevel?: "h2" | "h3";
 }) {
-  const topics = story.topics.flatMap((slug) => storyTopicLabel(slug) ?? []).join(", ");
-  const { paper, inside } = cutFor([story]);
-  const body = (
-    <>
+  const text = lead ? "mt-3 max-w-[58ch] text-[18px] leading-7" : "mt-2.5 text-[16px] leading-6";
+  return (
+    <article className={lead ? "card card-hover story story-lead" : "card card-hover story"}>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <TopicTags topics={story.topics.slice(0, lead ? undefined : 1)} />
+        <time dateTime={story.firstPublishedAt} title={longDate(story.firstPublishedAt.slice(0, 10))} className="relative z-[1] ml-auto text-[14px] text-muted">{timeAgo(story.firstPublishedAt)}</time>
+      </div>
       <Heading
         className={
           lead
-            ? "font-display max-w-[24ch] text-pretty text-[30px] leading-[1.04] sm:text-[48px]"
-            : "font-display text-pretty text-[21px] leading-[1.2] [overflow-wrap:anywhere]"
+            ? "font-display max-w-[34ch] text-pretty text-[24px] leading-[1.14] sm:text-[36px]"
+            : "font-display text-pretty text-[18px] leading-[1.3] [overflow-wrap:anywhere] sm:text-[21px]"
         }
       >
         {/* The whole entry is the target; the link's own text stays its name. */}
@@ -49,35 +50,18 @@ export function StoryCard({
           {story.title}
         </Link>
       </Heading>
-      {notes.map(({ label, text }) => (
-        <p key={label} className={lead ? "mt-4 max-w-[52ch] text-[18px] leading-7 sm:text-[21px] sm:leading-8" : "mt-2.5 text-[16px] leading-6"}>
+      {notes.map(({ label, text: note }) => (
+        <p key={label} className={text}>
           <strong className="font-semibold">{label}: </strong>
-          {text}
+          {note}
         </p>
       ))}
       {notes.length > 0 && <p className="mt-3"><AiLabel /></p>}
-      {story.excerpt && notes.length === 0 && (
-        <p className={lead ? "mt-4 max-w-[52ch] text-[18px] leading-7 sm:text-[21px] sm:leading-8" : "mt-2.5 line-clamp-3 text-[16px] leading-6 text-muted"}>
-          {story.excerpt}
-        </p>
-      )}
-      <div className="mt-auto flex items-end justify-between gap-6 pt-5">
-        <p className="min-w-0 text-[14px] leading-5 text-muted">
-          {story.coverage.length > 1 && `${story.coverage.length} reports: `}
-          {coverageLine(story)}
-        </p>
-        {/* The day it broke, where a wide sheet has the room (.ticket-day). */}
-        {lead && <span className="ticket-day"><CutNumber value={Number(story.firstPublishedAt.slice(8, 10))} inside={inside} /></span>}
-      </div>
-    </>
-  );
-  return (
-    <article data-topic={paper} className={lead ? "ticket ticket-lead" : "ticket"}>
-      <p data-topic={paper} className="ticket-stub paper">
-        <span>{topics || "AI news"}</span>
-        <time dateTime={story.firstPublishedAt}>{timeAgo(story.firstPublishedAt)}</time>
+      {story.excerpt && notes.length === 0 && <p className={`${text} text-muted ${lead ? "" : "line-clamp-3"}`}>{story.excerpt}</p>}
+      <p className="mt-auto pt-4 text-[14px] leading-5 text-muted">
+        {story.coverage.length > 1 && `${story.coverage.length} reports: `}
+        {coverageLine(story)}
       </p>
-      <div className={lead ? "ticket-sheet paper" : "ticket-sheet"}>{body}</div>
     </article>
   );
 }

@@ -42,7 +42,7 @@ export default async function ComparePage({ searchParams }: Props) {
 
   return (
     <div className="space-y-8">
-      <PageHead topic="models">
+      <PageHead>
       <nav aria-label="Breadcrumb">
         <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All models</Link>
       </nav>

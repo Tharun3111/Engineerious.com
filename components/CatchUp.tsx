@@ -31,11 +31,11 @@ export function CatchUp({ calendar }: { calendar: CalendarData }) {
   return (
     <section aria-labelledby="catch-up-title">
       <div>
-        <h2 id="catch-up-title" className="font-display max-w-[20ch] text-balance text-[30px] leading-[1.05] sm:text-[48px]">
+        <h2 id="catch-up-title" className="font-display max-w-[20ch] text-balance text-[24px] leading-[1.15] sm:text-[30px]">
           {sinceVisit ? `You were last here ${sinceVisit} days ago` : "Been away? Start with these"}
         </h2>
         <p className="mt-3 max-w-[56ch] text-[18px] leading-7 text-muted">The stories {getRole(role).readers} should not have missed.</p>
-        <div role="group" aria-label="How long were you away?" className="role-tabs mt-6">
+        <div role="group" aria-label="How long were you away?" className="switch mt-6">
           {options.map((option) => (
             <button key={option.days} type="button" aria-pressed={option.days === days} onClick={() => setChosen(option.days)}>{option.label}</button>
           ))}

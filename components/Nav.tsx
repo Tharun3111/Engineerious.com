@@ -7,24 +7,28 @@ import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { CommandPalette } from "@/components/CommandPalette";
 import { SITE_NAME } from "@/lib/site";
+import { chooseTheme, oppositeTheme } from "@/lib/theme";
 
 const LINKS = [
   { href: "/news", label: "News" },
+  { href: "/daily", label: "Daily brief" },
   { href: "/calendar", label: "Calendar" },
-  { href: "/daily", label: "Daily" },
   { href: "/models", label: "Models" },
   { href: "/papers", label: "Papers" },
   { href: "/open-source", label: "Open source" },
-  { href: "/blog", label: "Writing" },
   { href: "/you", label: "For you" },
 ] as const;
+
+const WRITING = { href: "/blog", label: "Writing" };
 
 /** "/blog" is current on /blog/some-post too, but "/" must not match everything. */
 function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Nav() {
+/** Writing joins the menu once something is published. */
+export function Nav({ writing = false }: { writing?: boolean }) {
+  const links = writing ? [...LINKS, WRITING] : LINKS;
   const pathname = usePathname() ?? "";
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -43,15 +47,13 @@ export function Nav() {
     const current = isCurrent(pathname, href);
     return {
       current,
-      className: `inline-flex min-h-11 items-center text-[16px] font-medium underline-offset-[7px] hover:underline ${
-        current ? "underline decoration-2" : ""
-      } ${mobile ? "w-full" : ""}`,
+      className: mobile ? "nav-link w-full" : "nav-link",
     };
   };
 
   return (
-    <header className="page pt-3">
-      <nav aria-label="Primary" className="bind px-3 sm:px-5">
+    <header className="bind">
+      <nav aria-label="Primary" className="page">
         <div className="flex min-h-16 items-center gap-2 lg:gap-4">
           <Link
             href="/"
@@ -65,8 +67,8 @@ export function Nav() {
             </span>
           </Link>
 
-          <ul className="ml-3 hidden items-center gap-x-4 lg:flex xl:ml-7 xl:gap-x-6">
-            {LINKS.map((link) => {
+          <ul className="ml-3 hidden items-center gap-x-4 lg:flex xl:ml-8 xl:gap-x-7">
+            {links.map((link) => {
               const { current, className } = linkClass(link.href);
               return (
                 <li key={link.href}>
@@ -85,12 +87,15 @@ export function Nav() {
           {/* One panel for every width: two would both answer the keyboard shortcut. */}
           <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-2">
             <CommandPalette />
-            <Link href="/subscribe" className="btn btn-sm !hidden shrink-0 bg-white text-ink xl:!inline-flex">
+            <button type="button" aria-label="Switch between light and dark" onClick={() => chooseTheme(oppositeTheme())} className="nav-tool inline-flex h-11 w-11 items-center justify-center">
+              <ThemeIcon />
+            </button>
+            <Link href="/subscribe" className="btn btn-sm !hidden shrink-0 btn-light xl:!inline-flex">
               Subscribe
             </Link>
             <button
               type="button"
-              className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-[5px] border-[1.5px] border-white/50"
+              className="inline-flex lg:hidden h-11 w-11 items-center justify-center nav-tool"
               aria-expanded={menuOpen}
               aria-controls="mobile-primary-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -104,7 +109,7 @@ export function Nav() {
         {menuOpen && (
           <div id="mobile-primary-menu" className="border-t border-white/25 pb-4 pt-2 lg:hidden">
             <ul className="grid grid-cols-2 gap-x-6">
-              {LINKS.map((link) => {
+              {links.map((link) => {
                 const { current, className } = linkClass(link.href, true);
                 return (
                   <li key={link.href}>
@@ -122,7 +127,7 @@ export function Nav() {
             </ul>
             <Link
               href="/subscribe"
-              className="btn mt-4 w-full bg-white text-ink sm:w-auto"
+              className="btn mt-4 w-full btn-light sm:w-auto"
               onClick={() => setMenuOpen(false)}
             >
               Subscribe
@@ -131,6 +136,15 @@ export function Nav() {
         )}
       </nav>
     </header>
+  );
+}
+
+function ThemeIcon() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" />
+    </svg>
   );
 }
 

@@ -1,14 +1,14 @@
 import Link from "next/link";
 
 import { AudienceNotes } from "@/components/AudienceNotes";
-import { CutNumber } from "@/components/CutNumber";
+import { DateLeaf } from "@/components/DateLeaf";
 import { AiLabel } from "@/components/Explanation";
 import { PageHead } from "@/components/PageHead";
 import { ShareActions } from "@/components/ShareActions";
 import { coverageLine } from "@/components/StoryCard";
 import { TopicTags } from "@/components/TopicTags";
 import { describeIssue } from "@/lib/daily-issues";
-import { cutFor } from "@/lib/day-paper";
+import { topicsOf } from "@/lib/day-topics";
 import type { Edition, EditionStory } from "@/lib/explanation-queries";
 
 const WORDS_PER_MINUTE = 220;
@@ -41,7 +41,7 @@ function EditionEntry({ story, explanation }: EditionStory) {
   return (
     <article>
       <TopicTags topics={story.topics.slice(0, 1)} />
-      <h2 className="font-display mt-3 max-w-[30ch] text-pretty text-[24px] leading-[1.12] sm:text-[30px]">
+      <h2 className="font-display mt-3 max-w-[30ch] text-pretty text-[21px] leading-[1.2] sm:text-[24px]">
         <Link href={`/news/${story.slug}`} className="hover:text-accent">
           {story.title}
         </Link>
@@ -86,19 +86,18 @@ function EditionEntry({ story, explanation }: EditionStory) {
 export function DailyEdition({ edition, shareUrl, back = false }: { edition: Edition; shareUrl: string; back?: boolean }) {
   const { title, description } = describeIssue({ kind: "automatic", date: edition.date, edition });
   const explained = edition.stories.some(({ explanation }) => explanation);
-  const { paper, inside } = cutFor(edition.stories.map(({ story }) => story));
   return (
     <>
       <div className="lg:col-span-2">
-        <PageHead topic={paper} aside={<CutNumber value={Number(edition.date.slice(-2))} inside={inside} />}>
+        <PageHead aside={<DateLeaf date={edition.date} topics={topicsOf(edition.stories.map(({ story }) => story))} />}>
           {back && <DailyBack />}
           <h1 className="font-display">{title}</h1>
-          <p className="mt-4 text-[18px] leading-7 sm:text-[21px]">{readingTime(edition)}.</p>
+          <p className="mt-4 text-[18px] leading-7 text-muted">{readingTime(edition)}.</p>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-[16px] leading-6">
             {explained && <AiLabel />}
             <p className="max-w-[58ch]">
               {explained
-                ? "AI wrote these summaries from the linked reports. No person checked them first."
+                ? "AI wrote these summaries from the publishers' headlines and short excerpts, not their full articles. No person checked them first."
                 : "Chosen automatically by who reported it and how recently. Summaries were not available for this edition."}{" "}
               <Link href="/editorial-standards#ai-explanations" className="text-accent">
                 How this works

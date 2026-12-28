@@ -9,12 +9,17 @@ import { getPublishedWritingPosts } from "@/lib/content/blog";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Writing",
-  description:
-    "Engineering notes on AI systems that work past the demo: evaluation, agents, retrieval, and model infrastructure.",
-  alternates: { canonical: "/blog" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const posts = await getPublishedWritingPosts();
+  return {
+    title: "Writing",
+    description:
+      "Engineering notes on AI systems that work past the demo: evaluation, agents, retrieval, and model infrastructure.",
+    alternates: { canonical: "/blog" },
+    // An empty page is not worth finding.
+    ...(posts.length === 0 ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 /**
  * Every published entry, oldest to newest reversed. The one place
@@ -31,8 +36,8 @@ export default async function BlogIndexPage() {
           Longer writing on AI and how to use it well
         </h1>
         <p className="mt-4 max-w-[52ch] text-[18px] leading-7 text-muted">
-          Human-authored and clearly disclosed AI-assisted work lives here. Reviewed
-          machine-produced briefs stay in Daily, where they belong.
+          A person writes or reviews everything here before it is published. The Daily brief is different: AI writes it,
+          and nobody checks it first.
         </p>
       </PageHead>
 

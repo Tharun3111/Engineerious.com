@@ -213,18 +213,18 @@ describe("root layout", () => {
 
   it("publishes brand-only metadata and structured data", async () => {
     const layout = await fresh(load);
-    const html = renderToStaticMarkup(<layout.default>child</layout.default>);
+    const html = renderToStaticMarkup(await layout.default({ children: "child" }));
     expect(html + JSON.stringify(layout.metadata)).not.toMatch(AUTHOR_WORDS);
     expect(html).toContain('"@type":"Organization"');
     expect(html).not.toContain('"@type":"Person"');
     expect(html).not.toContain("analytics");
-    expect(layout.metadata.title).toMatchObject({ default: `${SITE_NAME}: ${SITE_TAGLINE}` });
+    expect(layout.metadata.title).toMatchObject({ default: `${SITE_NAME}: AI news, model comparisons and research` });
     expect(layout.metadata.verification?.other).toBeUndefined();
   });
 
   it("adds analytics on Vercel and the Bing tag when configured", async () => {
     const layout = await fresh(load, { VERCEL: "1", BING_SITE_VERIFICATION: "token" });
-    expect(renderToStaticMarkup(<layout.default>child</layout.default>)).toContain('data-testid="analytics"');
+    expect(renderToStaticMarkup(await layout.default({ children: "child" }))).toContain('data-testid="analytics"');
     expect(layout.metadata.verification?.other).toEqual({ "msvalidate.01": "token" });
   });
 });
@@ -232,11 +232,32 @@ describe("root layout", () => {
 describe("navigation", () => {
   it("shows the brand and marks the current section, including nested routes", () => {
     state.pathname = "/blog/a-post";
-    render(<Nav />);
+    render(<Nav writing />);
     expect(screen.getByRole("link", { name: "Engineerious home" }).textContent).toBe(SITE_NAME);
     expect(screen.getByRole("link", { name: "Writing" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Daily" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.getByRole("link", { name: "Daily brief" }).getAttribute("aria-current")).toBeNull();
     expect(screen.queryByRole("link", { name: "Projects" })).toBeNull();
+  });
+
+  it("offers Writing only once something is published, in the menu and at the foot of the page", async () => {
+    const layout = await fresh(() => import("@/app/layout"));
+    const links = async () => (renderToStaticMarkup(await layout.default({ children: "child" })).match(/href="\/blog"/g) ?? []).length;
+    expect(await links()).toBe(0);
+    state.posts = [{}];
+    expect(await links()).toBe(2);
+  });
+
+  it("switches between light and dark from the header", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    render(<Nav />);
+    const button = screen.getByRole("button", { name: "Switch between light and dark" });
+    fireEvent.click(button);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    fireEvent.click(button);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    document.documentElement.removeAttribute("data-theme");
+    localStorage.clear();
+    vi.unstubAllGlobals();
   });
 
   it("opens the mobile menu, ignores other keys, and closes on Escape", () => {
@@ -244,7 +265,7 @@ describe("navigation", () => {
     render(<Nav />);
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
     const menu = document.getElementById("mobile-primary-menu")!;
-    expect(menu.querySelector('[aria-current="page"]')?.textContent).toBe("Daily");
+    expect(menu.querySelector('[aria-current="page"]')?.textContent).toBe("Daily brief");
     fireEvent.keyDown(document, { key: "a" });
     expect(document.getElementById("mobile-primary-menu")).not.toBeNull();
     fireEvent.keyDown(document, { key: "Escape" });

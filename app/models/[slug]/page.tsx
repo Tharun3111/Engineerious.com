@@ -118,7 +118,7 @@ export default async function ModelPage({ params }: Props) {
   return (
     <article data-feed-state="ok" className="space-y-12">
       <JsonLd data={modelJsonLd(model, env.siteUrl)} />
-      <PageHead topic="models">
+      <PageHead>
         <nav aria-label="Breadcrumb">
           <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All models</Link>
         </nav>

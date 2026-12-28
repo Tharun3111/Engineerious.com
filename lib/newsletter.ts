@@ -102,7 +102,7 @@ function sourceLinks(urls: readonly string[]): string {
       } catch {
         // The schema already validated this URL. The numbered label is a safe fallback.
       }
-      return `<a href="${escapeHtml(safeUrl)}" style="color:#17163b;text-decoration:underline;">${escapeHtml(label)}</a>`;
+      return `<a href="${escapeHtml(safeUrl)}" style="color:#111827;text-decoration:underline;">${escapeHtml(label)}</a>`;
     })
     .join(" · ");
 }
@@ -113,10 +113,10 @@ function sectionRow(input: {
   body: string;
   urls: readonly string[];
 }): string {
-  return `<tr><td style="padding:20px 0;border-top:1px solid #cfd4e1;">
-  <p style="margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;color:#125c37;font-weight:700;">${escapeHtml(input.label)}</p>
-  <h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#17163b;">${escapeHtml(input.title)}</h2>
-  <p style="margin:0 0 9px;font-size:14px;line-height:1.65;color:#4b4c6e;">${escapeHtml(input.body)}</p>
+  return `<tr><td style="padding:20px 0;border-top:1px solid #e2e8f0;">
+  <p style="margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;color:#166534;font-weight:700;">${escapeHtml(input.label)}</p>
+  <h2 style="margin:0 0 8px;font-size:18px;line-height:1.35;color:#111827;">${escapeHtml(input.title)}</h2>
+  <p style="margin:0 0 9px;font-size:14px;line-height:1.65;color:#475569;">${escapeHtml(input.body)}</p>
   <p style="margin:0;font-size:12px;line-height:1.5;">${sourceLinks(input.urls)}</p>
 </td></tr>`;
 }
@@ -139,12 +139,12 @@ export function renderNewsletterEmail(input: {
   const postalAddress = z.string().trim().min(1).max(500).parse(input.postalAddress);
   const storyRows = brief.stories
     .map(
-      (story) => `<tr><td style="padding:22px 0;border-top:1px solid #cfd4e1;">
-  <p style="margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;color:#125c37;font-weight:700;">${escapeHtml(story.category.replaceAll("_", " "))} · ${escapeHtml(story.sourceLabel)}</p>
-  <h2 style="margin:0 0 10px;font-size:19px;line-height:1.35;color:#17163b;">${escapeHtml(story.headline)}</h2>
-  <p style="margin:0 0 8px;font-size:14px;line-height:1.65;color:#4b4c6e;"><strong style="color:#17163b;">What happened:</strong> ${escapeHtml(story.whatHappened)}</p>
-  <p style="margin:0 0 8px;font-size:14px;line-height:1.65;color:#4b4c6e;"><strong style="color:#17163b;">Why it matters:</strong> ${escapeHtml(story.whyItMatters)}</p>
-  <p style="margin:0 0 9px;font-size:14px;line-height:1.65;color:#4b4c6e;"><strong style="color:#17163b;">For engineers:</strong> ${escapeHtml(story.forEngineers)}</p>
+      (story) => `<tr><td style="padding:22px 0;border-top:1px solid #e2e8f0;">
+  <p style="margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;color:#166534;font-weight:700;">${escapeHtml(story.category.replaceAll("_", " "))} · ${escapeHtml(story.sourceLabel)}</p>
+  <h2 style="margin:0 0 10px;font-size:19px;line-height:1.35;color:#111827;">${escapeHtml(story.headline)}</h2>
+  <p style="margin:0 0 8px;font-size:14px;line-height:1.65;color:#475569;"><strong style="color:#111827;">What happened:</strong> ${escapeHtml(story.whatHappened)}</p>
+  <p style="margin:0 0 8px;font-size:14px;line-height:1.65;color:#475569;"><strong style="color:#111827;">Why it matters:</strong> ${escapeHtml(story.whyItMatters)}</p>
+  <p style="margin:0 0 9px;font-size:14px;line-height:1.65;color:#475569;"><strong style="color:#111827;">For engineers:</strong> ${escapeHtml(story.forEngineers)}</p>
   <p style="margin:0;font-size:12px;line-height:1.5;">${sourceLinks(story.sourceUrls)}</p>
 </td></tr>`,
     )
@@ -190,24 +190,24 @@ export function renderNewsletterEmail(input: {
 
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#f3f4f9;font-family:Arial,Helvetica,sans-serif;">
+<body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 14px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border:1px solid #cfd4e1;">
-<tr><td style="padding:28px 30px 22px;border-top:5px solid #17163b;">
-  <p style="margin:0 0 8px;font-size:11px;line-height:1.4;letter-spacing:.1em;text-transform:uppercase;color:#17163b;font-weight:700;">Engineerious Daily · ${escapeHtml(brief.date)}</p>
-  <h1 style="margin:0 0 10px;font-size:25px;line-height:1.25;color:#17163b;">${escapeHtml(brief.title)}</h1>
-  <p style="margin:0;font-size:15px;line-height:1.65;color:#4b4c6e;">${escapeHtml(brief.summary)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border:1px solid #e2e8f0;">
+<tr><td style="padding:28px 30px 22px;border-top:5px solid #111827;">
+  <p style="margin:0 0 8px;font-size:11px;line-height:1.4;letter-spacing:.1em;text-transform:uppercase;color:#111827;font-weight:700;">Engineerious Daily · ${escapeHtml(brief.date)}</p>
+  <h1 style="margin:0 0 10px;font-size:25px;line-height:1.25;color:#111827;">${escapeHtml(brief.title)}</h1>
+  <p style="margin:0;font-size:15px;line-height:1.65;color:#475569;">${escapeHtml(brief.summary)}</p>
 </td></tr>
 <tr><td style="padding:0 30px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${storyRows}${supportingRows}
-<tr><td style="padding:22px 0;border-top:1px solid #cfd4e1;">
-  <p style="margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;color:#17163b;font-weight:700;">Editor's take</p>
-  <p style="margin:0;font-size:15px;line-height:1.7;color:#17163b;">${escapeHtml(brief.myTake)}</p>
+<tr><td style="padding:22px 0;border-top:1px solid #e2e8f0;">
+  <p style="margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.09em;text-transform:uppercase;color:#111827;font-weight:700;">Editor's take</p>
+  <p style="margin:0;font-size:15px;line-height:1.7;color:#111827;">${escapeHtml(brief.myTake)}</p>
 </td></tr>
 </table></td></tr>
-<tr><td style="padding:5px 30px 28px;"><a href="${escapeHtml(dailyUrl)}" style="display:inline-block;background:#17163b;color:#fff;text-decoration:none;padding:11px 16px;font-size:13px;font-weight:700;">Read the web edition →</a></td></tr>
-<tr><td style="padding:20px 30px 26px;border-top:1px solid #cfd4e1;color:#4b4c6e;font-size:11px;line-height:1.65;">
+<tr><td style="padding:5px 30px 28px;"><a href="${escapeHtml(dailyUrl)}" style="display:inline-block;background:#111827;color:#fff;text-decoration:none;padding:11px 16px;font-size:13px;font-weight:700;">Read the web edition →</a></td></tr>
+<tr><td style="padding:20px 30px 26px;border-top:1px solid #e2e8f0;color:#475569;font-size:11px;line-height:1.65;">
   Engineerious · ${postalHtml}<br>
-  You received this because you subscribed to Engineerious. <a href="${NEWSLETTER_UNSUBSCRIBE_TAG}" style="color:#4b4c6e;text-decoration:underline;">Unsubscribe</a>
+  You received this because you subscribed to Engineerious. <a href="${NEWSLETTER_UNSUBSCRIBE_TAG}" style="color:#475569;text-decoration:underline;">Unsubscribe</a>
 </td></tr>
 </table></td></tr></table></body></html>`;
 }

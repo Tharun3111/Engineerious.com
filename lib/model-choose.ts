@@ -28,6 +28,10 @@ export function readQuery(params: SearchValues): ModelQuery {
   };
 }
 
+/** Whether an address spells out choices that are the same as not choosing. */
+export const isUntidy = ({ task, budget, open, lab }: SearchValues): boolean =>
+  task === DEFAULT_QUERY.task || budget === DEFAULT_QUERY.budget || [task, budget, open, lab].includes("");
+
 export function modelsHref(query: ModelQuery): string {
   const params = new URLSearchParams();
   if (query.task !== "overall") params.set("task", query.task);

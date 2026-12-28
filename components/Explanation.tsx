@@ -20,8 +20,8 @@ export function Explanation({ explanation }: { explanation: ExplanationView }) {
         <AiLabel />
       </div>
       <p className="mt-2 text-[14px] leading-6 text-muted">
-        Written by AI from {count === 1 ? "the report" : `the ${count} reports`} named at the end. No person checked it first, so open a
-        source before you rely on it.{" "}
+        Written by AI from the headline and short excerpt of {count === 1 ? "the report" : `the ${count} reports`} named at the end, not the
+        full {count === 1 ? "article" : "articles"}. No person checked it first, so open a source before you rely on it.{" "}
         <Link href="/editorial-standards#ai-explanations" className="text-accent underline underline-offset-2">
           How this works
         </Link>

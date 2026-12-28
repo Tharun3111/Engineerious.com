@@ -47,8 +47,7 @@ export default async function OpenSourcePage({ searchParams }: Props) {
   return (
     <div className="space-y-10">
       <PageHead
-        topic="tools"
-        aside={<HeadCount value={ranked.length} label={ranked.length === 1 ? "project" : "projects"} inside={["plain"]} />}
+        aside={<HeadCount value={ranked.length} label={ranked.length === 1 ? "project" : "projects"} />}
         foot={used.length > 1 && (
           <ScrollToCurrent label="Filter projects" className="chips">
             <ul>{[chip(null, "All"), ...used.map(({ slug, label }) => chip(slug, label))]}</ul>
@@ -62,9 +61,12 @@ export default async function OpenSourcePage({ searchParams }: Props) {
       </PageHead>
 
       <section aria-labelledby="projects-title" data-feed-state={error ? "error" : repos.length === 0 ? "empty" : "ok"}>
-        <h2 id="projects-title" className="font-display mb-5 text-[24px] sm:text-[30px]">
+        <h2 id="projects-title" className="font-display text-[24px] sm:text-[30px]">
           {category ? repoCategoryLabel(category) : "All projects"}{ranked.length > 0 && ` (${ranked.length})`}
         </h2>
+        <p className="mb-5 mt-2 max-w-[58ch] text-[16px] leading-6 text-muted">
+          Ranked by new stars a week for the project&rsquo;s size. Popular does not mean good, safe or ready for production. <a href="#rules-title" className="text-accent underline underline-offset-2">How projects are picked</a>
+        </p>
         {error ? (
           <p role="alert" className="card p-6">The projects could not load. Refresh the page to try again.</p>
         ) : repos.length === 0 ? (

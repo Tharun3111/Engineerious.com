@@ -9,8 +9,8 @@ export function ModelCredits({ ratedOn }: { ratedOn: string | null }) {
       <h2 id="credits-title" className="font-display mb-3 text-[18px] text-fg">How to read these numbers</h2>
       <p>
         <strong className="text-fg">Rating.</strong> People see two answers side by side and vote for the better one. It shows what
-        people prefer, not whether an answer is correct. The bar shows the likely range; when two bars overlap, treat the models as
-        equal. Each rating is for the best setting people voted on, such as High or Max, which can cost more and take longer.
+        people prefer, not whether an answer is correct. The bar shows the likely range; when two bars overlap, the votes
+        may be too close to name a winner, so compare cost and try both on your own work. Each rating is for the best setting people voted on, such as High or Max, which can cost more and take longer.
       </p>
       <p className="mt-3">
         <strong className="text-fg">Cost.</strong> The price of 1,000 questions of about 750 words with answers of about 375 words, at the

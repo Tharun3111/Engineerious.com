@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { cutFor } from "@/lib/day-paper";
+import { topicsOf } from "@/lib/day-topics";
 import { SHARE_CARD_SIZE, shareCard } from "@/lib/share-card";
 import { getStory } from "@/lib/story-queries";
 import { storyTopicLabel } from "@/lib/story-topics";
@@ -18,7 +18,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     badge: "AI news",
     kicker: topics || "Story",
     title: story.title,
-    paper: cutFor([story]).paper,
+    topic: topicsOf([story])[0],
     foot: story.coverage.length === 1 ? `Reported by ${story.lead.publisher}` : `${story.coverage.length} reports in one place`,
   });
 }

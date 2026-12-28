@@ -2,55 +2,53 @@
 
 /* Engineerious: AI, explained for the work you do. */
 :root {
-  /* The wall, the boards pinned on it, and one ink. Every text pair passes WCAG AA in
-   * both themes (tests/palette.test.ts). */
-  --bg: #f3f4f9;
+  /* Neutral surfaces carry the site. Every text pair passes WCAG AA in both themes
+   * (tests/palette.test.ts). */
+  --bg: #f8fafc;
   --surface: #ffffff;
-  --surface-2: #eceef6;
-  --fg: #17163b;
-  --muted: #4b4c6e;
-  --rule: #dde0eb;
-  --rule-strong: #a9afc4;
+  --surface-2: #f1f5f9;
+  --fg: #0f172a;
+  --muted: #475569;
+  --rule: #e2e8f0;
+  --rule-strong: #cbd5e1;
   /* Form-control boundary: an input's edge needs 3:1 (WCAG 1.4.11). */
-  --border-input: #6f7391;
+  --border-input: #64748b;
 
-  /* Links and buttons are ink. Colour on this site always means a topic. */
-  --accent: #17163b;
-  --accent-strong: #17163b;
-  --accent-tint: #e2e5f1;
+  /* One brand colour, for what can be pressed or is chosen. */
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-tint: #eef2ff;
   --accent-fg: #ffffff;
 
-  /* The header is the binding that every page hangs from. */
-  --bind: #17163b;
-  /* What shows through a cut: the wall behind the pad. */
-  --hole: #17163b;
-  /* The edges of the sheets underneath. */
-  --edge: #ffffff;
-  --edge-line: #9ba0b6;
+  --bind: #111827;
 
   /* For errors only, never to classify content. */
-  --alarm: #a8231b;
-  --positive: #125c37;
-  --positive-tint: #d6f0e0;
-  --negative: #922719;
+  --alarm: #b91c1c;
+  --positive: #166534;
+  --positive-tint: #dcfce7;
+  --negative: #b91c1c;
   --ring: var(--accent);
 
-  /* Papers: one colour for each topic, the same on every page and in both themes, always
-   * printed in ink. Plain is a story without a topic, step is the grey inside a plain cut. */
-  --ink: #17163b;
-  --paper-models: #8fb4ff;
-  --paper-agents: #ffa3c7;
-  --paper-tools: #5fd6b0;
-  --paper-research: #ffa25f;
-  --paper-business: #b9db62;
-  --paper-policy: #ff8a7e;
-  --paper-security: #ffd036;
-  --paper-hardware: #cdb2ff;
-  --paper-plain: #ffffff;
-  --paper-step: #c3c9d8;
-  /* How much of a paper is left in its pale tint, which lists are printed on. */
-  --tint: 20%;
-  --lift: 0 1px 2px rgb(23 22 59 / 0.07), 0 10px 24px -16px rgb(23 22 59 / 0.3);
+  /* A topic keeps its colour on every page, in small marks only: a tag, a dot, a bar, the
+   * outline of a date. Never a page or a card. */
+  --topic-models: #1d4ed8;
+  --topic-agents: #7e22ce;
+  --topic-tools: #0f766e;
+  --topic-research: #c2410c;
+  --topic-business: #3f6212;
+  --topic-policy: #be123c;
+  --topic-security: #854d0e;
+  --topic-hardware: #475569;
+  --topic-plain: #64748b;
+  /* How much of a topic is left in the wash behind its tag. */
+  --wash: 8%;
+  --lift: 0 1px 2px rgb(15 23 42 / 0.05);
+  --lift-hover: 0 8px 24px -12px rgb(15 23 42 / 0.25);
+
+  --motion-fast: 120ms;
+  --motion-normal: 180ms;
+  --motion-slow: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* One reading width for the whole site, in rem so it does not change with the font. */
   --measure: 40rem;
@@ -60,53 +58,69 @@
 /* An explicit choice wins: data-theme="dark" forces it, data-theme="light" opts out, and
  * no attribute follows the system. app/layout.tsx sets it before first paint. */
 :root[data-theme="dark"] {
-  --bg: #13142a;
-  --surface: #22244a;
-  --surface-2: #2b2d5a;
-  --fg: #eceefa;
-  --muted: #b3b7d3;
-  --rule: #363963;
-  --rule-strong: #555989;
-  --border-input: #8488b0;
-  --accent: #eceefa;
-  --accent-strong: #ffffff;
-  --accent-tint: #393c70;
-  --accent-fg: #13142a;
-  --bind: #2b2d5a;
-  --hole: #13142a;
-  --edge: #cfd3e4;
-  --edge-line: #6f7492;
-  --alarm: #ff9a90;
-  --positive: #72d6a2;
-  --positive-tint: #12392a;
-  --negative: #ffa293;
-  --tint: 14%;
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --fg: #f1f5f9;
+  --muted: #cbd5e1;
+  --rule: #334155;
+  --rule-strong: #475569;
+  --border-input: #7c8aa0;
+  --accent: #a5b4fc;
+  --accent-strong: #c7d2fe;
+  --accent-tint: #272b5c;
+  --accent-fg: #0b1120;
+  --bind: #111827;
+  --alarm: #fca5a5;
+  --positive: #5eead4;
+  --positive-tint: #134e4a;
+  --negative: #fca5a5;
+  --topic-models: #93c5fd;
+  --topic-agents: #d8b4fe;
+  --topic-tools: #5eead4;
+  --topic-research: #fdba74;
+  --topic-business: #bef264;
+  --topic-policy: #fda4af;
+  --topic-security: #fde047;
+  --topic-hardware: #cbd5e1;
+  --topic-plain: #94a3b8;
+  --wash: 14%;
+  --lift: none;
+  --lift-hover: 0 8px 24px -12px rgb(0 0 0 / 0.7);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #13142a;
-    --surface: #22244a;
-    --surface-2: #2b2d5a;
-    --fg: #eceefa;
-    --muted: #b3b7d3;
-    --rule: #363963;
-    --rule-strong: #555989;
-    --border-input: #8488b0;
-    --accent: #eceefa;
-    --accent-strong: #ffffff;
-    --accent-tint: #393c70;
-    --accent-fg: #13142a;
-    --bind: #2b2d5a;
-    --hole: #13142a;
-    --edge: #cfd3e4;
-    --edge-line: #6f7492;
-    --alarm: #ff9a90;
-    --positive: #72d6a2;
-    --positive-tint: #12392a;
-    --negative: #ffa293;
-    --tint: 14%;
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --fg: #f1f5f9;
+    --muted: #cbd5e1;
+    --rule: #334155;
+    --rule-strong: #475569;
+    --border-input: #7c8aa0;
+    --accent: #a5b4fc;
+    --accent-strong: #c7d2fe;
+    --accent-tint: #272b5c;
+    --accent-fg: #0b1120;
+    --bind: #111827;
+    --alarm: #fca5a5;
+    --positive: #5eead4;
+    --positive-tint: #134e4a;
+    --negative: #fca5a5;
+    --topic-models: #93c5fd;
+    --topic-agents: #d8b4fe;
+    --topic-tools: #5eead4;
+    --topic-research: #fdba74;
+    --topic-business: #bef264;
+    --topic-policy: #fda4af;
+    --topic-security: #fde047;
+    --topic-hardware: #cbd5e1;
+    --topic-plain: #94a3b8;
+    --wash: 14%;
+    --lift: none;
+    --lift-hover: 0 8px 24px -12px rgb(0 0 0 / 0.7);
     color-scheme: dark;
   }
 }
@@ -129,10 +143,8 @@
   --color-negative: var(--negative);
   --color-ring: var(--ring);
 
-  --color-ink: var(--ink);
-
-  /* One family carries headlines and text. The big numbers are drawn, not typed
-   * (components/CutNumber.tsx). Monospace is for code alone, from the system. */
+  /* One family carries headlines and text. Dates are drawn, not typed
+   * (components/DateNumber.tsx). Monospace is for code alone, from the system. */
   --font-sans: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -171,7 +183,7 @@
     text-underline-offset: 0.18em;
   }
 
-  /* Ink links in ink text need the line. A headline or a button is plainly a link already. */
+  /* A link in a sentence needs more than colour. */
   a.text-accent { text-decoration-line: underline; }
 
   :focus-visible {
@@ -192,15 +204,20 @@
 
 .card {
   background: var(--surface);
-  border-radius: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
   box-shadow: var(--lift);
 }
 
-.card-hover { transition: background-color 150ms ease; }
-.card-hover:hover { background: var(--accent-tint); }
-
-/* A link that only names hover:text-accent shows it with a line, since the accent is ink. */
-[class*="hover:text-accent"]:hover { text-decoration-line: underline; }
+.card-hover {
+  transition:
+    transform var(--motion-normal) var(--ease),
+    border-color var(--motion-normal) var(--ease),
+    box-shadow var(--motion-normal) var(--ease);
+}
+@media (hover: hover) {
+  .card-hover:hover { transform: translateY(-2px); border-color: var(--rule-strong); box-shadow: var(--lift-hover); }
+}
 
 .btn {
   display: inline-flex;
@@ -209,16 +226,16 @@
   gap: 0.4rem;
   min-height: 44px;
   border: 1.5px solid transparent;
-  border-radius: 5px;
+  border-radius: 8px;
   font-weight: 600;
   font-size: 16px;
   line-height: 1;
   padding: 0.7rem 1.1rem;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    transform 150ms ease;
+    background-color var(--motion-normal) var(--ease),
+    border-color var(--motion-normal) var(--ease),
+    color var(--motion-normal) var(--ease),
+    transform var(--motion-fast) var(--ease);
   white-space: nowrap;
 }
 
@@ -241,18 +258,23 @@
 }
 
 .btn-secondary {
-  border-color: var(--fg);
+  border-color: var(--rule-strong);
+  background: var(--surface);
   color: var(--fg);
 }
 
-.btn:hover { text-decoration: underline; }
+.btn-secondary:hover { border-color: var(--accent); background: var(--accent-tint); }
 
 /* Nothing further that way. It stays put and can still be focused. */
 .btn[aria-disabled="true"] {
   border-style: dashed;
+  background: transparent;
   cursor: default;
-  text-decoration: none;
 }
+
+/* On the dark header. */
+.btn-light { background: #ffffff; color: #111827; }
+.btn-light:hover { background: #e0e7ff; }
 
 .btn-ghost {
   color: var(--fg);
@@ -271,9 +293,9 @@
 .field {
   width: 100%;
   min-height: 46px;
-  border-radius: 5px;
-  border: 1.5px solid var(--border-input);
-  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--border-input);
+  background-color: var(--surface);
   padding: 0.55rem 0.8rem;
   font-size: 16px;
   outline: none;
@@ -309,9 +331,9 @@ select.field {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border-radius: 3px;
+  border-radius: 999px;
   border: 1px solid var(--rule-strong);
-  padding: 0.1rem 0.5rem;
+  padding: 0.1rem 0.6rem;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
@@ -320,8 +342,8 @@ select.field {
 
 .pill-accent {
   border-color: transparent;
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: var(--accent-tint);
+  color: var(--accent-strong);
 }
 
 .eyebrow,
@@ -809,7 +831,7 @@ select.field {
 .cmdk-scrim {
   position: fixed;
   inset: 0;
-  background: rgb(23 22 59 / 0.6);
+  background: rgb(15 23 42 / 0.6);
   z-index: 60;
 }
 
@@ -827,7 +849,7 @@ select.field {
   border-radius: 5px;
   z-index: 61;
   overflow: hidden;
-  box-shadow: 0 24px 70px rgb(23 22 59 / 0.4);
+  box-shadow: 0 24px 70px rgb(15 23 42 / 0.4);
 }
 
 .cmdk-head {
@@ -952,75 +974,59 @@ select.field {
 }
 
 /* ---------------------------------------------------------------------- */
-/* Paper. A topic is a colour of paper, the same on every page.            */
+/* Topics. One colour each, the same on every page, in small marks.        */
 /* ---------------------------------------------------------------------- */
-[data-topic] { --p: var(--paper-plain); }
-[data-topic="models"] { --p: var(--paper-models); }
-[data-topic="agents"] { --p: var(--paper-agents); }
-[data-topic="tools"] { --p: var(--paper-tools); }
-[data-topic="research"] { --p: var(--paper-research); }
-[data-topic="business"] { --p: var(--paper-business); }
-[data-topic="policy"] { --p: var(--paper-policy); }
-[data-topic="security"] { --p: var(--paper-security); }
-[data-topic="hardware"] { --p: var(--paper-hardware); }
+[data-topic] { --p: var(--topic-plain); }
+[data-topic="models"] { --p: var(--topic-models); }
+[data-topic="agents"] { --p: var(--topic-agents); }
+[data-topic="tools"] { --p: var(--topic-tools); }
+[data-topic="research"] { --p: var(--topic-research); }
+[data-topic="business"] { --p: var(--topic-business); }
+[data-topic="policy"] { --p: var(--topic-policy); }
+[data-topic="security"] { --p: var(--topic-security); }
+[data-topic="hardware"] { --p: var(--topic-hardware); }
 
-/* Everything printed on paper is ink, whatever the theme around it. */
-.paper {
-  --fg: var(--ink);
-  --muted: var(--ink);
-  --rule: color-mix(in srgb, var(--ink) 30%, transparent);
-  --rule-strong: var(--ink);
-  --border-input: var(--ink);
-  --accent: var(--ink);
-  --accent-strong: var(--ink);
-  --accent-fg: #ffffff;
-  --ring: var(--ink);
-  --surface: #ffffff;
-  --surface-2: rgb(255 255 255 / 0.55);
-  background: var(--p);
-  color: var(--ink);
-  color-scheme: light;
-}
+.page { width: min(100% - 32px, 1280px); margin-inline: auto; }
+@media (min-width: 640px) { .page { width: min(100% - 64px, 1280px); } }
 
-.page { width: min(100% - 32px, 1360px); margin-inline: auto; }
-@media (min-width: 640px) { .page { width: min(100% - 48px, 1360px); } }
+/* The header stays in reach, so anything it could cover starts below it. */
+html { scroll-padding-top: 80px; }
+.bind { --ring: #a5b4fc; position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--rule); background: var(--bind); color: #ffffff; }
+.nav-link { position: relative; display: inline-flex; min-height: 44px; align-items: center; color: #cbd5e1; font-size: 16px; font-weight: 500; transition: color var(--motion-normal) var(--ease); }
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: #a5b4fc;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform var(--motion-normal) var(--ease);
+}
+.nav-link:hover,
+.nav-link[aria-current] { color: #ffffff; }
+.nav-link:hover::after,
+.nav-link[aria-current]::after { transform: none; }
+.nav-tool { border: 1px solid #64748b; border-radius: 8px; transition: background-color var(--motion-normal) var(--ease); }
+.nav-tool:hover { background: #1f2937; }
 
-/* The binding, and the perforated sheet that hangs from it. */
-.bind { --ring: var(--paper-security); background: var(--bind); color: #ffffff; border-radius: 5px 5px 0 0; }
-.hung {
-  mask: radial-gradient(circle at 9px 1px, transparent 3.6px, #000 4.1px) 0 0 / 18px 100%;
-}
-/* Two more sheets underneath. */
-.edges {
-  height: 10px;
-  border-radius: 0 0 3px 3px;
-  background: repeating-linear-gradient(var(--edge) 0 4px, var(--edge-line) 4px 5px);
-}
-.head-sheet:not(.paper) { background: var(--surface); }
-.page-head { display: grid; gap: 1.25rem 3rem; align-items: center; padding: 2.25rem 1.25rem 1.75rem; }
+.page-head { display: grid; gap: 1.25rem 3rem; align-items: end; padding-block: 2rem 1.5rem; }
 .page-head > :first-child { min-width: 0; }
-.page-head h1 { font-size: 36px; line-height: 1.06; text-wrap: balance; max-width: 22ch; }
-.page-head h1.long { font-size: 24px; line-height: 1.16; max-width: 34ch; }
-.page-head .cut { height: 120px; width: auto; }
+.page-head h1 { font-size: 30px; line-height: 1.12; text-wrap: balance; max-width: 26ch; }
+.page-head h1.long { font-size: 24px; line-height: 1.2; max-width: 38ch; }
 @media (min-width: 640px) {
-  .page-head { padding: 2.75rem 2.25rem 2.25rem; }
-  .page-head h1 { font-size: 48px; }
-  .page-head h1.long { font-size: 36px; line-height: 1.1; }
-  .page-head .cut { height: 170px; }
+  .page-head { padding-block: 3rem 2rem; }
+  .page-head h1 { font-size: 48px; line-height: 1.06; }
+  .page-head h1.long { font-size: 36px; line-height: 1.12; }
 }
-@media (min-width: 1024px) {
-  .page-head { grid-template-columns: minmax(0, 1fr) auto; }
-  .page-head h1 { font-size: 60px; line-height: 1; }
-  .page-head h1.long { font-size: 48px; line-height: 1.04; max-width: 26ch; }
-}
-/* How much is on the page, cut through its sheet. A phone has no room to spare for it. */
-.head-count { display: none; text-align: right; font-weight: 600; line-height: 1.2; }
-.head-count .cut { height: 140px; margin-bottom: 0.6rem; }
+@media (min-width: 1024px) { .page-head { grid-template-columns: minmax(0, 1fr) auto; } }
+/* How much is on the page. A phone shows it again above the list. */
+.head-count { display: none; color: var(--muted); font-size: 16px; }
+.head-count strong { color: var(--fg); font-size: 30px; font-weight: 640; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 @media (min-width: 1024px) { .head-count { display: block; } }
-/* Choices belong to the sheet they change: below a fold, not loose under the page's title. */
-.head-foot { border-top: 1.5px dashed var(--rule-strong); padding: 1rem 1.25rem 1.25rem; }
-@media (min-width: 640px) { .head-foot { padding-inline: 2.25rem; } }
-.chips { margin-inline: -1.25rem; overflow-x: auto; padding: 4px 1.25rem; scrollbar-width: none; }
+.head-foot { border-block: 1px solid var(--rule); padding-block: 0.75rem; }
+.chips { margin-inline: -1rem; overflow-x: auto; padding: 4px 1rem; scrollbar-width: none; }
 .chips ul { display: flex; gap: 0.5rem; }
 .chips li { flex-shrink: 0; }
 @media (min-width: 640px) {
@@ -1028,285 +1034,150 @@ select.field {
   .chips ul { flex-wrap: wrap; }
 }
 
+/* A date as a small calendar page (components/DateLeaf.tsx). */
+.date-leaf {
+  display: flex;
+  flex: none;
+  width: 60px;
+  height: 64px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+/* Under a phone title that already gives the date, it would only repeat it. */
+@media (max-width: 1023px) { .page-head > .date-leaf { display: none; } }
+.date-topics { display: flex; width: 100%; height: 6px; margin-bottom: 2px; }
+.date-topics span { flex: 1; background: var(--p); }
+
 .topic-tag {
   display: inline-block;
-  border-radius: 3px;
-  background: var(--p);
-  color: var(--ink);
-  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--p) var(--wash), var(--surface));
+  color: var(--p);
+  padding: 0.1rem 0.65rem;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.6;
 }
-/* On its own paper a tag needs an edge to be seen. */
-.paper .topic-tag { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.topic-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--p); }
 
-/* Pick a topic: a corner of its paper, and the whole sheet once it is chosen. */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   min-height: 44px;
   cursor: pointer;
-  border: 1.5px solid var(--border-input);
-  border-radius: 5px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
   background: var(--surface);
-  padding: 0 0.9rem;
+  padding: 0 0.95rem;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
+  transition: background-color var(--motion-normal) var(--ease), border-color var(--motion-normal) var(--ease);
 }
-.chip[data-topic]::before { content: ""; width: 14px; height: 14px; border-radius: 2px; background: var(--p); }
-.chip:hover { border-color: var(--fg); text-decoration: underline; }
-.chip:is([aria-current], [aria-pressed="true"]) { border-color: var(--fg); background: var(--accent); color: var(--accent-fg); }
-.chip[data-topic]:is([aria-current], [aria-pressed="true"]) { border-color: var(--ink); background: var(--p); color: var(--ink); }
-.chip[data-topic]:is([aria-current], [aria-pressed="true"])::before { background: var(--ink); }
+.chip[data-topic]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--p); }
+.chip:hover { border-color: var(--accent); background: var(--accent-tint); }
+.chip:is([aria-current], [aria-pressed="true"]) { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+.chip[data-topic]:is([aria-current], [aria-pressed="true"])::before { background: var(--accent-fg); }
 
-/* A ticket: a stub of its topic's paper, and the sheet that tears off below it. */
-.ticket { position: relative; display: flex; height: 100%; flex-direction: column; }
-.ticket-stub {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  border-radius: 6px 6px 0 0;
-  /* The holes it tears along. */
-  background: radial-gradient(circle at 7px 100%, var(--bg) 3.2px, transparent 3.7px) 0 100% / 14px 6px repeat-x, var(--p);
-  padding: 0.55rem 1.25rem 0.75rem;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.ticket-stub > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ticket-stub > :last-child { flex: none; font-weight: 500; }
-.ticket-stub[data-topic="plain"] { --p: var(--paper-step); }
-.ticket-sheet {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  border-radius: 0 0 6px 6px;
-  background: color-mix(in srgb, var(--p) var(--tint), var(--surface));
-  box-shadow: var(--lift);
-  padding: 1.35rem 1.25rem 1.2rem;
-  transform-origin: 100% 0;
-  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
-}
-.ticket-lead .ticket-sheet { background: var(--p); }
-@media (min-width: 640px) {
-  .ticket-stub { padding-inline: 1.5rem; }
-  .ticket-sheet { padding: 1.6rem 1.5rem 1.35rem; }
-  .story-grid .ticket-lead .ticket-sheet { padding: 2.1rem 2.25rem 1.75rem; }
-  .story-grid .ticket-lead .ticket-stub { padding-inline: 2.25rem; }
-}
-/* Pointing at a ticket starts to tear it off. */
-@media (hover: hover) {
-  .ticket:hover { z-index: 1; }
-  .ticket:hover .ticket-sheet { transform: rotate(-1.2deg); }
-  .ticket-lead:hover .ticket-sheet { transform: rotate(-0.6deg); }
-}
-
-.ticket-day { display: none; }
-@media (min-width: 1024px) { .two-rows .ticket-day { display: block; } }
-.ticket-day .cut { height: 150px; width: auto; }
-
-/* One wide story and two beside it, then rows of two and of three. */
+/* A story, and the first on a page across the full row. */
+.story { position: relative; display: flex; height: 100%; flex-direction: column; padding: 1.25rem; }
+@media (min-width: 640px) { .story { padding: 1.5rem; } }
+@media (min-width: 1024px) { .story-lead { padding: 2rem 2.25rem; } }
+/* A lead, then rows of three (two on a tablet): 1 + a multiple of 6 always fills them. */
 .story-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 @media (min-width: 640px) {
   .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .story-grid.has-lead > :first-child,
-  .story-grid.has-lead > :last-child:nth-child(even) { grid-column: span 2; }
+  .story-grid.has-lead > :first-child { grid-column: 1 / -1; }
 }
-@media (min-width: 1024px) {
-  .story-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem; }
-  .story-grid > li,
-  .story-grid.has-lead > :last-child:nth-child(even) { grid-column: span 2; }
-  .story-grid.has-lead > :first-child { grid-column: span 4; }
-  .story-grid.has-lead.two-rows > :first-child { grid-row: span 2; }
-  .story-grid.has-lead.two-rows > :is(:nth-child(5n + 4), :nth-child(5n + 5)) { grid-column: span 3; }
-  .story-grid.has-lead.one-row > :is(:nth-child(5n + 3), :nth-child(5n + 4)) { grid-column: span 3; }
-}
+@media (min-width: 1024px) { .story-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
 
-/* The first three of a ranked list, each with its number cut out. */
+/* The first three of a ranked list. */
 .podium { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-.podium .cut { height: 92px; width: auto; }
 @media (min-width: 1024px) { .podium { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
 
 /* The rest of the list. The line over each row is a bar: how it did against the first. */
-.index { overflow: hidden; border-radius: 6px; background: var(--surface); box-shadow: var(--lift); }
-.index > li { position: relative; border-top: 1px solid var(--rule); padding: 1.35rem 1.25rem; }
+.index { overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+.index > li { position: relative; padding: 1.25rem; transition: background-color var(--motion-normal) var(--ease); }
+.index > li + li { border-top: 1px solid var(--rule); }
 .index > li::before {
   content: "";
   position: absolute;
   top: -1px;
   left: 0;
   width: calc(var(--share) * 100%);
-  height: 4px;
+  height: 3px;
   background: var(--p);
-  transform-origin: 0 0;
-  animation: grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.index > li:hover { background: color-mix(in srgb, var(--p) var(--tint), var(--surface)); }
+.index > li:hover { background: var(--surface-2); }
 @media (min-width: 640px) { .index > li { padding-inline: 1.5rem; } }
-@keyframes grow { from { transform: scaleX(0); } }
 
-/* Every page of the site, at the foot of each one. */
-.explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-@media (min-width: 1024px) { .explore { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
-.explore a {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  height: 100%;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--p, var(--surface)) var(--tint), var(--surface));
-  box-shadow: var(--lift);
-  padding: 2rem 1rem 1rem;
-  transition: background-color 150ms ease;
-}
-/* The stub each page tears from. News, the calendar and the daily carry every topic. */
-.explore a::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 16px;
-  background: radial-gradient(circle at 7px 100%, var(--bg) 3.2px, transparent 3.7px) 0 100% / 14px 6px repeat-x, var(--p, var(--ink));
-}
-.explore [data-topic="all"] { --p: var(--surface); }
-.explore [data-topic="all"] a::before {
-  background:
-    radial-gradient(circle at 7px 100%, var(--bg) 3.2px, transparent 3.7px) 0 100% / 14px 6px repeat-x,
-    linear-gradient(90deg, var(--paper-models) 12.5%, var(--paper-agents) 0 25%, var(--paper-tools) 0 37.5%, var(--paper-research) 0 50%, var(--paper-business) 0 62.5%, var(--paper-policy) 0 75%, var(--paper-security) 0 87.5%, var(--paper-hardware) 0);
-}
-.explore a:hover { background: var(--accent-tint); }
-.explore [data-topic]:not([data-topic="all"]) a:hover { background: var(--p); color: var(--ink); --muted: var(--ink); }
-@media (min-width: 640px) { .explore a { padding: 2.4rem 1.5rem 1.4rem; } }
-
-/* Two orders of the same list. */
-.switch { display: flex; border-radius: 6px; background: var(--accent-tint); padding: 3px; }
-.switch a { display: inline-flex; min-height: 44px; align-items: center; border-radius: 4px; padding: 0 1.1rem; font-size: 16px; font-weight: 600; color: var(--muted); }
-.switch a:hover { text-decoration: underline; }
-.switch a[aria-current] { background: var(--surface); box-shadow: var(--lift); color: var(--fg); }
-
-/* A row of buttons where one is always on. */
-.role-tabs { display: flex; border: 1.5px solid var(--fg); border-radius: 5px; overflow: hidden; width: 100%; }
-@media (min-width: 640px) { .role-tabs { width: max-content; max-width: 100%; } }
-.role-tabs button {
-  display: flex;
+/* A row of choices where one is always on. */
+.switch { display: flex; width: 100%; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--rule); padding: 3px; }
+@media (min-width: 640px) { .switch { width: max-content; max-width: 100%; } }
+.switch > * {
+  display: inline-flex;
   flex: 1 1 0;
-  flex-direction: column;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 44px;
   cursor: pointer;
-  padding: 7px 4px;
+  border-radius: 8px;
+  padding: 0 0.5rem;
+  color: var(--muted);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
+  text-align: center;
+  transition: background-color var(--motion-normal) var(--ease), color var(--motion-normal) var(--ease);
 }
-.role-tabs button + button { border-left: 1.5px solid var(--fg); }
-.role-tabs svg { width: 13px; height: 13px; fill: currentColor; }
-.role-tabs button:hover { text-decoration: underline; }
-.role-tabs button:focus-visible { outline-offset: -6px; }
-.role-tabs button[aria-pressed="true"] { background: var(--fg); color: var(--accent-fg); }
-.role-tabs button[aria-pressed="true"]:focus-visible { outline-color: var(--accent-fg); }
-@media (min-width: 640px) {
-  .role-tabs button { flex: none; flex-direction: row; gap: 8px; padding: 0 16px; font-size: 16px; }
-  .role-tabs svg { width: 15px; height: 15px; }
-}
+@media (min-width: 640px) { .switch > * { flex: none; padding-inline: 1.1rem; font-size: 16px; } }
+@media (max-width: 360px) { .switch > * { padding-inline: 0.2rem; } }
+.switch > *:hover { color: var(--fg); }
+.switch > :is([aria-current], [aria-pressed="true"]) { background: var(--accent); color: var(--accent-fg); }
 
 /* ---------------------------------------------------------------------- */
-/* The pad: one sheet a day with its date cut through it.                  */
-/* The paper is the main story's topic, the steps inside the number are    */
-/* the day's other topics, and the last step is tomorrow's blank sheet.    */
+/* One day: its date, the story to know, then two more.                    */
 /* ---------------------------------------------------------------------- */
-.pad { position: relative; z-index: 3; }
-.sheet-stack { position: relative; }
-.sheet { container-type: inline-size; padding: 1.75rem 1rem 1.25rem; }
-.sheet-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; margin-bottom: 1.25rem; }
-.sheet-title { font-size: 24px; line-height: 1.1; }
-.sheet-day { display: grid; gap: 1.25rem; }
-.sheet-number svg { width: 100%; height: auto; overflow: visible; }
-.sheet-tale { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
-.sheet-date { display: flex; min-height: 60px; font-size: 21px; font-weight: 600; line-height: 1.2; }
-.sheet-story { font-size: 24px; line-height: 1.12; }
-.sheet-also { width: 100%; margin-top: auto; padding-top: 1rem; }
-.sheet-also li { display: flex; align-items: center; gap: 0.75rem; }
-.sheet-also li::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 30px;
-  border-radius: 2px;
-  background: var(--p);
-  box-shadow: inset 1px 3px 3px rgb(23 22 59 / 0.5);
+.sheet { container-type: inline-size; overflow: hidden; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1rem 1.25rem; }
+.sheet-date { flex: 1 1 10rem; min-width: 0; }
+.sheet-nav { display: flex; flex: 1 1 14rem; gap: 0.5rem; }
+.sheet-nav .btn { flex: 1; }
+.sheet-body { display: grid; gap: 1.75rem; border-top: 1px solid var(--rule); padding: 1.5rem 1.25rem; }
+.sheet-story { font-size: 24px; line-height: 1.16; }
+@container (min-width: 720px) {
+  .sheet-head { padding-inline: 2rem; }
+  .sheet-nav { flex: none; margin-left: auto; }
+  .sheet-body { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 3rem; padding: 2rem; }
+  .sheet-story { font-size: 30px; }
+  .sheet-more { border-left: 1px solid var(--rule); padding-left: 2rem; }
 }
-.sheet-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 1.25rem; }
-.sheet-bar .btn { flex: 1 1 40%; }
-.sheet-left { flex-basis: 100%; text-align: center; font-weight: 500; }
-.punch-hole { position: absolute; top: 0; right: 0; width: 56px; height: 56px; overflow: visible; }
-.punch-hole path { fill: var(--hole); }
-.punch-piece path { fill: var(--p); }
-.punch-piece { animation: drop 640ms cubic-bezier(0.5, 0, 0.9, 0.7) both; }
+/* What changed after a choice of day or role. */
+.swap { animation: swap 220ms var(--ease); }
+@keyframes swap { from { opacity: 0; transform: translateY(4px); } }
 
-@container (min-width: 620px) {
-  .sheet-day { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.75rem; }
-  .sheet-date { font-size: 24px; }
-  .sheet-title { font-size: 30px; }
-  .sheet-bar .btn { flex: none; }
-  .sheet-left { flex-basis: auto; margin-left: auto; }
-}
-@container (min-width: 960px) {
-  .sheet-story { font-size: 36px; line-height: 1.06; }
-  .sheet-story.long { font-size: 30px; }
-}
-@media (min-width: 640px) { .sheet { padding: 2rem 2.25rem 1.5rem; } }
-.pad-side .sheet { padding-inline: 1.25rem; }
-
-/* What is left of the year, as thick as it really is, then the next year uncut. */
-.pad-rest { height: calc(var(--left) * 5px); background: repeating-linear-gradient(var(--edge) 0 4px, var(--edge-line) 4px 5px); }
-.next-year {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-inline: 14px;
-  border-radius: 0 0 4px 4px;
-  background: repeating-linear-gradient(var(--edge) 0 2px, var(--paper-step) 2px 3px);
-  box-shadow: 0 14px 18px -10px rgb(23 22 59 / 0.35);
-  padding: 0.9rem 1rem;
-  color: var(--ink);
-}
-.next-year svg { flex: none; height: 44px; width: auto; }
-.next-year p { background: var(--edge); padding: 0.4rem 0.7rem; font-weight: 500; line-height: 1.3; }
-@media (min-width: 640px) { .next-year svg { height: 68px; } }
-
-.sheet-tear,
-.sheet-arrive { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: 100% 0; }
-.sheet-tear > *,
-.sheet-arrive > * { min-height: 100%; }
-.sheet-tear { animation: tear 820ms both; }
-.sheet-arrive { animation: tear 900ms 800ms both; }
-.sheet-lay { position: relative; z-index: 2; transform-origin: 100% 0; animation: lay 620ms cubic-bezier(0.15, 0.8, 0.3, 1) both; }
-/* Once a day is enough. The attribute is set before the first paint (lib/theme.ts). */
-:root[data-sheet-seen] .sheet-arrive { display: none; }
-
-@keyframes tear {
-  0% { transform: none; animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
-  34% { transform: rotate(-3.2deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
-  100% { transform: translate(3%, 115vh) rotate(-17deg); visibility: hidden; }
-}
-@keyframes lay { from { transform: translate(0, 110vh) rotate(-9deg); } }
-@keyframes drop {
-  15% { transform: scale(0.94); }
-  90% { transform: translate(-26px, 190px) rotate(-130deg); opacity: 1; }
-  100% { transform: translate(-28px, 210px) rotate(-150deg); opacity: 0; }
-}
+/* The last seven days, to move between them. */
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+.week > li + li { border-left: 1px solid var(--rule); }
+.week-day { display: flex; width: 100%; min-height: 60px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; line-height: 1.3; color: var(--muted); }
+.week-day strong { display: flex; align-items: center; gap: 6px; color: var(--fg); font-size: 16px; font-weight: 640; font-variant-numeric: tabular-nums; }
+button.week-day { cursor: pointer; transition: background-color var(--motion-normal) var(--ease); }
+button.week-day:hover { background: var(--surface-2); }
+.week-day[aria-pressed="true"] { background: var(--accent-tint); box-shadow: inset 0 -3px var(--accent); }
+.week-day:focus-visible { outline-offset: -4px; }
 
 /* ---------------------------------------------------------------------- */
-/* The wall planner: every day as a small cut sheet.                       */
+/* A month of days.                                                        */
 /* ---------------------------------------------------------------------- */
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-cell {
-  position: relative;
+  min-width: 0;
   display: flex;
   width: 100%;
   height: 100%;
@@ -1314,26 +1185,28 @@ select.field {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.7rem;
-  border-radius: 3px;
+  gap: 0.35rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
   text-align: left;
 }
-.cal-cell svg.flat { height: 28px; width: auto; max-width: 84%; }
-button.cal-cell { cursor: pointer; }
-button.cal-cell:hover .cal-title { text-decoration: underline; }
-.cal-cell[aria-pressed="true"] { outline: 3px solid var(--ring); outline-offset: 2px; z-index: 1; }
-.paper.cal-cell { --ring: inherit; }
-.cal-empty { box-shadow: inset 0 0 0 1.5px var(--rule-strong); color: var(--muted); }
+.cal-day { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 18px; font-weight: 640; line-height: 1; font-variant-numeric: tabular-nums; }
+button.cal-cell { cursor: pointer; transition: background-color var(--motion-normal) var(--ease), border-color var(--motion-normal) var(--ease); }
+button.cal-cell:hover { border-color: var(--accent); }
+.cal-cell[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent); }
+.cal-empty { border-style: dashed; background: transparent; color: var(--muted); }
+.cal-cell[data-today] { outline: 2px solid var(--fg); outline-offset: 1px; }
 .cal-title,
 .cal-note { display: none; }
-.cal-punch { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; fill: var(--hole); }
+.cal-read { font-size: 14px; line-height: 1; }
 
 @media (min-width: 768px) {
-  .cal-grid { gap: 7px; }
-  .cal-cell { min-height: 148px; align-items: flex-start; justify-content: space-between; padding: 12px; }
-  .cal-cell svg.flat { height: 62px; max-width: 100%; }
-  .cal-punch { top: 10px; right: 10px; width: 18px; height: 18px; }
-  .cal-note { display: block; font-size: 14px; }
+  .cal-grid { gap: 8px; }
+  .cal-cell { min-height: 136px; align-items: flex-start; justify-content: flex-start; gap: 0.6rem; padding: 12px; }
+  .cal-day { flex-direction: row; gap: 8px; font-size: 21px; }
+  .cal-read { display: none; }
+  .cal-note { display: block; margin-top: auto; font-size: 14px; color: var(--muted); }
   .cal-title {
     display: -webkit-box;
     overflow: hidden;
@@ -1341,44 +1214,12 @@ button.cal-cell:hover .cal-title { text-decoration: underline; }
     -webkit-line-clamp: 3;
     font-size: 14px;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.35;
     hyphens: auto;
     overflow-wrap: anywhere;
   }
 }
 
-/* The daily edition: a leaflet, folded into one panel a story. */
-.leaflet { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 1rem; scrollbar-color: var(--muted) transparent; }
-.leaflet > li.paper {
-  flex: 0 0 min(84%, 330px);
-  scroll-snap-align: start;
-  padding: 2.4rem 1.6rem 2.6rem;
-  background: color-mix(in srgb, var(--p) 30%, #ffffff);
-  color: var(--ink);
-  clip-path: polygon(0 0, 100% 18px, 100% calc(100% - 18px), 0 100%);
-}
-.leaflet > li.paper:nth-child(even) { background: color-mix(in srgb, var(--p) 55%, #ffffff); clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 calc(100% - 18px)); }
-
-/* The notice at the foot of every page, with tabs to tear off. */
-.tabs { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; border-top: 1.5px dashed var(--ink); }
-.tabs li + li { border-left: 3px solid var(--bg); }
-.tabs a {
-  display: flex;
-  min-height: 88px;
-  flex-direction: column;
-  justify-content: center;
-  background: var(--p);
-  padding: 0.75rem clamp(0.75rem, 2vw, 1.5rem);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.25;
-  transform-origin: 0 0;
-  transition: transform 250ms cubic-bezier(0.3, 1.4, 0.6, 1);
-}
-.tabs a:hover { transform: rotate(2deg); text-decoration: underline; }
-
 @media (prefers-reduced-motion: reduce) {
-  .sheet-arrive { display: none; }
-  .tabs a:hover,
-  .ticket:hover .ticket-sheet { transform: none; }
+  .card-hover:hover { transform: none; }
 }

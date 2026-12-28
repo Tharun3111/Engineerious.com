@@ -21,10 +21,10 @@ function describeOrder({ role, topics }: Reader): string {
 
 /**
  * The home page's stories. Everyone is sent the same top stories (`children`); a reader
- * who has chosen a role or topics gets them reordered here, in their own browser. With a
- * role the first story fills one row, not two, so one story fewer leaves no gap at the end.
+ * who has chosen a role or topics gets them reordered here, in their own browser. Neither
+ * list repeats a story already on the page (`shown`).
  */
-export function ReaderStories({ count, children }: { count: number; children: ReactNode }) {
+export function ReaderStories({ count, shown, children }: { count: number; shown: readonly number[]; children: ReactNode }) {
   const reader = useReader();
   const personal = hasPreferences(reader);
   const [feed, setFeed] = useState<ReaderFeed | "failed" | null>(null);
@@ -41,7 +41,9 @@ export function ReaderStories({ count, children }: { count: number; children: Re
     return () => request.abort();
   }, [personal, feed]);
 
-  const picks = personal && feed !== null && feed !== "failed" ? rankForReader(feed, reader, reader.role ? count - 1 : count) : [];
+  const picks = personal && feed !== null && feed !== "failed" 
+    ? rankForReader({ ...feed, entries: feed.entries.filter(({ story }) => !shown.includes(story.id)) }, reader, count)
+    : [];
   const ready = picks.length > 0;
   const status = !personal
     ? "Choose your role or topics, and stories that matter to you come first."
@@ -55,10 +57,10 @@ export function ReaderStories({ count, children }: { count: number; children: Re
 
   return (
     <section aria-labelledby="top-stories-title">
-      <h2 id="top-stories-title" className="font-display text-[30px] leading-[1.05] sm:text-[48px]">
-        {ready ? "Top stories for you" : "Top stories"}
+      <h2 id="top-stories-title" className="font-display text-[24px] leading-[1.15] sm:text-[36px]">
+        {ready ? "More stories for you" : "More top stories"}
       </h2>
-      <p className="mb-5 mt-2 flex flex-wrap items-center gap-x-3 text-[16px] text-muted sm:text-[18px]">
+      <p className="mb-5 mt-2 flex flex-wrap items-center gap-x-3 text-[16px] text-muted ">
         <span role="status">{status}</span>
         <Link href="/you" className="inline-flex min-h-11 items-center text-accent underline underline-offset-2">
           Choose topics
@@ -68,7 +70,6 @@ export function ReaderStories({ count, children }: { count: number; children: Re
         <StoryFeed
           feed={{ stories: picks.map(({ story }) => story), hasMore: false, error: null }}
           notes={reader.role ? notesFor(picks, [getRole(reader.role).audiences[0]]) : undefined}
-          featureFirst
           headingLevel="h3"
           emptyMessage=""
         />

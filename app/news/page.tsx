@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { CutNumber } from "@/components/CutNumber";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PageHead } from "@/components/PageHead";
 import { FollowTopic } from "@/components/ReaderChoices";
 import { ScrollToCurrent } from "@/components/ScrollToCurrent";
 import { StoryFeed } from "@/components/StoryFeed";
-import { cutFor } from "@/lib/day-paper";
 import { feedAlternate, feedPath } from "@/lib/feeds";
 import { getStories, type StorySort } from "@/lib/story-queries";
 import { isStoryTopic, STORY_TOPICS, storyTopicLabel, type StoryTopic } from "@/lib/story-topics";
 import { longDate } from "@/lib/time";
 
-/** One wide story, two beside it and full rows (.story-grid), or full rows of three. */
+/** A lead and full rows (.story-grid), or full rows alone. */
 const PAGE_SIZE: Record<StorySort, number> = { hot: 25, new: 24 };
 const MAX_PAGE = 20;
 
@@ -38,9 +36,10 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const { topic, sort, page } = readParams(await searchParams);
   const label = topic && storyTopicLabel(topic);
   return {
-    title: label ? `${label}: AI news` : "AI news",
-    description: "AI news grouped by story, with every source in one place.",
-    alternates: { canonical: topic ? newsHref({ topic, sort: "hot" }) : "/news", types: feedAlternate(topic ?? "news") },
+    title: `${sort === "new" ? "Newest AI news" : "AI news today"}${label ? `: ${label}` : ""}${page > 1 ? `, page ${page}` : ""}`,
+    description: `${label ? `AI news about ${label.toLowerCase()}` : "The latest AI news"}, grouped by story, with every source in one place.`,
+    // A later page holds other stories, so it answers for itself.
+    alternates: { canonical: newsHref({ topic, sort: "hot", page: sort === "hot" ? page : 1 }), types: feedAlternate(topic ?? "news") },
     // Sorted and later pages repeat the same stories in another order.
     ...(sort === "new" || page > 1 ? { robots: { index: false, follow: true } } : {}),
   };
@@ -55,13 +54,7 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
   return (
     <div className="space-y-8">
       <PageHead
-        topic={topic}
-        aside={newest && (
-          <p className="head-count">
-            <CutNumber value={Number(newest.slice(8, 10))} inside={cutFor(feed.stories.slice(0, 5)).inside} />
-            Latest story {longDate(newest.slice(0, 10))}
-          </p>
-        )}
+        aside={newest && <p className="text-[14px] text-muted lg:text-right">Latest story {longDate(newest.slice(0, 10))}</p>}
         foot={
           <ScrollToCurrent label="Topics" className="chips">
             <ul>
@@ -79,7 +72,7 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
           </ScrollToCurrent>
         }
       >
-        <h1 className="font-display">AI news</h1>
+        <h1 className="font-display">{label ? `AI news: ${label}` : "AI news"}</h1>
         <p className="mt-4 max-w-[58ch] text-pretty text-[18px] leading-7 text-muted">
           Each story appears once. Open it to see who reported it first and every source we found.
         </p>

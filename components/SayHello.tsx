@@ -1,23 +1,20 @@
 import { env } from "@/lib/env";
 import { helloLinks } from "@/lib/site";
 
-/** A notice with tabs to tear off. It appears once at least one link has been set up. */
+/** Ways to help or get in touch. It appears once at least one link has been set up. */
 export function SayHello() {
   const links = helloLinks(env);
   if (links.length === 0) return null;
   return (
-    <section aria-labelledby="hello-title" data-topic="security" className="paper overflow-clip rounded-t-[4px] [overflow-clip-margin:12px]">
-      <div className="px-5 py-7 sm:px-9">
-        <h2 id="hello-title" className="font-display text-[24px] leading-[1.1] sm:text-[36px]">Engineerious is free to read</h2>
-        <p className="mt-2 text-[16px] sm:text-[18px]">Take a tab if you want to help, or just say hello.</p>
+    <section aria-labelledby="hello-title" className="card flex flex-col gap-5 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <h2 id="hello-title" className="font-display text-[21px] leading-[1.2] sm:text-[24px]">Engineerious is free to read</h2>
+        <p className="mt-1.5 text-[16px] leading-6 text-muted">Help keep it going, or just say hello.</p>
       </div>
-      <ul className="tabs">
+      <ul className="flex flex-wrap gap-3">
         {links.map(({ label, about, href }) => (
           <li key={label}>
-            <a href={href}>
-              {label}
-              <span className="text-[14px] font-medium">{about}</span>
-            </a>
+            <a href={href} title={about} className="btn btn-secondary">{label}</a>
           </li>
         ))}
       </ul>

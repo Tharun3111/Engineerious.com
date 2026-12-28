@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  activeDates, addDays, bestBetween, buildDays, catchUp, daysBetween, fromFirstStory, isCalendarMonth, leadingBlanks, monthRange, noteFor,
+  activeDates, addDays, bestBetween, buildDays, catchUp, coverageBegan, daysBetween, freshness, fromFirstStory, isCalendarMonth, leadingBlanks, monthRange, newestPicks, noteFor,
   PICKS_PER_DAY, rankForRole, recentWeeks, shiftMonth, storiesOn,
 } from "@/lib/calendar";
 import { CALENDAR_FEEDS, calendarEvents, calendarLinks } from "@/lib/calendar-feeds";
@@ -79,6 +79,28 @@ describe("a calendar", () => {
 
   it("leaves out a story that was taken down after the days were picked", () => {
     expect(storiesOn({ ...calendar, stories: [] }, "2026-12-15", "engineer")).toEqual([]);
+  });
+
+  it("leads each day with an explained story when it has one", () => {
+    const [day] = buildDays({ from: "2027-01-01", to: "2027-01-01" }, [story(1, "2027-01-01", { weight: 90 }), story(2, "2027-01-01", { weight: 1, explained: true }), story(3, "2027-01-01", { weight: 50 })]);
+    expect(day.picks.engineer).toEqual([2, 1, 3]);
+  });
+
+  it("knows when it began, but only where the first month is on show", () => {
+    const from = (date: string, stories = [story(1, "2026-12-10")]) => coverageBegan(buildDays({ from: date, to: "2027-01-02" }, stories));
+    expect([from("2026-11-29"), from("2026-12-06"), from("2026-12-01", [])]).toEqual(["2026-12-10", null, null]);
+  });
+
+  it("says how its newest day relates to the reader's own date", () => {
+    expect(freshness("2027-01-02", "2027-01-02")).toMatch(/^Today/);
+    expect(freshness("2027-01-01", "2027-01-02")).toContain("opens with its first story");
+    expect(freshness("2027-01-03", "2027-01-02")).toContain("midnight UTC");
+  });
+
+  it("lists every role's stories on the newest day with news", () => {
+    const calendar = makeCalendar({ from: "2027-01-01", to: "2027-01-03" }, "2027-01-03", [story(1, "2027-01-01"), story(2, "2027-01-02"), story(3, "2027-01-02")]);
+    expect(newestPicks(calendar)).toEqual([3, 2]);
+    expect(newestPicks({ ...calendar, days: [] })).toEqual([]);
   });
 
   it("starts at the first week with a story", () => {

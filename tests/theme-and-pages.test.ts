@@ -2,37 +2,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { paginate } from "@/lib/content/archive-filter";
-import { markSheetSeen, SHEET_KEY, SHEET_SEEN, THEME_INIT_SCRIPT, THEME_KEY, applyTheme, parseTheme } from "@/lib/theme";
+import { applyTheme, chooseTheme, oppositeTheme, parseTheme, THEME_CHANGE, THEME_INIT_SCRIPT, THEME_KEY } from "@/lib/theme";
 
 afterEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute("data-theme");
-  document.documentElement.removeAttribute(SHEET_SEEN);
-});
-
-describe("the sheet that tears off once a day", () => {
-  const seen = () => document.documentElement.hasAttribute(SHEET_SEEN);
-
-  it("is remembered for the rest of the day", () => {
-    markSheetSeen(document.documentElement, new Date());
-    expect(seen()).toBe(true);
-    document.documentElement.removeAttribute(SHEET_SEEN);
-    new Function(THEME_INIT_SCRIPT)();
-    expect(seen()).toBe(true);
-  });
-
-  it("tears again on another day", () => {
-    localStorage.setItem(SHEET_KEY, "2020-01-01");
-    new Function(THEME_INIT_SCRIPT)();
-    expect(seen()).toBe(false);
-  });
-
-  it("still settles on this page when storage is blocked", () => {
-    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
-    markSheetSeen(document.documentElement, new Date());
-    expect(seen()).toBe(true);
-    write.mockRestore();
-  });
+  vi.unstubAllGlobals();
 });
 
 describe("theme", () => {
@@ -61,6 +36,41 @@ describe("theme", () => {
     localStorage.setItem(THEME_KEY, "<img onerror>");
     new Function(THEME_INIT_SCRIPT)();
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
+  });
+});
+
+describe("switching the theme", () => {
+  const root = document.documentElement;
+
+  it("tells the other controls on the page", () => {
+    const heard = vi.fn();
+    window.addEventListener(THEME_CHANGE, heard);
+    chooseTheme("dark");
+    window.removeEventListener(THEME_CHANGE, heard);
+    expect([root.dataset.theme, localStorage.getItem(THEME_KEY), heard.mock.calls.length]).toEqual(["dark", "dark", 1]);
+  });
+
+  it("still works on this page when storage is blocked", () => {
+    const blocked = () => { throw new Error("blocked"); };
+    const spies = [vi.spyOn(Storage.prototype, "setItem"), vi.spyOn(Storage.prototype, "removeItem")].map((spy) => spy.mockImplementation(blocked));
+    chooseTheme("dark");
+    expect(root.dataset.theme).toBe("dark");
+    chooseTheme("system");
+    expect(root.hasAttribute("data-theme")).toBe(false);
+    for (const spy of spies) spy.mockRestore();
+  });
+
+  it("goes to the opposite of what is showing, whoever chose that", () => {
+    const device = (dark: boolean) => vi.stubGlobal("matchMedia", () => ({ matches: dark }));
+    device(true);
+    expect(oppositeTheme()).toBe("light");
+    device(false);
+    expect(oppositeTheme()).toBe("dark");
+    root.dataset.theme = "dark";
+    expect(oppositeTheme()).toBe("light");
+    root.dataset.theme = "light";
+    device(true);
+    expect(oppositeTheme()).toBe("dark");
   });
 });
 

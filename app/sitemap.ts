@@ -135,18 +135,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: `${site}/`, changeFrequency: "weekly", priority: 1 },
-    {
-      url: `${site}/blog`,
-      ...(posts[0] ? { lastModified: posts[0].date } : {}),
-      changeFrequency: "weekly" as const,
-      priority: 0.9,
-    },
-    {
-      url: `${site}/archive`,
-      ...(posts[0] ? { lastModified: posts[0].date } : {}),
-      changeFrequency: "daily" as const,
-      priority: 0.6,
-    },
+    ...(posts[0]
+      ? [
+          { url: `${site}/blog`, lastModified: posts[0].date, changeFrequency: "weekly" as const, priority: 0.9 },
+          { url: `${site}/archive`, lastModified: posts[0].date, changeFrequency: "daily" as const, priority: 0.6 },
+        ]
+      : []),
     // Per-day pages are self-canonical (they show a summary + link, not the full post
     // body, so it's genuinely distinct content, not a duplicate of /blog/[slug]) — low
     // priority since it's a browse-by-date view, not competing with the primary permalink.

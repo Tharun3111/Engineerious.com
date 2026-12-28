@@ -20,7 +20,6 @@ test("a reader opens a day, shares it, and moves between days", async ({ page })
   const shared = page.url();
   await page.getByRole("button", { name: "Day after" }).click();
   await expect(days.first()).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".sheet-tear")).toHaveCount(0);
 
   await page.goto("about:blank");
   await page.goto(shared);
@@ -30,7 +29,7 @@ test("a reader opens a day, shares it, and moves between days", async ({ page })
   expect(problems).toEqual([]);
 });
 
-test("the home page opens on today's sheet, for the reader's role", async ({ page }) => {
+test("the home page opens on the newest day, for the reader's role", async ({ page }) => {
   const problems = guard(page);
   await page.goto("/");
   await expect(page.getByText("For engineers, the one to know").first()).toBeVisible();
@@ -41,17 +40,28 @@ test("the home page opens on today's sheet, for the reader's role", async ({ pag
   expect(problems).toEqual([]);
 });
 
-test("a day punched as read stays punched, and the pad tears only once a day", async ({ page }) => {
+test("a day marked as read stays marked", async ({ page }) => {
   const problems = guard(page);
   await page.goto("/");
-  // The day before tears off on arrival, then the browser remembers it was seen.
-  await expect(page.locator("html")).toHaveAttribute("data-sheet-seen", "");
-  await page.getByRole("button", { name: "Punch as read" }).click();
-  await expect(page.getByRole("button", { name: "Punched as read", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Mark day as read" }).click();
+  await expect(page.getByRole("button", { name: "Day marked as read" })).toHaveAttribute("aria-pressed", "true");
   await page.goto("/calendar");
-  await expect(page.locator("html")).toHaveAttribute("data-sheet-seen", "");
-  await expect(page.getByRole("list", { name: "Days" }).getByRole("button", { name: /punched as read$/ })).toHaveCount(1);
+  await expect(page.getByRole("list", { name: "Days" }).getByRole("button", { name: /marked as read$/ })).toHaveCount(1);
   expect(problems).toEqual([]);
+});
+
+test("today is the reader's own date, not the server's", async ({ browser }) => {
+  // Fourteen hours ahead and eleven behind: at any moment one of them is on another date than UTC.
+  for (const timezoneId of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
+    const context = await browser.newContext({ timezoneId });
+    const page = await context.newPage();
+    await page.goto("/calendar");
+    const own = await page.evaluate(() => new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }));
+    const today = page.locator("[data-today]");
+    // The last week shown can end before a reader far ahead reaches Sunday.
+    if (await today.count()) await expect.poll(async () => (await today.getAttribute("aria-label")) ?? (await today.textContent())).toContain(own);
+    await context.close();
+  }
 });
 
 test("each calendar app gets a working feed", async ({ page, request }) => {
@@ -85,13 +95,8 @@ test("the calendar fits the screen, passes axe in both themes, and keeps still w
     for (const path of ["/", "/calendar"]) {
       await page.goto(path);
       await expect(page.locator(".sheet").first()).toBeVisible();
-      for (const layer of await page.locator(".sheet-arrive").all()) await expect(layer).toBeHidden();
       expect(await page.evaluate(overflow), path).toBeLessThanOrEqual(0);
       await expectAccessible(page);
     }
   }
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  // Loose sheets fly past the edge, which must not make the page scroll sideways.
-  expect(await page.evaluate(overflow)).toBeLessThanOrEqual(0);
 });

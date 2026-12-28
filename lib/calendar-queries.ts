@@ -1,7 +1,7 @@
 import { and, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
 
 import { stories, storyExplanations } from "@/db/schema";
-import { addDays, buildDays, type CalendarData, type CalendarStory, type DateRange } from "@/lib/calendar";
+import { addDays, buildDays, coverageBegan, type CalendarData, type CalendarStory, type DateRange } from "@/lib/calendar";
 import { cachedRead } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { errorMessage } from "@/lib/error-message";
@@ -9,7 +9,7 @@ import { readExplanations } from "@/lib/explanation-queries";
 import { getRole, ROLES } from "@/lib/roles";
 import { hasCoverage, readStoriesById, STORY_CACHE_TAG } from "@/lib/story-queries";
 
-type Picked = Omit<CalendarData, "today">;
+type Picked = Omit<CalendarData, "today" | "began">;
 
 async function readCalendar({ from, to }: DateRange): Promise<Picked> {
   const rows = await getDb()
@@ -43,11 +43,11 @@ async function readCalendar({ from, to }: DateRange): Promise<Picked> {
 export async function getCalendar(range: DateRange, today: string): Promise<{ calendar: CalendarData; error: string | null }> {
   try {
     const picked = await cachedRead(["calendar", range.from, range.to], STORY_CACHE_TAG, () => readCalendar(range));
-    return { calendar: { today, ...picked }, error: null };
+    return { calendar: { today, began: coverageBegan(picked.days), ...picked }, error: null };
   } catch (error) {
     if (shouldFailOnDatabaseError()) throw error;
     const message = errorMessage(error);
     console.error("[calendar]", message);
-    return { calendar: { today, days: buildDays(range, []), stories: [] }, error: message };
+    return { calendar: { today, began: null, days: buildDays(range, []), stories: [] }, error: message };
   }
 }

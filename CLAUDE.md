@@ -6,28 +6,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Engineerious: a Next.js 16 (App Router) site that ranks AI news/model/open-source items with the
 Hacker News formula and publishes engineering writing, backed by Postgres
-(Neon in prod, node-postgres locally) via Drizzle, deployed on Vercel. The UI is a
-tear-off calendar pad: a dark binding (the header), sheets that hang from it by a perforation, and
-dates cut through the paper. Instrument Sans for everything, ink on paper, and one fixed paper colour
-per topic (`data-topic` in `app/globals.css`); `tests/palette.test.ts` holds every pair to WCAG AA.
+(Neon in prod, node-postgres locally) via Drizzle, deployed on Vercel. The UI is calm and neutral:
+white cards on a pale page, one indigo accent for actions, a dark sticky header, Instrument Sans, and a
+full dark theme. `app/globals.css` holds the tokens; `tests/palette.test.ts` holds every pair to WCAG AA.
 
 **Design rules** (`tests/design-rules.test.ts` holds the first two): public text uses only 14, 16, 18,
 21, 24, 30, 36, 48, 60 and 72px; links and buttons carry no arrows, and facts are joined with commas,
-not middle dots. Colour always means a topic: a page about no single topic hangs a white sheet
-(`PageHead`). Paper is the same in both themes, and `.paper` switches everything on it to ink. No small
-label above a heading unless it says something the heading does not. Lines stay near 80 characters
-(`max-w-[58ch]`). Tearing, laying and punching a sheet, and a bar growing once, are the only animations:
-no scroll reveals, no lifting cards. `PAPER_COLOURS` in `lib/share-card.tsx` repeats the papers for
-share pictures.
+not middle dots. Indigo means something you can act on; a topic's colour (`data-topic`) appears only in
+tags, dots and thin bars, never as the background of a card or page. No small label above a heading
+unless it says something the heading does not. Lines stay near 80 characters (`max-w-[58ch]`). Motion is
+120 to 240ms: hover, a day fading in when it changes, nothing on scroll. `TOPIC_COLOURS` in
+`lib/share-card.tsx` repeats the topic colours for share pictures.
 
-**Lists**: a story is a ticket (`StoryCard`): a stub of full-strength paper with topic and time, and a
-sheet on that paper's pale `--tint`. `.story-grid` sets the row pattern, so page sizes must fill it. Ranked
-lists are a podium, then an index (`Podium.tsx`, `.index`): the line over each row is a bar of the number
-the list is sorted by. Filters go in `PageHead`'s `foot`, a live count in its `aside`, never an empty slab.
+**Lists**: `.story-grid` sets the row pattern, so page sizes must fill it: 1 + a multiple of 6 with a
+lead, a multiple of 6 without. Ranked lists are three cards, then an index (`Podium.tsx`, `.index`): the
+line over each row is a bar of the number the list is sorted by, and a sentence beside the list says what
+that number does not prove. Filters go in `PageHead`'s `foot`. The home page shows each story once.
 
 **Brand rule**: shared surfaces carry the Engineerious name only. The author's name appears on
 `/about` and on work they personally sign or review (`AUTHOR_NAME` / `bylineFor` in `lib/site.ts`).
-The tabs at the foot of every page (`components/SayHello.tsx`) show a coffee, LinkedIn and email link
+The card at the foot of every page (`components/SayHello.tsx`) shows a coffee, LinkedIn and email link
 once each is set in the environment. LinkedIn and email go through `/linkedin` and `/email`, since
 both addresses have the name.
 
@@ -124,9 +122,9 @@ stored to go stale. `items.status = 'approved'` is not required for news stories
 and the open day lives after `#`, so neither is sent. `/calendar/feeds/<role>-<daily|weekly>.ics`
 (`lib/calendar-feeds.ts`, `lib/ics.ts`) is what calendar apps subscribe to: never rename a file or
 change how a `UID` is built, and answer 503 rather than an empty calendar when the database is down,
-or readers lose their entries. `components/DaySheet.tsx` is the tear-off
-sheet on the home page and the calendar. `cutFor` (`lib/day-paper.ts`) picks its paper from the main
-story's topic and the steps inside the number from the day's other topics.
+or readers lose their entries. `components/DaySheet.tsx` is one day, on the home page and the calendar.
+Days are filed in UTC, but "Today" is always the reader's own date (`components/useToday.ts`). An
+explained story leads its day whenever there is one.
 
 ### Models at `/models`
 
@@ -150,7 +148,7 @@ Growth shows only from our own daily star counts. `/admin` can take down a paper
 
 ### Made for you: choices never leave the browser
 
-Role, followed topics, saved stories and days punched as read live in `localStorage` (`lib/reader.ts`). `/privacy` promises
+Role, followed topics, saved stories and days marked as read live in `localStorage` (`lib/reader.ts`). `/privacy` promises
 they are never sent, so do not add them to a request, a URL or analytics. `/api/reader-feed` is one
 static file for every reader; `rankForReader` (`lib/reader-feed.ts`) orders it in the browser and on
 the server for `/for/[role]`. Roles, their topics and which notes they see are in `lib/roles.ts`.

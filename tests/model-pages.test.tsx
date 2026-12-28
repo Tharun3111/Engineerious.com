@@ -5,7 +5,7 @@ import type { ModelView } from "@/lib/models";
 import { makeModel, rating } from "@/tests/model-fixtures";
 
 const m = vi.hoisted(() => ({ list: { models: [], error: null } as { models: unknown[]; error: string | null }, stories: [] as { title: string }[] }));
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); } }));
+vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, redirect: (to: string) => { throw new Error(`REDIRECT ${to}`); } }));
 vi.mock("@/lib/model-queries", async (original) => ({
   ...(await original<typeof import("@/lib/model-queries")>()),
   getModels: () => Promise.resolve(m.list),
@@ -54,12 +54,17 @@ describe("models page", () => {
   });
 
   it("answers the question asked, and keeps the form filled in", async () => {
-    const html = await list({ task: "coding", budget: "mid", lab: "openai", open: "", retired: "1" });
+    const html = await list({ task: "coding", budget: "mid", lab: "openai", retired: "1" });
     expect(text(html)).toContain("Good places to start for coding");
     expect(text(html)).toContain("1 model ");
     for (const value of ["coding", "mid", "openai"]) expect(html).toMatch(new RegExp(`<option value="${value}" selected`));
     expect(html).toMatch(/name="retired"[^>]*checked/);
     expect(await list({ open: "1" })).toMatch(/<option value="1" selected/);
+  });
+
+  it("sends an address that spells out untouched choices to the short one", async () => {
+    await expect(list({ task: "overall", budget: "any", open: "", lab: "" })).rejects.toThrow(/^REDIRECT \/models$/);
+    await expect(list({ task: "coding", budget: "any", open: "", lab: "", retired: "1" })).rejects.toThrow("REDIRECT /models?task=coding&retired=1");
   });
 
   it("marks previews and retired models", async () => {
@@ -97,7 +102,7 @@ describe("models page", () => {
 
   it("offers search engines one address per task", async () => {
     const read = (params: Params) => listMetadata({ searchParams: Promise.resolve(params) });
-    expect(await read({})).toMatchObject({ title: "Compare AI models", alternates: { canonical: "/models" } });
+    expect(await read({})).toMatchObject({ title: "Compare AI models: ratings, prices and limits", alternates: { canonical: "/models" } });
     expect(await read({ task: "maths" })).toMatchObject({ title: "Best AI models for maths", alternates: { canonical: "/models?task=maths" } });
     expect(await read({ task: "maths" })).not.toHaveProperty("robots");
     expect(await read({ task: "maths", budget: "low" })).toMatchObject({ alternates: { canonical: "/models?task=maths" }, robots: { index: false } });

@@ -55,10 +55,10 @@ describe("papers list", () => {
     expect(html).toContain("Hugging Face Papers");
   });
 
-  it("cuts out the first three, then measures the rest against the first", async () => {
+  it("puts the first three on cards, then measures the rest against the first", async () => {
     list([explained, ...[60, 50, 45, 1].map((votes, index) => makePaper(`2612.0001${index}`, { votes, summary: index === 2 ? makeSummary() : null }))]);
     const html = await papersPage();
-    expect([...html.matchAll(/ticket-stub paper"><span>([^<]+)/g)].map(([, label]) => label)).toEqual(["Most votes", "Second", "Third"]);
+    expect([...html.matchAll(/<span class="font-semibold text-fg">([^<]+)/g)].map(([, label]) => label)).toEqual(["Most votes", "Second", "Third"]);
     expect(html).toContain('<ol start="4" data-topic="research" class="index">');
     expect([...html.matchAll(/--share:([\d.]+)/g)].map(([, share]) => Number(share))).toEqual([0.5, 1 / 90].map((share) => expect.closeTo(share, 5)));
     expect(html).toMatch(/>1<\/span><span[^>]*>vote</);
@@ -159,7 +159,7 @@ describe("open-source page", () => {
     const all = await openPage({ all: "1" });
     expect(all.match(/<li id="project-\d+" /g)).toHaveLength(31);
     expect(all).not.toContain("Show all");
-    expect(await openPage({ for: "run" })).toMatch(/1 <\/span>project</);
+    expect(await openPage({ for: "run" })).toContain("<strong>1</strong> project<");
     expect(await openPage({ for: "train" })).toContain("Nothing here today.");
     expect(await openPage({ for: "nope" })).toContain("All projects (31)");
   });

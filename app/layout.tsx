@@ -6,12 +6,13 @@ import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { Nav } from "@/components/Nav";
 import { PrivacyAnalytics } from "@/components/PrivacyAnalytics";
+import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { env } from "@/lib/env";
-import { organizationJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { organizationJsonLd, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
-const SITE_TITLE = `${SITE_NAME}: ${SITE_TAGLINE}`;
+const SITE_TITLE = `${SITE_NAME}: AI news, model comparisons and research`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
 };
 
 /** The colour of the header, so a phone's own bar carries on from it in both themes. */
-export const viewport: Viewport = { themeColor: "#17163b" };
+export const viewport: Viewport = { themeColor: "#111827" };
 
 const site = env.siteUrl.replace(/\/$/, "");
 const organization = organizationJsonLd(site);
@@ -75,7 +76,8 @@ const websiteJsonLd = {
   inLanguage: "en-US",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const writing = (await getPublishedWritingPosts()).length > 0;
   return (
     // suppressHydrationWarning: the head script may set data-theme before React
     // hydrates (docs: guides/preventing-flash-before-hydration, "Themes").
@@ -92,11 +94,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <Nav />
+        <Nav writing={writing} />
         <main id="main" className="page">
           {children}
         </main>
-        <Footer />
+        <Footer writing={writing} />
         {process.env.VERCEL === "1" ? <PrivacyAnalytics /> : null}
       </body>
     </html>

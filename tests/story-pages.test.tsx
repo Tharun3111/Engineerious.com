@@ -122,9 +122,11 @@ describe("news page", () => {
 
   it("indexes topic pages but not reordered or later ones", async () => {
     const meta = (params: Record<string, string>) => newsMetadata({ searchParams: Promise.resolve(params) });
-    expect(await meta({})).toMatchObject({ title: "AI news", alternates: { canonical: "/news" } });
+    expect(await meta({})).toMatchObject({ title: "AI news today", alternates: { canonical: "/news" } });
     expect((await meta({})).robots).toBeUndefined();
-    expect(await meta({ topic: "agents" })).toMatchObject({ title: "Agents: AI news", alternates: { canonical: "/news?topic=agents" } });
+    expect(await meta({ topic: "agents" })).toMatchObject({ title: "AI news today: Agents", alternates: { canonical: "/news?topic=agents" } });
+    expect(await meta({ page: "2" })).toMatchObject({ title: "AI news today, page 2", alternates: { canonical: "/news?page=2" } });
+    expect(await meta({ topic: "agents", sort: "new", page: "2" })).toMatchObject({ title: "Newest AI news: Agents, page 2", alternates: { canonical: "/news?topic=agents" } });
     for (const params of [{ sort: "new" }, { page: "2" }] as Record<string, string>[]) expect((await meta(params)).robots).toEqual({ index: false, follow: true });
   });
 });

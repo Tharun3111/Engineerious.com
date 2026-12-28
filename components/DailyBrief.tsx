@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { CutNumber } from "@/components/CutNumber";
+import { DateLeaf } from "@/components/DateLeaf";
 import { DailyBack } from "@/components/DailyEdition";
 import { DailyQuickSheet } from "@/components/DailyQuickSheet";
 import { PageHead } from "@/components/PageHead";
@@ -120,7 +120,7 @@ export function DailyBrief({ brief, shareUrl, back = false }: { brief: Published
 
   return (
     <article className="lg:col-span-2">
-      <PageHead aside={<CutNumber value={Number(brief.date.slice(-2))} inside={["step"]} />}>
+      <PageHead aside={<DateLeaf date={brief.date} topics={[]} />}>
         {back && <DailyBack />}
         <p className="flex flex-wrap items-center gap-3 text-[16px] font-medium">
           Reviewed Daily Brief <span className="pill pill-accent">Human approved</span>

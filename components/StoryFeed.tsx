@@ -32,10 +32,8 @@ export function StoryFeed({
       </div>
     );
   }
-  // Notes make every ticket tall, so beside them the first story takes one row, not two.
-  const layout = featureFirst ? `story-grid has-lead ${notes ? "one-row" : "two-rows"}` : "story-grid";
   return (
-    <ol data-feed-state="ok" data-feed-count={feed.stories.length} className={layout}>
+    <ol data-feed-state="ok" data-feed-count={feed.stories.length} className={featureFirst ? "story-grid has-lead" : "story-grid"}>
       {feed.stories.map((story, index) => (
         <li key={story.id}>
           <StoryCard story={story} notes={notes?.[story.id]} lead={featureFirst && index === 0} headingLevel={headingLevel} />

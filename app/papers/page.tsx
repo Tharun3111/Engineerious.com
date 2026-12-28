@@ -19,7 +19,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const plain = papersHref(readPaperQuery(await searchParams)) === "/papers";
   return {
-    title: "Popular AI papers",
+    title: "Popular AI papers, explained",
     description: "The AI research papers people are voting for this week, with links to each paper and its code.",
     alternates: { canonical: "/papers", types: feedAlternate("papers") },
     // Filters repeat the same papers.
@@ -42,8 +42,7 @@ export default async function PapersPage({ searchParams }: Props) {
   return (
     <div className="space-y-10">
       <PageHead
-        topic="research"
-        aside={<HeadCount value={shown.length} label={shown.length === 1 ? "paper" : "papers"} inside={["plain"]} />}
+        aside={<HeadCount value={shown.length} label={shown.length === 1 ? "paper" : "papers"} />}
         foot={
           <ScrollToCurrent label="Filter papers" className="chips">
             <ul>

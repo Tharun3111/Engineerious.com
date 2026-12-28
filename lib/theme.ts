@@ -10,30 +10,14 @@ export function parseTheme(value: unknown): Theme {
   return value === "light" || value === "dark" ? value : "system";
 }
 
-/** The UTC day on which the home page last tore yesterday's sheet off. Once a day is enough. */
-export const SHEET_KEY = "engineerious-sheet";
-export const SHEET_SEEN = "data-sheet-seen";
-
 /**
  * Runs in <head> before first paint (app/layout.tsx). Plain ES5, no imports:
  * it is serialised as a string. Mirrors parseTheme — only the two explicit
  * values are honoured, anything else (or blocked storage) means system.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage,r=document.documentElement,t=s.getItem(${JSON.stringify(
+export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
   THEME_KEY,
-)});if(t==="light"||t==="dark")r.setAttribute("data-theme",t);if(s.getItem(${JSON.stringify(
-  SHEET_KEY,
-)})===new Date().toISOString().slice(0,10))r.setAttribute(${JSON.stringify(SHEET_SEEN)},"")}catch(e){}})()`;
-
-/** Remembers that today's sheet has been uncovered, for this page and for later visits today. */
-export function markSheetSeen(root: HTMLElement, now: Date) {
-  root.setAttribute(SHEET_SEEN, "");
-  try {
-    localStorage.setItem(SHEET_KEY, now.toISOString().slice(0, 10));
-  } catch {
-    // Storage blocked: the sheet tears again on the next visit.
-  }
-}
+)});if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
 
 export function applyTheme(theme: Theme, root: HTMLElement, storage: Pick<Storage, "setItem" | "removeItem">) {
   if (theme === "system") {
@@ -43,4 +27,26 @@ export function applyTheme(theme: Theme, root: HTMLElement, storage: Pick<Storag
     root.setAttribute("data-theme", theme);
     storage.setItem(THEME_KEY, theme);
   }
+}
+
+/** Tells every appearance control on the page that the theme changed. */
+export const THEME_CHANGE = "engineerious-theme-change";
+
+/** Changes this page and, where storage allows, later ones. */
+export function chooseTheme(theme: Theme) {
+  try {
+    applyTheme(theme, document.documentElement, localStorage);
+  } catch {
+    // Storage blocked: still switch this page.
+    if (theme === "system") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", theme);
+  }
+  window.dispatchEvent(new Event(THEME_CHANGE));
+}
+
+/** Light when the page is dark now, whoever decided that, and dark when it is light. */
+export function oppositeTheme(): Theme {
+  const chosen = document.documentElement.getAttribute("data-theme");
+  const dark = chosen ? chosen === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return dark ? "light" : "dark";
 }

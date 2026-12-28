@@ -8,7 +8,9 @@ import { RoleTabs } from "@/components/RoleTabs";
 import { TopicTags } from "@/components/TopicTags";
 import { useCalendarRole } from "@/components/useCalendarRole";
 import { useReader } from "@/components/useReader";
+import { useToday } from "@/components/useToday";
 import { activeDates, leadingBlanks, storiesOn, type CalendarData } from "@/lib/calendar";
+import { topicsOf } from "@/lib/day-topics";
 import { STORY_TOPICS } from "@/lib/story-topics";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -35,8 +37,9 @@ export function NewsCalendar({ calendar }: { calendar: CalendarData }) {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash.slice(1), () => "");
   const dates = activeDates(calendar, role);
   const date = dates.includes(hash) ? hash : dates[dates.length - 1];
-  const { days, today } = calendar;
-  const leading = new Set(dates.map((day) => storiesOn(calendar, day, role)[0].topics[0]));
+  const { days, began } = calendar;
+  const today = useToday(calendar.today);
+  const shown = new Set(dates.flatMap((day) => topicsOf(storiesOn(calendar, day, role))));
 
   return (
     <div>
@@ -56,9 +59,10 @@ export function NewsCalendar({ calendar }: { calendar: CalendarData }) {
                   <DayCell
                     date={day.date}
                     today={today}
+                    began={began}
                     stories={storiesOn(calendar, day.date, role)}
                     open={day.date === date}
-                    punch={punched.find((punch) => punch.date === day.date)?.role}
+                    read={punched.some((punch) => punch.date === day.date)}
                     onOpen={openFromWall}
                   />
                 </li>
@@ -66,14 +70,12 @@ export function NewsCalendar({ calendar }: { calendar: CalendarData }) {
             })}
           </ol>
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px] text-muted">
-            <span>The paper shows the day&rsquo;s main topic:</span>
-            <TopicTags topics={STORY_TOPICS.map(({ slug }) => slug).filter((slug) => leading.has(slug))} />
+            <span>The dots show what each day&rsquo;s news is about:</span>
+            <TopicTags topics={STORY_TOPICS.map(({ slug }) => slug).filter((slug) => shown.has(slug))} />
           </div>
         </div>
-        <div className="pad pad-side lg:sticky lg:top-4">
-          <div aria-hidden="true" className="bind h-4" />
-          <DaySheet id={SHEET} sheet={{ date, stories: storiesOn(calendar, date, role), role }} dates={dates} onChange={openDay} headingLevel="h2" />
-          <div aria-hidden="true" className="edges" />
+        <div className="lg:sticky lg:top-24">
+          <DaySheet id={SHEET} sheet={{ date, stories: storiesOn(calendar, date, role), role }} dates={dates} today={today} onChange={openDay} headingLevel="h2" />
         </div>
       </div>
     </div>

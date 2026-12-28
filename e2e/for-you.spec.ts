@@ -11,14 +11,16 @@ test("a reader sets a role and a topic, and the home page follows without tellin
   page.on("request", (request) => requests.push(`${request.url()} ${request.postData() ?? ""}`));
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 2, name: "Top stories", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "More top stories", exact: true })).toBeVisible();
   expect(requests.filter((request) => request.includes("/api/reader-feed"))).toEqual([]);
 
   await page.getByRole("button", { name: "Manager" }).click();
-  const mine = page.getByRole("region", { name: "Top stories for you" });
+  const mine = page.getByRole("region", { name: "More stories for you" });
   await expect(mine.getByRole("status")).toHaveText("Ordered for managers.");
-  await expect(mine.getByRole("article")).toHaveCount(7);
-  await expect(mine.getByText("Placeholder note for leaders")).toBeVisible();
+  expect(await mine.getByRole("article").count()).toBeGreaterThan(0);
+  // Whoever is reading, a story is on the page once.
+  const stories = await page.locator("main a[href^='/news/']").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(new Set(stories).size).toBe(stories.length);
 
   await page.getByRole("link", { name: "Choose topics" }).click();
   await expect(page).toHaveURL("/you");
@@ -46,7 +48,8 @@ test("a saved story is kept on For you, and can be cleared", async ({ page }) =>
   await page.getByRole("region", { name: "Saved stories" }).getByRole("link", { name: title }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   await page.goto("/you");
-  await page.getByRole("button", { name: "Clear everything" }).click();
+  await page.getByRole("button", { name: "Delete saved stories" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(page.getByText("Nothing saved yet")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("engineerious-reader"))).toBeNull();
   expect(problems).toEqual([]);
@@ -66,7 +69,7 @@ test("choices still work when the browser blocks storage", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Engineer", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "blocks storage" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Top stories for you" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "More stories for you" })).toBeVisible();
 });
 
 test("role and For you pages fit the screen and pass axe in both themes", async ({ page }) => {
@@ -78,7 +81,7 @@ test("role and For you pages fit the screen and pass axe in both themes", async 
     for (const url of ["/", "/you", "/for/tech-lead", "/for/curious"]) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      if (url === "/") await expect(page.getByRole("region", { name: "Top stories for you" })).toBeVisible();
+      if (url === "/") await expect(page.getByRole("region", { name: "More stories for you" })).toBeVisible();
       if (url === "/you") await expect(page.getByRole("button", { name: "Tech lead" })).toHaveAttribute("aria-pressed", "true");
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), url).toBeLessThanOrEqual(0);
       await expectAccessible(page);

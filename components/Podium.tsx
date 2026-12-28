@@ -1,16 +1,8 @@
 import type { ReactNode } from "react";
 
-import { CutNumber } from "@/components/CutNumber";
-import type { Paper } from "@/lib/day-paper";
-
-/**
- * One of the first three in a ranked list. The first is printed on its topic's paper and
- * the others on a tint of it. The list around them sets the topic.
- */
-export function PodiumCard({ topic, first, label, note, number, unit, id, children }: {
-  topic: Paper;
-  first: boolean;
-  /** Why it is here, on the stub. */
+/** One of the first three in a ranked list. */
+export function PodiumCard({ label, note, number, unit, id, children }: {
+  /** Why it is here. */
   label: string;
   note?: string | null;
   number: number;
@@ -20,19 +12,16 @@ export function PodiumCard({ topic, first, label, note, number, unit, id, childr
   children: ReactNode;
 }) {
   return (
-    <li id={id} data-topic={topic} className={`scroll-mt-6 ${first ? "ticket ticket-lead" : "ticket"}`}>
-      <p className="ticket-stub paper">
-        <span>{label}</span>
+    <li id={id} className="card card-hover story">
+      <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[14px] text-muted">
+        <span className="font-semibold text-fg">{label}</span>
         {note && <span>{note}</span>}
       </p>
-      <div className={first ? "ticket-sheet paper" : "ticket-sheet"}>
-        <p className="mb-5 flex flex-wrap items-end gap-x-3 gap-y-1 text-[14px] font-medium leading-5">
-          <CutNumber value={number} inside={["plain"]} />
-          <span className="sr-only">{number}</span>
-          {unit}
-        </p>
-        {children}
-      </div>
+      <p className="mb-3 mt-4 flex flex-wrap items-baseline gap-x-2 text-[14px] text-muted">
+        <span className="font-display text-[36px] leading-none text-fg tabular-nums">{number}</span>
+        {unit}
+      </p>
+      {children}
     </li>
   );
 }

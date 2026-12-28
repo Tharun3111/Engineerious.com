@@ -3,16 +3,16 @@ import Link from "next/link";
 
 import { AiSignalList } from "@/components/AiSignalList";
 import { readingTime } from "@/components/DailyEdition";
-import { EditionLeaflet } from "@/components/EditionLeaflet";
+import { EditionPreview } from "@/components/EditionPreview";
 import { HeroCalendar } from "@/components/HeroCalendar";
-import { FourJobs } from "@/components/FourJobs";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PageHead } from "@/components/PageHead";
 import { PostList } from "@/components/PostList";
 import { ScopeBlock } from "@/components/ScopeBlock";
 import { ReaderStories } from "@/components/ReaderStories";
+import { Shortlists } from "@/components/Shortlists";
 import { StoryFeed } from "@/components/StoryFeed";
-import { addDays } from "@/lib/calendar";
+import { addDays, newestPicks } from "@/lib/calendar";
 import { getCalendar } from "@/lib/calendar-queries";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { featuredPosts } from "@/lib/content/related";
@@ -22,24 +22,32 @@ import {
 } from "@/lib/curated-ai-queries";
 import { deriveDailyQuickSheet } from "@/lib/daily-brief";
 import { describeIssue, getLatestIssue, type IssueResult } from "@/lib/daily-issues";
+import type { EditionStory } from "@/lib/explanation-queries";
+import { getModels } from "@/lib/model-queries";
+import { getPapers } from "@/lib/paper-queries";
 import { getPillar } from "@/lib/pillars";
-import { SITE_TAGLINE } from "@/lib/site";
+import { getRepos } from "@/lib/repo-queries";
+import { SITE_DESCRIPTION, SITE_TAGLINE } from "@/lib/site";
 import { getStories } from "@/lib/story-queries";
 import { isoDate } from "@/lib/time";
 
 export const revalidate = 300;
 
-/** One wide, two beside it, a row of two and a row of three (.story-grid). */
-const HOME_STORIES = 8;
-const HERO_DAYS = 7;
+/** Full rows of three or two (.story-grid). */
+const HOME_STORIES = 6;
+/** Enough to fill those rows once the stories higher up the page are left out. */
+const TOP_STORIES = 24;
+const DAILY_STORIES = 3;
+/** A week, and a day more for readers whose own date is behind the server's. */
+const HERO_DAYS = 8;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const DAILY_HEADING = "font-display max-w-[24ch] text-balance text-[30px] leading-[1.05] sm:text-[48px]";
+const DAILY_HEADING = "font-display text-balance text-[24px] leading-[1.15] sm:text-[36px]";
 
-export function DailyHomeModule({ result: { issue, error } }: { result: IssueResult }) {
+export function DailyHomeModule({ result: { issue, error }, preview }: { result: IssueResult; /** Stories from the edition that the page has not shown yet. */ preview: readonly EditionStory[] }) {
   if (!issue) {
     return (
       <div data-feed-state={error ? "unavailable" : "empty"}>
@@ -64,13 +72,13 @@ export function DailyHomeModule({ result: { issue, error } }: { result: IssueRes
                 {describeIssue(issue).title}
               </Link>
             </h2>
-            <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted sm:text-[18px]">
-              {readingTime(issue.edition)}.{explained && " Written by AI from the linked reports. No person checked it first."}
+            <p className="mt-3 max-w-[58ch] text-[16px] leading-7 text-muted">
+              {readingTime(issue.edition)}.{explained && " Written by AI from publishers' headlines and short excerpts. No person checked it first."}
             </p>
           </div>
           <Link href={`/daily/${issue.date}`} className="btn btn-secondary">Read this edition</Link>
         </div>
-        <EditionLeaflet edition={issue.edition} />
+        {preview.length > 0 && <EditionPreview stories={preview} />}
       </article>
     );
   }
@@ -148,14 +156,24 @@ export function AiHomeModule({ result }: { result: CuratedAiQueryResult }) {
 }
 
 export default async function HomePage() {
-  const today = isoDate(new Date());
-  const [posts, latestDaily, curatedAi, topStories, { calendar }] = await Promise.all([
+  const now = new Date();
+  const today = isoDate(now);
+  const [posts, latestDaily, curatedAi, topStories, { calendar }, { models }, { papers }, { repos }] = await Promise.all([
     getPublishedWritingPosts(),
     getLatestIssue(),
     getCuratedAiSignals({ limit: 3 }),
-    getStories({ limit: HOME_STORIES, keepLastGood: true }),
+    getStories({ limit: TOP_STORIES, keepLastGood: true }),
     getCalendar({ from: addDays(today, 1 - HERO_DAYS), to: today }, today),
+    getModels({ keepLastGood: true }),
+    getPapers({ keepLastGood: true }),
+    getRepos({ keepLastGood: true }),
   ]);
+  // Each story appears once: under the calendar, in the daily brief, or in the list between them.
+  const onCalendar = newestPicks(calendar);
+  const edition = latestDaily.issue?.kind === "automatic" ? latestDaily.issue.edition.stories : [];
+  const preview = edition.filter(({ story }) => !onCalendar.includes(story.id)).slice(0, DAILY_STORIES);
+  const shown = [...onCalendar, ...preview.map(({ story }) => story.id)];
+  const more = topStories.stories.filter(({ id }) => !shown.includes(id)).slice(0, HOME_STORIES);
   // An editorial pick leads when there is one; otherwise the newest entry does.
   const picks = featuredPosts(posts);
   const latest = picks[0] ?? posts[0];
@@ -164,40 +182,47 @@ export default async function HomePage() {
   const latestPillar = latest ? getPillar(latest.pillar) : undefined;
 
   return (
-    <div className="space-y-16 sm:space-y-24">
-      {calendar.stories.length > 0 ? (
-        <>
-          <div><HeroCalendar calendar={calendar} title={SITE_TAGLINE} /></div>
-          <FourJobs calendar={calendar} />
-        </>
-      ) : (
+    <div className="space-y-14 sm:space-y-20">
+      <div>
         <PageHead>
           <h1 className="font-display">{SITE_TAGLINE}</h1>
-          <p className="mt-5 max-w-[44ch] text-[18px] leading-7">One story a day that people in your job should know. Miss a week, and catch up in five minutes.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/calendar" className="btn btn-primary">Open the calendar</Link>
-            <Link href="/news" className="btn btn-secondary">See all AI news</Link>
+          <p className="mt-4 max-w-[58ch] text-pretty text-[18px] leading-7 text-muted">{SITE_DESCRIPTION}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/daily" className="btn btn-primary">Read the latest AI brief</Link>
+            <Link href="/you" className="btn btn-secondary">Personalise my feed</Link>
           </div>
         </PageHead>
+        {calendar.stories.length > 0 && <HeroCalendar calendar={calendar} />}
+      </div>
+
+      {(more.length > 0 || topStories.stories.length === 0) && (
+        <ReaderStories count={HOME_STORIES} shown={shown}>
+          <StoryFeed
+            feed={{ ...topStories, stories: more }}
+            headingLevel="h3"
+            emptyMessage="No stories yet. New ones appear here after the next news update."
+          />
+        </ReaderStories>
       )}
 
-      <ReaderStories count={HOME_STORIES}>
-        <StoryFeed
-          feed={topStories}
-          featureFirst
-          headingLevel="h3"
-          emptyMessage="No stories yet. New ones appear here after the next news update."
-        />
-      </ReaderStories>
-
       <section aria-labelledby="daily-home-title">
-        <DailyHomeModule result={latestDaily} />
+        <DailyHomeModule result={latestDaily} preview={preview} />
+      </section>
+
+      <Shortlists models={models} papers={papers} repos={repos} now={now} />
+
+      <section aria-labelledby="calendar-home-title" className="flex flex-col gap-5 border-y border-rule py-8 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 id="calendar-home-title" className="font-display text-[21px] leading-[1.2] sm:text-[24px]">Get your AI briefing alongside your meetings</h2>
+          <p className="mt-1.5 max-w-[58ch] text-[16px] leading-6 text-muted">Add the story of the day for your role to Google Calendar, Outlook or Apple Calendar. Free, with no account here.</p>
+        </div>
+        <Link href="/calendar#subscribe" className="btn btn-secondary shrink-0 self-start">Add to my calendar</Link>
       </section>
 
       {latest && (
         <section aria-labelledby="latest-writing-title">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="latest-writing-title" className="font-display text-[30px] leading-[1.05] sm:text-[48px]">Latest writing</h2>
+            <h2 id="latest-writing-title" className="font-display text-[24px] leading-[1.15] sm:text-[36px]">Latest writing</h2>
             <Link href="/blog" className="btn btn-secondary">All writing</Link>
           </div>
           <article className="card mt-6 grid gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.75fr)] lg:gap-12">

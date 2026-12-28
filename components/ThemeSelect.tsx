@@ -2,16 +2,14 @@
 
 import { useSyncExternalStore } from "react";
 
-import { THEME_KEY, applyTheme, parseTheme, type Theme } from "@/lib/theme";
-
-const CHANGE = "engineerious-theme-change";
+import { chooseTheme, parseTheme, THEME_CHANGE, THEME_KEY, type Theme } from "@/lib/theme";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);
-  window.addEventListener(CHANGE, onChange);
+  window.addEventListener(THEME_CHANGE, onChange);
   return () => {
     window.removeEventListener("storage", onChange);
-    window.removeEventListener(CHANGE, onChange);
+    window.removeEventListener(THEME_CHANGE, onChange);
   };
 }
 
@@ -33,17 +31,7 @@ export function ThemeSelect() {
       <select
         className="min-h-11 rounded-[5px] border border-border-input bg-surface px-2 text-fg"
         value={theme}
-        onChange={(event) => {
-          try {
-            applyTheme(parseTheme(event.target.value), document.documentElement, localStorage);
-          } catch {
-            // Storage blocked: still switch this page.
-            const next = parseTheme(event.target.value);
-            if (next === "system") document.documentElement.removeAttribute("data-theme");
-            else document.documentElement.setAttribute("data-theme", next);
-          }
-          window.dispatchEvent(new Event(CHANGE));
-        }}
+        onChange={(event) => chooseTheme(parseTheme(event.target.value))}
       >
         <option value="system">System</option>
         <option value="light">Light</option>

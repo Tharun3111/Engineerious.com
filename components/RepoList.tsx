@@ -31,7 +31,7 @@ function Name({ repo, className }: { repo: RepoView; className: string }) {
 
 const madeWith = (repo: RepoView) => [repo.language, repo.license].filter(Boolean).join(", ");
 
-/** The three rising fastest, with their place cut out, then the rest as an index. */
+/** The three rising fastest, then the rest as an index. */
 export function RepoList({ repos, podium, now }: { repos: RepoView[]; podium: number; now: Date }) {
   const most = momentum(repos[0], now);
   const rest = repos.slice(podium);
@@ -39,8 +39,8 @@ export function RepoList({ repos, podium, now }: { repos: RepoView[]; podium: nu
     <>
       <ol className="podium">
         {repos.slice(0, podium).map((repo, index) => (
-          <PodiumCard key={repo.id} id={`project-${repo.id}`} topic="tools" first={index === 0} label={repoCategoryLabel(repo.category)} note={madeWith(repo)} number={index + 1}>
-            <Name repo={repo} className="font-display text-[24px] leading-[1.15] sm:text-[30px]" />
+          <PodiumCard key={repo.id} id={`project-${repo.id}`} label={repoCategoryLabel(repo.category)} note={madeWith(repo)} number={index + 1}>
+            <Name repo={repo} className="font-display text-[21px] leading-[1.2] sm:text-[24px]" />
             <p className="mb-5 mt-3 line-clamp-4 break-words text-[16px] leading-6">{repo.description}</p>
             <div className="mt-auto"><Stars repo={repo} /></div>
           </PodiumCard>

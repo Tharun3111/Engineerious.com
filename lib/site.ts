@@ -4,9 +4,9 @@
  * About page and on work that person signed (see bylineFor).
  */
 export const SITE_NAME = "Engineerious";
-export const SITE_TAGLINE = "AI, explained for the work you do";
+export const SITE_TAGLINE = "Understand AI before it changes your work";
 export const SITE_DESCRIPTION =
-  "Follow what is changing in AI, read the original sources, and see why it matters to you.";
+  "Follow the latest AI news, compare models, discover research, and see what matters for your job.";
 export const AUTHOR_NAME = "Tharun Chowdary Malepati";
 
 export type Byline = { type: "Person" | "Organization"; name: string };

@@ -7,9 +7,9 @@ test("visitor-first public shell has a usable identity, primary navigation, and 
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Engineerious home" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI, explained for the work you do");
-  await expect(page.getByRole("heading", { name: "Every day cuts its own number" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open the calendar", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Understand AI before it changes your work");
+  await expect(page.getByRole("link", { name: "Read the latest AI brief" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Personalise my feed" })).toBeVisible();
 
   await page.goto("/about");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tharun Chowdary Malepati");
@@ -56,6 +56,25 @@ test("no page scrolls sideways at 320px", async ({ page }) => {
   }
 });
 
+test("the header stays in reach, and switches between light and dark", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/about");
+  await page.mouse.wheel(0, 1200);
+  await expect(page.getByRole("link", { name: "Engineerious home" }).first()).toBeInViewport();
+  await page.getByRole("button", { name: "Switch between light and dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("combobox", { name: "Appearance" })).toHaveValue("dark");
+});
+
+test("Writing is offered only when there is something to read", async ({ request }) => {
+  const blog = await (await request.get("/blog")).text();
+  const empty = /<meta[^>]+name="robots"[^>]+noindex/i.test(blog);
+  expect((await (await request.get("/")).text()).includes('href="/blog"')).toBe(!empty);
+  expect((await (await request.get("/sitemap.xml")).text()).includes("/blog<")).toBe(!empty);
+});
+
 test("the 320px shell uses an accessible menu without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
@@ -80,7 +99,7 @@ test("the 320px shell uses an accessible menu without horizontal overflow", asyn
   await menuButton.click();
   const mobileMenu = page.locator("#mobile-primary-menu");
   await expect(mobileMenu).toBeVisible();
-  for (const label of ["News", "Calendar", "Daily", "Models", "Writing", "For you", "Subscribe"]) {
+  for (const label of ["News", "Daily brief", "Calendar", "Models", "Papers", "Open source", "For you", "Subscribe"]) {
     await expect(mobileMenu.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 
