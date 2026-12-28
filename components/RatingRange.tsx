@@ -24,9 +24,9 @@ export function RatingRange({ rating, scale }: { rating: Rating | null; scale: S
           {rating.lower}–{rating.upper}
         </span>
       </span>
-      <span aria-hidden="true" className="relative mt-2 block h-2 rounded-full bg-surface-2">
+      <span aria-hidden="true" data-topic="models" className="relative mt-2 block h-2 rounded-full bg-surface-2">
         <span
-          className="absolute inset-y-0 min-w-1.5 rounded-full bg-accent"
+          className="absolute inset-y-0 min-w-1.5 rounded-full bg-[color-mix(in_srgb,var(--p),var(--ink)_22%)]"
           style={{ left: `${Math.min(at(rating.lower), 98)}%`, width: `${at(rating.upper) - at(rating.lower)}%` }}
         />
       </span>

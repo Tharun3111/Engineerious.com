@@ -11,7 +11,8 @@ export type Budget = (typeof BUDGETS)[number]["slug"];
 
 export type ModelQuery = { task: Task; budget: Budget; open: boolean; lab: string | null; retired: boolean; all: boolean };
 export type Ranked = { model: ModelView; rating: Rating | null; cost: number | null; /** Its error range overlaps the leader's. */ tied: boolean };
-export type Pick = { title: string; reason: string; entry: Ranked };
+export type Rated = Ranked & { rating: Rating };
+export type Pick = { title: string; reason: string; entry: Rated };
 export type SearchValues = Record<string, string | string[] | undefined>;
 
 export const DEFAULT_QUERY: ModelQuery = { task: "overall", budget: "any", open: false, lab: null, retired: false, all: false };
@@ -56,20 +57,23 @@ export function rankModels(all: ModelView[], query: ModelQuery): Ranked[] {
   return ranked.map((entry) => ({ ...entry, tied: Boolean(leader && entry.rating && entry.rating.upper >= leader.lower) }));
 }
 
+const isRated = (entry: Ranked | undefined): entry is Rated => Boolean(entry?.rating);
+
 /** Up to three suggestions: the best rated, the cheapest that voters rate about as highly, and an open one. */
 export function pickModels(ranked: Ranked[]): Pick[] {
   const [top] = ranked;
-  if (!top?.rating) return [];
+  if (!isRated(top)) return [];
   const picks: Pick[] = [{ title: "Highest rated", reason: "People voting on answers side by side rate it highest.", entry: top }];
 
-  const cheapest = ranked
-    .filter((entry): entry is Ranked & { cost: number } => entry.tied && entry.cost !== null)
-    .reduce<(Ranked & { cost: number }) | null>((best, entry) => (best && best.cost <= entry.cost ? best : entry), null);
+  const rated = ranked.filter(isRated);
+  const cheapest = rated
+    .filter((entry): entry is Rated & { cost: number } => entry.tied && entry.cost !== null)
+    .reduce<(Rated & { cost: number }) | null>((best, entry) => (best && best.cost <= entry.cost ? best : entry), null);
   if (cheapest && cheapest !== top && (top.cost === null || cheapest.cost < top.cost)) {
     picks.push({ title: "Same league, lower price", reason: "Its rating is too close to the highest to call, and it costs less.", entry: cheapest });
   }
 
-  const open = ranked.find((entry) => entry.model.openWeights && entry.rating);
+  const open = rated.find((entry) => entry.model.openWeights);
   if (open && !picks.some(({ entry }) => entry === open)) {
     picks.push({ title: "Best open model", reason: "You can download it and run it on your own machines.", entry: open });
   }

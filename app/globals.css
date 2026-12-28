@@ -4,12 +4,12 @@
 :root {
   /* The wall, the boards pinned on it, and one ink. Every text pair passes WCAG AA in
    * both themes (tests/palette.test.ts). */
-  --bg: #e4e7ee;
+  --bg: #f3f4f9;
   --surface: #ffffff;
-  --surface-2: #f0f2f7;
+  --surface-2: #eceef6;
   --fg: #17163b;
   --muted: #4b4c6e;
-  --rule: #cfd4e1;
+  --rule: #dde0eb;
   --rule-strong: #a9afc4;
   /* Form-control boundary: an input's edge needs 3:1 (WCAG 1.4.11). */
   --border-input: #6f7391;
@@ -17,7 +17,7 @@
   /* Links and buttons are ink. Colour on this site always means a topic. */
   --accent: #17163b;
   --accent-strong: #17163b;
-  --accent-tint: #dce1ee;
+  --accent-tint: #e2e5f1;
   --accent-fg: #ffffff;
 
   /* The header is the binding that every page hangs from. */
@@ -38,16 +38,19 @@
   /* Papers: one colour for each topic, the same on every page and in both themes, always
    * printed in ink. Plain is a story without a topic, step is the grey inside a plain cut. */
   --ink: #17163b;
-  --paper-models: #7da2ff;
-  --paper-agents: #ff94bd;
-  --paper-tools: #35c9a5;
-  --paper-research: #ff8b3d;
-  --paper-business: #9ccc3c;
-  --paper-policy: #fb6a61;
+  --paper-models: #8fb4ff;
+  --paper-agents: #ffa3c7;
+  --paper-tools: #5fd6b0;
+  --paper-research: #ffa25f;
+  --paper-business: #b9db62;
+  --paper-policy: #ff8a7e;
   --paper-security: #ffd036;
-  --paper-hardware: #c6a6f7;
+  --paper-hardware: #cdb2ff;
   --paper-plain: #ffffff;
   --paper-step: #c3c9d8;
+  /* How much of a paper is left in its pale tint, which lists are printed on. */
+  --tint: 20%;
+  --lift: 0 1px 2px rgb(23 22 59 / 0.07), 0 10px 24px -16px rgb(23 22 59 / 0.3);
 
   /* One reading width for the whole site, in rem so it does not change with the font. */
   --measure: 40rem;
@@ -77,6 +80,7 @@
   --positive: #72d6a2;
   --positive-tint: #12392a;
   --negative: #ffa293;
+  --tint: 14%;
   color-scheme: dark;
 }
 
@@ -102,6 +106,7 @@
     --positive: #72d6a2;
     --positive-tint: #12392a;
     --negative: #ffa293;
+    --tint: 14%;
     color-scheme: dark;
   }
 }
@@ -187,10 +192,12 @@
 
 .card {
   background: var(--surface);
-  border-radius: 4px;
+  border-radius: 6px;
+  box-shadow: var(--lift);
 }
 
-.card-hover:hover { box-shadow: 0 0 0 1.5px var(--fg); }
+.card-hover { transition: background-color 150ms ease; }
+.card-hover:hover { background: var(--accent-tint); }
 
 /* A link that only names hover:text-accent shows it with a line, since the accent is ink. */
 [class*="hover:text-accent"]:hover { text-decoration-line: underline; }
@@ -217,6 +224,11 @@
 
 .btn:active {
   transform: translateY(1px);
+}
+
+/* A long label wraps on the narrowest phones instead of pushing the page sideways. */
+@media (max-width: 400px) {
+  .btn { white-space: normal; text-align: center; }
 }
 
 .btn-primary {
@@ -266,6 +278,17 @@
   font-size: 16px;
   outline: none;
   transition: border-color 150ms ease;
+}
+
+/* The browser's own arrow is a different size in each browser. */
+select.field {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--fg) 50%), linear-gradient(-45deg, transparent 50%, var(--fg) 50%);
+  background-position: right 20px center, right 14px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
 }
 
 .field:focus {
@@ -952,6 +975,8 @@
   --accent-strong: var(--ink);
   --accent-fg: #ffffff;
   --ring: var(--ink);
+  --surface: #ffffff;
+  --surface-2: rgb(255 255 255 / 0.55);
   background: var(--p);
   color: var(--ink);
   color-scheme: light;
@@ -971,23 +996,37 @@
   border-radius: 0 0 3px 3px;
   background: repeating-linear-gradient(var(--edge) 0 4px, var(--edge-line) 4px 5px);
 }
-.page-head { display: grid; gap: 1.5rem 3rem; align-items: end; padding: 2.25rem 1.25rem 1.75rem; }
+.head-sheet:not(.paper) { background: var(--surface); }
+.page-head { display: grid; gap: 1.25rem 3rem; align-items: center; padding: 2.25rem 1.25rem 1.75rem; }
 .page-head > :first-child { min-width: 0; }
-.page-head:not(.paper) { background: var(--surface); }
 .page-head h1 { font-size: 36px; line-height: 1.06; text-wrap: balance; max-width: 22ch; }
 .page-head h1.long { font-size: 24px; line-height: 1.16; max-width: 34ch; }
+.page-head .cut { height: 120px; width: auto; }
 @media (min-width: 640px) {
   .page-head { padding: 2.75rem 2.25rem 2.25rem; }
   .page-head h1 { font-size: 48px; }
   .page-head h1.long { font-size: 36px; line-height: 1.1; }
+  .page-head .cut { height: 170px; }
 }
 @media (min-width: 1024px) {
   .page-head { grid-template-columns: minmax(0, 1fr) auto; }
   .page-head h1 { font-size: 60px; line-height: 1; }
   .page-head h1.long { font-size: 48px; line-height: 1.04; max-width: 26ch; }
 }
-.page-head .cut { height: 120px; width: auto; }
-@media (min-width: 640px) { .page-head .cut { height: 180px; } }
+/* How much is on the page, cut through its sheet. A phone has no room to spare for it. */
+.head-count { display: none; text-align: right; font-weight: 600; line-height: 1.2; }
+.head-count .cut { height: 140px; margin-bottom: 0.6rem; }
+@media (min-width: 1024px) { .head-count { display: block; } }
+/* Choices belong to the sheet they change: below a fold, not loose under the page's title. */
+.head-foot { border-top: 1.5px dashed var(--rule-strong); padding: 1rem 1.25rem 1.25rem; }
+@media (min-width: 640px) { .head-foot { padding-inline: 2.25rem; } }
+.chips { margin-inline: -1.25rem; overflow-x: auto; padding: 4px 1.25rem; scrollbar-width: none; }
+.chips ul { display: flex; gap: 0.5rem; }
+.chips li { flex-shrink: 0; }
+@media (min-width: 640px) {
+  .chips { margin-inline: 0; overflow: visible; padding-inline: 0; }
+  .chips ul { flex-wrap: wrap; }
+}
 
 .topic-tag {
   display: inline-block;
@@ -1023,22 +1062,129 @@
 .chip[data-topic]:is([aria-current], [aria-pressed="true"]) { border-color: var(--ink); background: var(--p); color: var(--ink); }
 .chip[data-topic]:is([aria-current], [aria-pressed="true"])::before { background: var(--ink); }
 
-/* A story in a list: the day it broke, cut from its topic's paper. */
-.story { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 1rem; align-content: start; }
-.day-chip {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 58px;
-  border-radius: 3px;
+/* A ticket: a stub of its topic's paper, and the sheet that tears off below it. */
+.ticket { position: relative; display: flex; height: 100%; flex-direction: column; }
+.ticket-stub {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: 6px 6px 0 0;
+  /* The holes it tears along. */
+  background: radial-gradient(circle at 7px 100%, var(--bg) 3.2px, transparent 3.7px) 0 100% / 14px 6px repeat-x, var(--p);
+  padding: 0.55rem 1.25rem 0.75rem;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ticket-stub > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket-stub > :last-child { flex: none; font-weight: 500; }
+.ticket-stub[data-topic="plain"] { --p: var(--paper-step); }
+.ticket-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  border-radius: 0 0 6px 6px;
+  background: color-mix(in srgb, var(--p) var(--tint), var(--surface));
+  box-shadow: var(--lift);
+  padding: 1.35rem 1.25rem 1.2rem;
+  transform-origin: 100% 0;
+  transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.ticket-lead .ticket-sheet { background: var(--p); }
+@media (min-width: 640px) {
+  .ticket-stub { padding-inline: 1.5rem; }
+  .ticket-sheet { padding: 1.6rem 1.5rem 1.35rem; }
+  .story-grid .ticket-lead .ticket-sheet { padding: 2.1rem 2.25rem 1.75rem; }
+  .story-grid .ticket-lead .ticket-stub { padding-inline: 2.25rem; }
+}
+/* Pointing at a ticket starts to tear it off. */
+@media (hover: hover) {
+  .ticket:hover { z-index: 1; }
+  .ticket:hover .ticket-sheet { transform: rotate(-1.2deg); }
+  .ticket-lead:hover .ticket-sheet { transform: rotate(-0.6deg); }
+}
+
+.ticket-day { display: none; }
+@media (min-width: 1024px) { .two-rows .ticket-day { display: block; } }
+.ticket-day .cut { height: 150px; width: auto; }
+
+/* One wide story and two beside it, then rows of two and of three. */
+.story-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+@media (min-width: 640px) {
+  .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .story-grid.has-lead > :first-child,
+  .story-grid.has-lead > :last-child:nth-child(even) { grid-column: span 2; }
+}
+@media (min-width: 1024px) {
+  .story-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem; }
+  .story-grid > li,
+  .story-grid.has-lead > :last-child:nth-child(even) { grid-column: span 2; }
+  .story-grid.has-lead > :first-child { grid-column: span 4; }
+  .story-grid.has-lead.two-rows > :first-child { grid-row: span 2; }
+  .story-grid.has-lead.two-rows > :is(:nth-child(5n + 4), :nth-child(5n + 5)) { grid-column: span 3; }
+  .story-grid.has-lead.one-row > :is(:nth-child(5n + 3), :nth-child(5n + 4)) { grid-column: span 3; }
+}
+
+/* The first three of a ranked list, each with its number cut out. */
+.podium { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.podium .cut { height: 92px; width: auto; }
+@media (min-width: 1024px) { .podium { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+
+/* The rest of the list. The line over each row is a bar: how it did against the first. */
+.index { overflow: hidden; border-radius: 6px; background: var(--surface); box-shadow: var(--lift); }
+.index > li { position: relative; border-top: 1px solid var(--rule); padding: 1.35rem 1.25rem; }
+.index > li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: calc(var(--share) * 100%);
+  height: 4px;
   background: var(--p);
+  transform-origin: 0 0;
+  animation: grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.day-chip svg { height: 38px; width: auto; }
-/* The first story on a page is a whole sheet, with more underneath. */
-.story-lead {
-  border-radius: 3px;
-  box-shadow: 0 5px 0 -1px var(--edge), 0 6px 0 -1px var(--edge-line), 0 11px 0 -2px var(--edge), 0 12px 0 -2px var(--edge-line);
+.index > li:hover { background: color-mix(in srgb, var(--p) var(--tint), var(--surface)); }
+@media (min-width: 640px) { .index > li { padding-inline: 1.5rem; } }
+@keyframes grow { from { transform: scaleX(0); } }
+
+/* Every page of the site, at the foot of each one. */
+.explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (min-width: 1024px) { .explore { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+.explore a {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--p, var(--surface)) var(--tint), var(--surface));
+  box-shadow: var(--lift);
+  padding: 2rem 1rem 1rem;
+  transition: background-color 150ms ease;
 }
+/* The stub each page tears from. News, the calendar and the daily carry every topic. */
+.explore a::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  background: radial-gradient(circle at 7px 100%, var(--bg) 3.2px, transparent 3.7px) 0 100% / 14px 6px repeat-x, var(--p, var(--ink));
+}
+.explore [data-topic="all"] { --p: var(--surface); }
+.explore [data-topic="all"] a::before {
+  background:
+    radial-gradient(circle at 7px 100%, var(--bg) 3.2px, transparent 3.7px) 0 100% / 14px 6px repeat-x,
+    linear-gradient(90deg, var(--paper-models) 12.5%, var(--paper-agents) 0 25%, var(--paper-tools) 0 37.5%, var(--paper-research) 0 50%, var(--paper-business) 0 62.5%, var(--paper-policy) 0 75%, var(--paper-security) 0 87.5%, var(--paper-hardware) 0);
+}
+.explore a:hover { background: var(--accent-tint); }
+.explore [data-topic]:not([data-topic="all"]) a:hover { background: var(--p); color: var(--ink); --muted: var(--ink); }
+@media (min-width: 640px) { .explore a { padding: 2.4rem 1.5rem 1.4rem; } }
+
+/* Two orders of the same list. */
+.switch { display: flex; border-radius: 6px; background: var(--accent-tint); padding: 3px; }
+.switch a { display: inline-flex; min-height: 44px; align-items: center; border-radius: 4px; padding: 0 1.1rem; font-size: 16px; font-weight: 600; color: var(--muted); }
+.switch a:hover { text-decoration: underline; }
+.switch a[aria-current] { background: var(--surface); box-shadow: var(--lift); color: var(--fg); }
 
 /* A row of buttons where one is always on. */
 .role-tabs { display: flex; border: 1.5px solid var(--fg); border-radius: 5px; overflow: hidden; width: 100%; }
@@ -1203,15 +1349,15 @@ button.cal-cell:hover .cal-title { text-decoration: underline; }
 
 /* The daily edition: a leaflet, folded into one panel a story. */
 .leaflet { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 0 1rem; scrollbar-color: var(--muted) transparent; }
-.leaflet > li {
+.leaflet > li.paper {
   flex: 0 0 min(84%, 330px);
   scroll-snap-align: start;
   padding: 2.4rem 1.6rem 2.6rem;
-  background: #ffffff;
+  background: color-mix(in srgb, var(--p) 30%, #ffffff);
   color: var(--ink);
   clip-path: polygon(0 0, 100% 18px, 100% calc(100% - 18px), 0 100%);
 }
-.leaflet > li:nth-child(even) { background: #d5d9e6; clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 calc(100% - 18px)); }
+.leaflet > li.paper:nth-child(even) { background: color-mix(in srgb, var(--p) 55%, #ffffff); clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 calc(100% - 18px)); }
 
 /* The notice at the foot of every page, with tabs to tear off. */
 .tabs { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; border-top: 1.5px dashed var(--ink); }
@@ -1233,5 +1379,6 @@ button.cal-cell:hover .cal-title { text-decoration: underline; }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet-arrive { display: none; }
-  .tabs a:hover { transform: none; }
+  .tabs a:hover,
+  .ticket:hover .ticket-sheet { transform: none; }
 }

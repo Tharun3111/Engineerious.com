@@ -44,14 +44,24 @@ afterEach(() => {
 describe("papers list", () => {
   it("shows votes, a plain summary with its label, and code", async () => {
     list([explained, makePaper("2612.00002", { votes: 1, authors: [] })]);
+    expect(await papersPage()).not.toContain('class="index"');
     const html = await papersPage();
     expect(html).toContain('data-feed-state="ok"');
     expect(html.indexOf("2612.00001")).toBeLessThan(html.indexOf("2612.00002"));
     expect(html).toContain(makeSummary().inShort);
     expect(html).toContain("AI-generated");
-    expect(html).toContain(">vote<");
+    expect(html).toMatch(/>1<\/span>vote</);
     expect(html).toContain('href="https://github.com/acme/fold"');
     expect(html).toContain("Hugging Face Papers");
+  });
+
+  it("cuts out the first three, then measures the rest against the first", async () => {
+    list([explained, ...[60, 50, 45, 1].map((votes, index) => makePaper(`2612.0001${index}`, { votes, summary: index === 2 ? makeSummary() : null }))]);
+    const html = await papersPage();
+    expect([...html.matchAll(/ticket-stub paper"><span>([^<]+)/g)].map(([, label]) => label)).toEqual(["Most votes", "Second", "Third"]);
+    expect(html).toContain('<ol start="4" data-topic="research" class="index">');
+    expect([...html.matchAll(/--share:([\d.]+)/g)].map(([, share]) => Number(share))).toEqual([0.5, 1 / 90].map((share) => expect.closeTo(share, 5)));
+    expect(html).toMatch(/>1<\/span><span[^>]*>vote</);
   });
 
   it("does not mention AI when nothing here was written by it", async () => {
@@ -144,11 +154,12 @@ describe("open-source page", () => {
     const filtered = await openPage({ for: "agents" });
     expect(filtered).toContain("Build agents (30)");
     expect(filtered).toContain('href="/open-source?for=agents&amp;all=1"');
-    expect(filtered.match(/<li id="project-\d+" class="card/g)).toHaveLength(24);
+    expect(filtered.match(/<li id="project-\d+" /g)).toHaveLength(23);
     expect(await openPage()).toContain('href="/open-source?all=1"');
     const all = await openPage({ all: "1" });
-    expect(all.match(/<li id="project-\d+" class="card/g)).toHaveLength(31);
+    expect(all.match(/<li id="project-\d+" /g)).toHaveLength(31);
     expect(all).not.toContain("Show all");
+    expect(await openPage({ for: "run" })).toMatch(/1 <\/span>project</);
     expect(await openPage({ for: "train" })).toContain("Nothing here today.");
     expect(await openPage({ for: "nope" })).toContain("All projects (31)");
   });

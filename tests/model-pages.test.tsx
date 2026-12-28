@@ -42,8 +42,9 @@ describe("models page", () => {
   it("suggests, lists and credits", async () => {
     const html = await list();
     expect(html).toContain('data-feed-state="ok"');
-    expect(text(html)).toContain("Highest rated Top 9 OpenAI");
-    expect(text(html)).toContain("Best open model Rival 2 Meta");
+    expect(text(html)).toContain("Highest rated OpenAI");
+    expect(text(html)).toMatch(/Highest rated OpenAI 1500 Rating, likely \d+ to \d+ Top 9/);
+    expect(text(html)).toContain("Best open model Meta");
     expect(text(html)).toContain("3 models");
     expect(text(html)).toContain("Not rated");
     expect(text(html)).toContain("published December 23, 2026");

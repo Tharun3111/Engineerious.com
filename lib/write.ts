@@ -199,7 +199,7 @@ export function renderDigestEmail(input: {
     .join("");
 
   return `<!DOCTYPE html>
-<html><body style="margin:0;padding:0;background:#e4e7ee;font-family:-apple-system,Helvetica,Arial,sans-serif;">
+<html><body style="margin:0;padding:0;background:#f3f4f9;font-family:-apple-system,Helvetica,Arial,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" style="max-width:600px;background:#ffffff;border-radius:8px;overflow:hidden;">
   <tr><td style="padding:28px 28px 8px;">

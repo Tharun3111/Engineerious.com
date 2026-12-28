@@ -190,7 +190,7 @@ export function renderNewsletterEmail(input: {
 
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#e4e7ee;font-family:Arial,Helvetica,sans-serif;">
+<body style="margin:0;padding:0;background:#f3f4f9;font-family:Arial,Helvetica,sans-serif;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 14px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border:1px solid #cfd4e1;">
 <tr><td style="padding:28px 30px 22px;border-top:5px solid #17163b;">

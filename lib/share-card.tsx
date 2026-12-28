@@ -7,8 +7,8 @@ export const SHARE_CARD_SIZE = { width: 1200, height: 630 };
 
 /** The papers in `app/globals.css`. A picture cannot read the stylesheet, so a test compares the two. */
 export const PAPER_COLOURS: Record<Paper, string> = {
-  models: "#7da2ff", agents: "#ff94bd", tools: "#35c9a5", research: "#ff8b3d", business: "#9ccc3c",
-  policy: "#fb6a61", security: "#ffd036", hardware: "#c6a6f7", plain: "#ffffff", step: "#c3c9d8",
+  models: "#8fb4ff", agents: "#ffa3c7", tools: "#5fd6b0", research: "#ffa25f", business: "#b9db62",
+  policy: "#ff8a7e", security: "#ffd036", hardware: "#cdb2ff", plain: "#ffffff", step: "#c3c9d8",
 };
 export const CARD_INK = "#17163b";
 const HOLES = 40;

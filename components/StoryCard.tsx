@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { DayChip } from "@/components/DayChip";
+import { CutNumber } from "@/components/CutNumber";
 import { AiLabel } from "@/components/Explanation";
 import { cutFor } from "@/lib/day-paper";
 import type { StoryNote } from "@/lib/reader-feed";
@@ -29,19 +29,19 @@ export function StoryCard({
   story: StoryView;
   /** Written by AI. They replace the excerpt, which covers the same ground. */
   notes?: readonly StoryNote[];
-  /** The first story on a page: a whole sheet of its topic's paper, and always shows its excerpt. */
+  /** The first story on a page: printed on its topic's paper, not on a tint of it. */
   lead?: boolean;
   headingLevel?: "h2" | "h3";
 }) {
   const topics = story.topics.flatMap((slug) => storyTopicLabel(slug) ?? []).join(", ");
-  const several = story.coverage.length > 1;
+  const { paper, inside } = cutFor([story]);
   const body = (
     <>
       <Heading
         className={
           lead
-            ? "font-display max-w-[22ch] text-pretty text-[30px] leading-[1.04] sm:text-[48px] lg:text-[60px] lg:leading-[1]"
-            : "font-display text-pretty text-[21px] leading-[1.18]"
+            ? "font-display max-w-[24ch] text-pretty text-[30px] leading-[1.04] sm:text-[48px]"
+            : "font-display text-pretty text-[21px] leading-[1.2] [overflow-wrap:anywhere]"
         }
       >
         {/* The whole entry is the target; the link's own text stays its name. */}
@@ -61,22 +61,23 @@ export function StoryCard({
           {story.excerpt}
         </p>
       )}
-      <p className={`text-[14px] leading-5 text-muted ${lead ? "mt-auto pt-6 font-medium" : "mt-2.5"}`}>
-        {topics && <span className="font-semibold text-fg">{topics}. </span>}
-        {several && `${story.coverage.length} reports: `}
-        {coverageLine(story)}, <time dateTime={story.firstPublishedAt}>{timeAgo(story.firstPublishedAt)}</time>
-      </p>
+      <div className="mt-auto flex items-end justify-between gap-6 pt-5">
+        <p className="min-w-0 text-[14px] leading-5 text-muted">
+          {story.coverage.length > 1 && `${story.coverage.length} reports: `}
+          {coverageLine(story)}
+        </p>
+        {/* The day it broke, where a wide sheet has the room (.ticket-day). */}
+        {lead && <span className="ticket-day"><CutNumber value={Number(story.firstPublishedAt.slice(8, 10))} inside={inside} /></span>}
+      </div>
     </>
   );
-  if (lead) {
-    return (
-      <article data-topic={cutFor([story]).paper} className="paper story-lead relative flex h-full flex-col p-6 sm:p-9">{body}</article>
-    );
-  }
   return (
-    <article className="story relative">
-      <DayChip date={story.firstPublishedAt} topics={story.topics} />
-      <div className="min-w-0">{body}</div>
+    <article data-topic={paper} className={lead ? "ticket ticket-lead" : "ticket"}>
+      <p data-topic={paper} className="ticket-stub paper">
+        <span>{topics || "AI news"}</span>
+        <time dateTime={story.firstPublishedAt}>{timeAgo(story.firstPublishedAt)}</time>
+      </p>
+      <div className={lead ? "ticket-sheet paper" : "ticket-sheet"}>{body}</div>
     </article>
   );
 }

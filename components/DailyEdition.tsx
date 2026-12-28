@@ -108,14 +108,14 @@ export function DailyEdition({ edition, shareUrl, back = false }: { edition: Edi
         </PageHead>
       </div>
       <article data-feed-state="ok" className="min-w-0">
-        <ol className="divide-y divide-rule-strong">
+        <ol className="mt-8 space-y-5">
           {edition.stories.map((entry) => (
-            <li key={entry.story.id} className="py-9">
+            <li key={entry.story.id} className="card p-6 sm:p-9">
               <EditionEntry {...entry} />
             </li>
           ))}
         </ol>
-        <section aria-labelledby="share-edition-title" className="card p-6">
+        <section aria-labelledby="share-edition-title" className="card mt-5 p-6">
           <h2 id="share-edition-title" className="text-[16px] font-semibold">Share this edition</h2>
           <ShareActions title={title} text={description} url={shareUrl} />
         </section>

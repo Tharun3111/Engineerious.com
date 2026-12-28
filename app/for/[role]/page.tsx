@@ -57,7 +57,7 @@ export default async function RolePage({ params }: Props) {
       </PageHead>
 
       <section aria-labelledby="role-stories">
-        <h2 id="role-stories" className="font-display text-[21px]">Top stories</h2>
+        <h2 id="role-stories" className="font-display text-[24px] sm:text-[30px]">Top stories</h2>
         {Object.keys(notes).length > 0 && (
           <p className="mt-2 max-w-[58ch] text-[14px] leading-6 text-muted">
             Notes marked AI-generated were written by AI from the reports on each story. No person checked them first.{" "}
@@ -76,7 +76,7 @@ export default async function RolePage({ params }: Props) {
       </section>
 
       <section aria-labelledby="role-next">
-        <h2 id="role-next" className="font-display text-[21px]">Also useful for {readers}</h2>
+        <h2 id="role-next" className="font-display text-[24px] sm:text-[30px]">Also useful for {readers}</h2>
         <ul className="mt-5 grid gap-4 sm:grid-cols-3">
           {next.map(({ href, label, about }) => (
             <li key={href} className="card card-hover relative p-5">

@@ -32,18 +32,15 @@ export function StoryFeed({
       </div>
     );
   }
-  // Notes make every entry tall, so beside them the first story takes one row, not two.
-  const leadSpan = notes ? "sm:col-span-2" : "sm:col-span-2 lg:row-span-2";
+  // Notes make every ticket tall, so beside them the first story takes one row, not two.
+  const layout = featureFirst ? `story-grid has-lead ${notes ? "one-row" : "two-rows"}` : "story-grid";
   return (
-    <ol data-feed-state="ok" data-feed-count={feed.stories.length} className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-      {feed.stories.map((story, index) => {
-        const lead = featureFirst && index === 0;
-        return (
-          <li key={story.id} className={lead ? leadSpan : undefined}>
-            <StoryCard story={story} notes={notes?.[story.id]} lead={lead} headingLevel={headingLevel} />
-          </li>
-        );
-      })}
+    <ol data-feed-state="ok" data-feed-count={feed.stories.length} className={layout}>
+      {feed.stories.map((story, index) => (
+        <li key={story.id}>
+          <StoryCard story={story} notes={notes?.[story.id]} lead={featureFirst && index === 0} headingLevel={headingLevel} />
+        </li>
+      ))}
     </ol>
   );
 }

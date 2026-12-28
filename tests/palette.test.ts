@@ -49,6 +49,18 @@ describe.each(PAPERS)("%s paper", (paper) => {
   it("is the same in both themes, since a topic keeps its colour", () => expect(dark[`paper-${paper}`]).toBe(light[`paper-${paper}`]));
 });
 
+/** Lists are printed on a pale tint: a share of the paper mixed into the surface (color-mix in srgb). */
+describe.each([["light", light, block(":root {")], ["dark", dark, block(':root[data-theme="dark"] {')], ["system dark", system, block(':root:not([data-theme="light"]) {')]] as const)("%s tints", (_, color, source) => {
+  const share = Number(/--tint: (\d+)%/.exec(source)![1]) / 100;
+  const tint = (paper: string) => {
+    const [over, under] = [channels(light[`paper-${paper}`]), channels(color.surface)];
+    return `#${over.map((value, at) => Math.round(value * share + under[at] * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
+  };
+  it.each(PAPERS)("text can be read on a tint of %s", (paper) => {
+    for (const text of ["fg", "muted"]) expect(contrast(color[text], tint(paper)), text).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 it("draws share pictures in the site's own colours", () => {
   for (const [paper, colour] of Object.entries(PAPER_COLOURS)) expect(colour, paper).toBe(light[`paper-${paper}`]);
   expect(CARD_INK).toBe(light.ink);

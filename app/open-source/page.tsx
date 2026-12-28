@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { NewsletterCTA } from "@/components/NewsletterCTA";
-import { PageHead } from "@/components/PageHead";
+import { HeadCount, PageHead } from "@/components/PageHead";
+import { RepoList } from "@/components/RepoList";
+import { ScrollToCurrent } from "@/components/ScrollToCurrent";
 import { getRepos } from "@/lib/repo-queries";
-import { isRepoCategory, rankRepos, REPO_CATEGORIES, REPO_RULES, repoCategoryLabel, starGain, type RepoView } from "@/lib/repos";
+import { isRepoCategory, rankRepos, REPO_CATEGORIES, REPO_RULES, repoCategoryLabel } from "@/lib/repos";
 import { longDate } from "@/lib/time";
 
-const FIRST_ROWS = 24;
-const count = new Intl.NumberFormat("en-US");
+const FIRST_ROWS = 23;
+const PODIUM = 3;
 
 type Props = { searchParams: Promise<{ for?: string | string[]; all?: string | string[] }> };
 
@@ -26,17 +28,11 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   };
 }
 
-function Growth({ repo }: { repo: RepoView }) {
-  const gain = starGain(repo.starHistory);
-  if (!gain) return <> since {longDate(repo.createdAt.slice(0, 10))}</>;
-  if (gain.stars === 0) return <>, no change in {gain.days} days</>;
-  return <>, {gain.stars < 0 ? "−" : "+"}{count.format(Math.abs(gain.stars))} in {gain.days} days</>;
-}
-
 export default async function OpenSourcePage({ searchParams }: Props) {
   const { category, all } = await readParams(searchParams);
   const { repos, checkedAt, error } = await getRepos();
-  const ranked = rankRepos(repos, category, new Date());
+  const now = new Date();
+  const ranked = rankRepos(repos, category, now);
   const shown = all ? ranked : ranked.slice(0, FIRST_ROWS);
   // Fullest first, with the leftovers at the end.
   const used = REPO_CATEGORIES.map(({ slug, label }) => ({ slug, label, size: slug === "other" ? 0 : repos.filter((repo) => repo.category === slug).length }))
@@ -50,21 +46,23 @@ export default async function OpenSourcePage({ searchParams }: Props) {
 
   return (
     <div className="space-y-10">
-      <PageHead topic="tools">
+      <PageHead
+        topic="tools"
+        aside={<HeadCount value={ranked.length} label={ranked.length === 1 ? "project" : "projects"} inside={["plain"]} />}
+        foot={used.length > 1 && (
+          <ScrollToCurrent label="Filter projects" className="chips">
+            <ul>{[chip(null, "All"), ...used.map(({ slug, label }) => chip(slug, label))]}</ul>
+          </ScrollToCurrent>
+        )}
+      >
         <h1 className="font-display">Open-source AI on the rise</h1>
-        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
+        <p className="mt-4 max-w-[58ch] text-pretty text-[18px] leading-7 text-muted">
           Projects gaining attention fast for their size. Pick what you want to do, then open the code.
         </p>
       </PageHead>
 
-      {used.length > 1 && (
-        <nav aria-label="Filter projects">
-          <ul className="flex flex-wrap gap-2">{[chip(null, "All"), ...used.map(({ slug, label }) => chip(slug, label))]}</ul>
-        </nav>
-      )}
-
       <section aria-labelledby="projects-title" data-feed-state={error ? "error" : repos.length === 0 ? "empty" : "ok"}>
-        <h2 id="projects-title" className="font-display mb-5 text-[21px]">
+        <h2 id="projects-title" className="font-display mb-5 text-[24px] sm:text-[30px]">
           {category ? repoCategoryLabel(category) : "All projects"}{ranked.length > 0 && ` (${ranked.length})`}
         </h2>
         {error ? (
@@ -74,26 +72,7 @@ export default async function OpenSourcePage({ searchParams }: Props) {
         ) : ranked.length === 0 ? (
           <p className="card p-6 text-muted">Nothing here today. <Link href="/open-source" className="text-accent underline">See all projects</Link>.</p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((repo) => {
-              const [owner, project] = repo.name.split("/");
-              return (
-                <li key={repo.id} id={`project-${repo.id}`} className="card card-hover scroll-mt-6 target:border-accent relative flex min-w-0 flex-col p-5">
-                  <h3 className="break-words text-[18px] font-semibold leading-snug">
-                    <a href={repo.url} target="_blank" rel="noopener noreferrer nofollow" className="after:absolute after:inset-0 after:content-['']">
-                      {project}
-                    </a>
-                  </h3>
-                  <p className="break-words text-[14px] text-muted">by {owner}</p>
-                  <p className="mb-5 mt-3 line-clamp-4 break-words text-[16px] leading-6">{repo.description}</p>
-                  <p className="mt-auto text-[14px] leading-6">
-                    <span className="font-semibold">{count.format(repo.stars)}</span> stars<Growth repo={repo} />
-                  </p>
-                  <p className="text-[14px] leading-6 text-muted">{[repo.language, repo.license].filter(Boolean).join(", ")}</p>
-                </li>
-              );
-            })}
-          </ul>
+          <RepoList repos={shown} podium={PODIUM} now={now} />
         )}
         {shown.length < ranked.length && (
           <Link href={`/open-source?${category ? `for=${category}&` : ""}all=1`} className="btn btn-secondary mt-5">Show all {ranked.length} projects</Link>
@@ -105,7 +84,7 @@ export default async function OpenSourcePage({ searchParams }: Props) {
         <p>
           Software picks them each day from GitHub. A project needs at least {REPO_RULES.minStars} stars, a recognised licence, a change in the
           last {REPO_RULES.maxQuietDays} days, and to be at least {REPO_RULES.minAgeDays} days old. We leave out hacking, trading and adult projects.
-          The order is new stars a week compared with the project&rsquo;s size.
+          The order is new stars a week compared with the project&rsquo;s size, which is also what the bars show.
         </p>
         <p className="mt-3 text-muted">
           We have not tested these projects, the descriptions are the authors&rsquo; own, and stars can be bought. Read the code before you run it.

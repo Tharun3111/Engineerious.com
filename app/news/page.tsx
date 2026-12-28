@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CutNumber } from "@/components/CutNumber";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PageHead } from "@/components/PageHead";
 import { FollowTopic } from "@/components/ReaderChoices";
 import { ScrollToCurrent } from "@/components/ScrollToCurrent";
 import { StoryFeed } from "@/components/StoryFeed";
+import { cutFor } from "@/lib/day-paper";
 import { feedAlternate, feedPath } from "@/lib/feeds";
 import { getStories, type StorySort } from "@/lib/story-queries";
 import { isStoryTopic, STORY_TOPICS, storyTopicLabel, type StoryTopic } from "@/lib/story-topics";
+import { longDate } from "@/lib/time";
 
-/** One feature card plus full rows of three, or full rows only. */
+/** One wide story, two beside it and full rows (.story-grid), or full rows of three. */
 const PAGE_SIZE: Record<StorySort, number> = { hot: 25, new: 24 };
 const MAX_PAGE = 20;
 
@@ -47,57 +50,55 @@ export default async function NewsPage({ searchParams }: { searchParams: SearchP
   const { topic, sort, page } = readParams(await searchParams);
   const feed = await getStories({ topic, sort, limit: PAGE_SIZE[sort], offset: (page - 1) * PAGE_SIZE[sort] });
   const label = topic && storyTopicLabel(topic);
+  const newest = feed.stories.map(({ firstPublishedAt }) => firstPublishedAt).sort().at(-1);
 
   return (
     <div className="space-y-8">
-      <PageHead topic={topic}>
+      <PageHead
+        topic={topic}
+        aside={newest && (
+          <p className="head-count">
+            <CutNumber value={Number(newest.slice(8, 10))} inside={cutFor(feed.stories.slice(0, 5)).inside} />
+            Latest story {longDate(newest.slice(0, 10))}
+          </p>
+        )}
+        foot={
+          <ScrollToCurrent label="Topics" className="chips">
+            <ul>
+              <li>
+                <Link href={newsHref({ sort })} aria-current={topic ? undefined : "true"} className="chip">All</Link>
+              </li>
+              {STORY_TOPICS.map((item) => (
+                <li key={item.slug}>
+                  <Link href={newsHref({ topic: item.slug, sort })} aria-current={item.slug === topic ? "true" : undefined} data-topic={item.slug} className="chip">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </ScrollToCurrent>
+        }
+      >
         <h1 className="font-display">AI news</h1>
-        <p className="mt-4 max-w-[58ch] text-[18px] leading-7 text-muted">
+        <p className="mt-4 max-w-[58ch] text-pretty text-[18px] leading-7 text-muted">
           Each story appears once. Open it to see who reported it first and every source we found.
         </p>
       </PageHead>
 
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <ScrollToCurrent label="Topics" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:overflow-visible sm:px-0">
-          <ul className="flex gap-2 sm:flex-wrap">
-            <li className="shrink-0">
-              <Link href={newsHref({ sort })} aria-current={topic ? undefined : "true"} className="chip">
-                All
-              </Link>
-            </li>
-            {STORY_TOPICS.map((item) => (
-              <li key={item.slug} className="shrink-0">
-                <Link
-                  href={newsHref({ topic: item.slug, sort })}
-                  aria-current={item.slug === topic ? "true" : undefined}
-                  data-topic={item.slug}
-                  className="chip"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </ScrollToCurrent>
-        <nav aria-label="Sort" className="flex shrink-0 gap-4 text-[14px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <nav aria-label="Sort" className="switch">
           {(["hot", "new"] as const).map((option) => (
-            <Link
-              key={option}
-              href={newsHref({ topic, sort: option })}
-              aria-current={option === sort ? "true" : undefined}
-              className={`inline-flex min-h-11 items-center ${option === sort ? "font-semibold text-fg underline decoration-accent decoration-2 underline-offset-8" : "text-muted hover:text-fg"}`}
-            >
+            <Link key={option} href={newsHref({ topic, sort: option })} aria-current={option === sort ? "true" : undefined}>
               {option === "hot" ? "Top" : "Newest"}
             </Link>
           ))}
         </nav>
-      </div>
-
-      <div className="flex flex-wrap items-start gap-4">
-        {topic && <FollowTopic key={topic} topic={topic} />}
-        <a href={feedPath(topic ?? "news")} className="inline-flex min-h-11 items-center text-[14px] text-accent underline underline-offset-2">
-          {label ? `RSS feed for ${label}` : "RSS feed"}
-        </a>
+        <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+          {topic && <FollowTopic key={topic} topic={topic} />}
+          <a href={feedPath(topic ?? "news")} className="inline-flex min-h-11 items-center text-[14px] text-accent">
+            {label ? `RSS feed for ${label}` : "RSS feed"}
+          </a>
+        </div>
       </div>
 
       <StoryFeed

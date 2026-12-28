@@ -16,8 +16,14 @@ per topic (`data-topic` in `app/globals.css`); `tests/palette.test.ts` holds eve
 not middle dots. Colour always means a topic: a page about no single topic hangs a white sheet
 (`PageHead`). Paper is the same in both themes, and `.paper` switches everything on it to ink. No small
 label above a heading unless it says something the heading does not. Lines stay near 80 characters
-(`max-w-[58ch]`). Tearing, laying and punching a sheet are the only animations: no scroll reveals, no
-lifting cards. `PAPER_COLOURS` in `lib/share-card.tsx` repeats the papers for share pictures.
+(`max-w-[58ch]`). Tearing, laying and punching a sheet, and a bar growing once, are the only animations:
+no scroll reveals, no lifting cards. `PAPER_COLOURS` in `lib/share-card.tsx` repeats the papers for
+share pictures.
+
+**Lists**: a story is a ticket (`StoryCard`): a stub of full-strength paper with topic and time, and a
+sheet on that paper's pale `--tint`. `.story-grid` sets the row pattern, so page sizes must fill it. Ranked
+lists are a podium, then an index (`Podium.tsx`, `.index`): the line over each row is a bar of the number
+the list is sorted by. Filters go in `PageHead`'s `foot`, a live count in its `aside`, never an empty slab.
 
 **Brand rule**: shared surfaces carry the Engineerious name only. The author's name appears on
 `/about` and on work they personally sign or review (`AUTHOR_NAME` / `bylineFor` in `lib/site.ts`).

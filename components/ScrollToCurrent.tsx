@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-const EDGE = 16;
+const EDGE = 20;
 
 function showCurrent(row: HTMLElement | null) {
   const current = row?.querySelector<HTMLElement>("[aria-current]");

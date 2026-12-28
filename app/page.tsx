@@ -29,8 +29,8 @@ import { isoDate } from "@/lib/time";
 
 export const revalidate = 300;
 
-/** One large, two beside it, then two rows of three. */
-const HOME_STORIES = 9;
+/** One wide, two beside it, a row of two and a row of three (.story-grid). */
+const HOME_STORIES = 8;
 const HERO_DAYS = 7;
 
 export const metadata: Metadata = {
@@ -164,7 +164,7 @@ export default async function HomePage() {
   const latestPillar = latest ? getPillar(latest.pillar) : undefined;
 
   return (
-    <div className="space-y-16 sm:space-y-28">
+    <div className="space-y-16 sm:space-y-24">
       {calendar.stories.length > 0 ? (
         <>
           <div><HeroCalendar calendar={calendar} title={SITE_TAGLINE} /></div>

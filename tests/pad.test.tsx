@@ -2,8 +2,8 @@ import { renderToStaticMarkup as html } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CutNumber, FlatNumber, ScoredNumber } from "@/components/CutNumber";
-import { DayChip } from "@/components/DayChip";
-import { PageHead } from "@/components/PageHead";
+import { HeadCount, PageHead } from "@/components/PageHead";
+import { barShare, PodiumCard } from "@/components/Podium";
 import { TopicTags } from "@/components/TopicTags";
 import { cutFor } from "@/lib/day-paper";
 import { helloLinks } from "@/lib/site";
@@ -35,7 +35,7 @@ describe("numbers", () => {
   });
 
   it("is hidden from screen readers, which get the date in words", () => {
-    for (const number of [<CutNumber key="1" value={8} inside={["plain"]} />, <FlatNumber key="2" value={8} paper="plain" />, <ScoredNumber key="3" value={8} />, <DayChip key="4" date="2026-12-08" topics={["models"]} />]) {
+    for (const number of [<CutNumber key="1" value={8} inside={["plain"]} />, <FlatNumber key="2" value={8} paper="plain" />, <ScoredNumber key="3" value={8} />]) {
       expect(html(number)).toContain('aria-hidden="true"');
     }
   });
@@ -47,8 +47,28 @@ it("shows a topic only when the site knows it", () => {
 });
 
 it("colours the top of a page only when it is about one topic", () => {
-  expect(html(<PageHead topic="models"><h1>Models</h1></PageHead>)).toContain('data-topic="models" class="hung page-head paper"');
-  expect(html(<PageHead aside={<i>aside</i>}><h1>About</h1></PageHead>)).toMatch(/^<header><div class="hung page-head "><div><h1>About<\/h1><\/div><i>aside<\/i>/);
+  expect(html(<PageHead topic="models"><h1>Models</h1></PageHead>)).toContain('data-topic="models" class="hung head-sheet paper"');
+  expect(html(<PageHead aside={<i>aside</i>}><h1>About</h1></PageHead>)).toMatch(/^<header><div class="hung head-sheet"><div class="page-head"><div><h1>About<\/h1><\/div><i>aside<\/i>/);
+});
+
+it("puts a page's choices on its sheet, and cuts out how much it lists", () => {
+  expect(html(<PageHead foot={<b>choices</b>}><h1>News</h1></PageHead>)).toContain('<div class="head-foot"><b>choices</b></div>');
+  expect(html(<PageHead><h1>News</h1></PageHead>)).not.toContain("head-foot");
+  expect(html(<HeadCount value={121} label="projects" inside={["plain"]} />)).toMatch(/<svg.*<span class="sr-only">121 <\/span>projects/);
+  expect(html(<HeadCount value={0} label="projects" inside={["plain"]} />)).toBe("");
+});
+
+describe("the first three of a ranked list", () => {
+  it("prints the first on full paper and the others on a tint", () => {
+    const first = html(<PodiumCard topic="tools" first label="Learn" note="Rust, MIT" number={1}>x</PodiumCard>);
+    expect([first.includes("ticket-lead"), first.includes("Rust, MIT"), first.includes('sr-only">1<')]).toEqual([true, true, true]);
+    const second = html(<PodiumCard topic="models" first={false} label="Best open model" number={1492} unit="Rating">x</PodiumCard>);
+    expect([second.includes("ticket-lead"), second.includes("</span>Rating"), count(second, "<span")]).toEqual([false, true, 2]);
+  });
+
+  it("draws no bar longer than the first, shorter than nothing, or measured against nothing", () => {
+    expect([barShare(5, 10), barShare(-2, 10), barShare(-2, -1)].map((style) => Object.values(style)[0])).toEqual([0.5, 0, 0]);
+  });
 });
 
 describe("the tabs at the foot of the page", () => {
