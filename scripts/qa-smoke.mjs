@@ -24,6 +24,7 @@ const ROUTES = [
   { path: "/calendar/feeds/not-a-role.ics", expect: 404 },
   { path: "/models", contains: "Which AI model should you use?", feed: true },
   { path: "/models/compare", contains: "Compare models" },
+  { path: "/models/cost", contains: "What will an AI model cost you?", feed: true },
   { path: "/papers", contains: "AI papers people are voting for", feed: true },
   { path: "/papers/1", expect: 404 },
   { path: "/open-source", contains: "How projects are picked", feed: true },

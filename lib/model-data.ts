@@ -20,7 +20,7 @@ const sourceModel = z.object({
   tool_call: z.boolean().nullish(),
   modalities: z.object({ input: z.array(z.string()), output: z.array(z.string()) }),
   limit: z.object({ context: z.number().int().positive(), output: z.number().int().nonnegative().nullish() }),
-  cost: z.object({ input: price, output: price, tiers: z.array(z.unknown()).nullish() }).nullish().catch(null),
+  cost: z.object({ input: price, output: price, cache_read: price.nullish().catch(null), tiers: z.array(z.unknown()).nullish() }).nullish().catch(null),
 });
 type SourceModel = z.infer<typeof sourceModel>;
 
@@ -62,6 +62,7 @@ function toSpec(model: SourceModel): ModelSpec {
     tools: model.tool_call ?? false,
     priceInput: paid?.input ?? null,
     priceOutput: paid?.output ?? null,
+    priceCached: paid?.cache_read ?? null,
     longPromptsCostMore: Boolean(paid?.tiers?.length),
   };
 }

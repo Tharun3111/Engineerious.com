@@ -35,7 +35,7 @@ test("a reader narrows the list, compares two models and opens one", async ({ pa
 test("model pages fit the screen and pass axe in both themes", async ({ page }) => {
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
-    for (const url of ["/models", "/models/gpt-fixture-9", "/models/compare?m=gpt-fixture-9&m=muse-fixture-2&m=gemma-fixture-3", "/models/compare"]) {
+    for (const url of ["/models", "/models/gpt-fixture-9", "/models/compare?m=gpt-fixture-9&m=muse-fixture-2&m=gemma-fixture-3", "/models/compare", "/models/cost"]) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), url).toBeLessThanOrEqual(0);
@@ -49,4 +49,30 @@ test("the comparison can be scrolled from the keyboard", async ({ page }) => {
   const region = page.getByRole("region", { name: "Comparison" });
   await region.focus();
   await expect(region).toBeFocused();
+});
+
+test("a reader works out a bill, and nothing they type is sent", async ({ page }) => {
+  const problems = guard(page);
+  await page.goto("/models/gpt-fixture-9");
+  await page.getByRole("link", { name: "Work out your monthly cost" }).click();
+  await expect(page).toHaveURL(/\/models\/cost#gpt-fixture-9$/);
+  await expect(page.getByLabel("Model", { exact: true })).toHaveValue("gpt-fixture-9");
+
+  const sent: string[] = [];
+  page.on("request", (request) => sent.push(`${request.url()} ${request.postData() ?? ""}`));
+  // 777 requests of 1,000 tokens in, half of them cached, and 100 out: $2, $0.20 and $10 per million.
+  for (const [label, value] of [["Requests a day", "777"], ["Input tokens in each request", "1,000"], ["Output tokens in each answer", "100"], ["Input already cached (%)", "50"], ["Days of use a month", "30"]]) {
+    await page.getByLabel(label).fill(value);
+  }
+  const bill = page.getByRole("region", { name: "Your cost" });
+  await expect(bill.getByRole("status")).toContainText("$48.95");
+  await expect(bill).toContainText("Caching takes $20.98 a month off this bill.");
+
+  const cheaper = page.getByRole("region", { name: "Cheaper models for the same work" });
+  await cheaper.getByRole("button", { name: /Muse Fixture 2/ }).click();
+  await expect(bill.getByRole("status")).toContainText("a month on Muse Fixture 2");
+  await page.getByLabel("Requests a day").fill("lots");
+  await expect(bill).toContainText("Correct the marked number");
+  expect(sent.filter((request) => request.includes("777"))).toEqual([]);
+  expect(problems).toEqual([]);
 });

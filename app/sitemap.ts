@@ -175,6 +175,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     ...(catalogue.models[0] ? [{ url: `${site}/models`, changeFrequency: "daily" as const, priority: 0.9 }] : []),
+    ...(catalogue.models.some(({ priceInput }) => priceInput !== null) ? [{ url: `${site}/models/cost`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
     ...catalogue.models.filter(isIndexableModel).map((model) => ({
       url: `${site}/models/${model.slug}`,
       changeFrequency: "weekly" as const,

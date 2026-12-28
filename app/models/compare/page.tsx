@@ -24,6 +24,7 @@ const money = (dollars: number | null) => (dollars === null ? "No list price" : 
 const FACTS: { label: string; show: (model: ModelView) => ReactNode }[] = [
   { label: "Per 1,000 questions", show: (model) => money(costPerThousand(model)) },
   { label: "Price in, per million tokens", show: (model) => money(model.priceInput) },
+  { label: "Price in when cached, per million tokens", show: (model) => (model.priceCached === null ? "Not listed" : formatPrice(model.priceCached)) },
   { label: "Price out, per million tokens", show: (model) => money(model.priceOutput) },
   { label: "Reads up to", show: (model) => `${formatTokens(model.contextTokens)} tokens` },
   { label: "Writes up to", show: (model) => (model.outputTokens ? `${formatTokens(model.outputTokens)} tokens` : "Not stated") },

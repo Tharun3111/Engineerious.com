@@ -53,6 +53,7 @@ export default async function ModelsPage({ searchParams }: Props) {
         <p className="mt-4 max-w-[58ch] text-pretty text-[18px] leading-7 text-muted">
           Say what you need. We compare what people prefer, what each model costs, and whether you can run it yourself.
         </p>
+        <Link href="/models/cost" className="mt-2 inline-flex min-h-11 items-center text-[16px] font-semibold text-accent underline underline-offset-4">Work out your monthly cost</Link>
       </PageHead>
 
       {picks.length > 0 && (

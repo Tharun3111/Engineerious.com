@@ -62,9 +62,11 @@ describe("sitemap", () => {
   it("adds models worth a visit, and fails rather than dropping them in an outage", async () => {
     m.models.mockResolvedValue({ models: [makeModel("gpt-9"), makeModel("gone", { status: "retired" })], error: null });
     const list = await urls();
-    expect(list).toEqual(expect.arrayContaining(["/models", "/models/gpt-9"]));
+    expect(list).toEqual(expect.arrayContaining(["/models", "/models/cost", "/models/gpt-9"]));
     expect(list).not.toContain("/models/gone");
     expect(m.models).toHaveBeenCalledWith({ keepLastGood: true });
+    m.models.mockResolvedValue({ models: [makeModel("open-1", { priceInput: null, priceOutput: null })], error: null });
+    expect(await urls()).not.toContain("/models/cost");
   });
 
   it("adds papers we explain and the project list", async () => {

@@ -49,7 +49,7 @@ test("primary destinations are honest and linked", async ({ page, request }) => 
 
 test("no page scrolls sideways at 320px", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const path of ["/", "/news", "/models", "/models/compare", "/papers", "/open-source", "/calendar", "/daily", "/for/engineer", "/for/curious", "/you", "/blog", "/about"]) {
+  for (const path of ["/", "/news", "/models", "/models/compare", "/models/cost", "/papers", "/open-source", "/calendar", "/daily", "/for/engineer", "/for/curious", "/you", "/blog", "/about"]) {
     await page.goto(path);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(extra, path).toBeLessThanOrEqual(0);

@@ -96,14 +96,14 @@ async function seedEdition(db: Database, now: Date) {
 /** Two syncs, so there is a price change to show. */
 async function seedModels(db: Database) {
   await db.delete(models);
-  const catalogue = (cost: { input: number; output: number }) => ({
+  const catalogue = (cost: { input: number; output: number; cache_read: number }) => ({
     openai: [sourceModel("gpt-fixture-9", "GPT Fixture 9", { cost })],
     meta: [sourceModel("muse-fixture-2", "Muse Fixture 2", { cost: { input: 1, output: 2 } })],
     google: [sourceModel("gemma-fixture-3", "Gemma Fixture 3", { open_weights: true, cost: null })],
   });
   const ratings = [ratingRow("GPT Fixture 9 (High)", "openai", 1500), ratingRow("Muse Fixture 2", "meta", 1495), ratingRow("Gemma Fixture 3", "google", 1400)];
-  await syncModels(db, new Date(Date.now() - 24 * HOUR_MS), fixtureSources(catalogue({ input: 4, output: 20 }), ratings));
-  return syncModels(db, new Date(), fixtureSources(catalogue({ input: 2, output: 10 }), ratings));
+  await syncModels(db, new Date(Date.now() - 24 * HOUR_MS), fixtureSources(catalogue({ input: 4, output: 20, cache_read: 0.4 }), ratings));
+  return syncModels(db, new Date(), fixtureSources(catalogue({ input: 2, output: 10, cache_read: 0.2 }), ratings));
 }
 
 /** Listed today, so they lead "This week". The first has a summary and is also a news story. */

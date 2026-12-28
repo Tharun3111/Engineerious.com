@@ -32,7 +32,7 @@ export const rating = (value: number, overrides: Partial<Rating> = {}): Rating =
 export function makeModel(slug: string, overrides: Partial<ModelView> = {}): ModelView {
   return {
     slug, lab: "openai", name: slug, description: null, releasedOn: "2026-01-02", status: "current", openWeights: false, contextTokens: 200_000,
-    outputTokens: 8_000, inputs: ["text"], reasoning: true, tools: true, priceInput: 2, priceOutput: 10, longPromptsCostMore: false,
+    outputTokens: 8_000, inputs: ["text"], reasoning: true, tools: true, priceInput: 2, priceOutput: 10, priceCached: null, longPromptsCostMore: false,
     ratings: {}, ratedOn: null, changes: [], ratingHistory: [], ...overrides,
   };
 }

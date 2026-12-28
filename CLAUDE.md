@@ -134,6 +134,10 @@ models only and matches Arena ratings by exact name: an unmatched model shows "N
 guess. Slugs are permanent. The credits in `components/ModelCredits.tsx` are a licence condition.
 Never use OpenRouter data: its terms ban it.
 
+`/models/cost` works out a bill (`lib/model-cost.ts`) from the lab's list prices, cached input
+included. It runs in the browser and says so: never send what a reader types. A cheaper model counts
+as "about as highly rated" only when its likely range reaches the chosen model's.
+
 ### Papers at `/papers`, projects at `/open-source`
 
 `/api/cron/papers` runs before the news run: it saves the Hugging Face Papers list

@@ -11,7 +11,12 @@ export type ModelNews = { model: ModelView; change: ModelChange };
 
 async function readModels(): Promise<ModelView[]> {
   const rows = await getDb().select().from(models).orderBy(models.slug);
-  return rows.map(({ slug, lab, spec, ratings, ratedOn, changes, ratingHistory }) => ({ ...spec, slug, lab, ratings, ratedOn, changes, ratingHistory }));
+  return rows.map(({ slug, lab, spec, ratings, ratedOn, changes, ratingHistory }) => ({
+    ...spec,
+    // Rows saved before cached prices were collected have none until the next daily update.
+    priceCached: spec.priceCached ?? null,
+    slug, lab, ratings, ratedOn, changes, ratingHistory,
+  }));
 }
 
 /**
@@ -21,7 +26,7 @@ async function readModels(): Promise<ModelView[]> {
  */
 export async function getModels({ keepLastGood = false } = {}): Promise<ModelList> {
   try {
-    return { models: await cachedRead(["models", "index"], MODEL_CACHE_TAG, readModels), error: null };
+    return { models: await cachedRead(["models", "index", "cached-price"], MODEL_CACHE_TAG, readModels), error: null };
   } catch (error) {
     if (keepLastGood && shouldFailOnDatabaseError()) throw error;
     const message = errorMessage(error);

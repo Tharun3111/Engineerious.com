@@ -82,6 +82,8 @@ export type ModelSpec = {
   /** Dollars per million tokens. Both null when the lab lists no paid price. */
   priceInput: number | null;
   priceOutput: number | null;
+  /** Dollars per million input tokens the lab has already seen and stored. Null when it lists none. */
+  priceCached: number | null;
   /** True when long prompts are charged at a higher rate than the one shown. */
   longPromptsCostMore: boolean;
 };

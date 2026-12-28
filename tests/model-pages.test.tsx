@@ -29,7 +29,7 @@ const compare = async (value: string | string[] = []) => renderToStaticMarkup(aw
 const page = async (slug = "top") => renderToStaticMarkup(await ModelPage({ params: Promise.resolve({ slug }) }));
 const meta = (slug = "top") => modelMetadata({ params: Promise.resolve({ slug }) });
 
-const top = makeModel("top", { name: "Top 9", ratings: { overall: [rating(1500, { setting: "High" }), rating(1480, { setting: "Low" }), rating(1470)], coding: [rating(1550)] }, ratedOn: "2026-12-23" });
+const top = makeModel("top", { name: "Top 9", priceCached: 0.2, ratings: { overall: [rating(1500, { setting: "High" }), rating(1480, { setting: "Low" }), rating(1470)], coding: [rating(1550)] }, ratedOn: "2026-12-23" });
 const rival = makeModel("rival", { name: "Rival 2", lab: "meta", openWeights: true, priceInput: null, priceOutput: null, ratings: { overall: [rating(1490)] } });
 const bare = makeModel("bare", { name: "Bare 1", lab: "xai", outputTokens: null, releasedOn: null, reasoning: false, tools: false, priceInput: null, priceOutput: null });
 
@@ -115,6 +115,7 @@ describe("compare page", () => {
     expect(html).toContain('data-feed-state="ok"');
     expect(html.match(/scope="col"/g)).toHaveLength(3);
     expect(text(html)).toMatch(/Per 1,000 questions \$7 No list price No list price/);
+    expect(text(html)).toMatch(/Price in when cached, per million tokens \$0\.20 Not listed Not listed/);
     expect(text(html)).toMatch(/You can run it yourself No Yes, open No/);
     expect(text(html)).toMatch(/Thinks before answering Yes Yes No Can use tools Yes Yes No/);
     expect(text(html)).toMatch(/Writes up to 8K tokens 8K tokens Not stated/);
@@ -156,6 +157,7 @@ describe("model page", () => {
     expect(html).toMatch(/The same model at other settings Low .*Setting not named/);
     expect(html).toMatch(/Closest rivals Rival 2 Meta/);
     expect(await page()).toContain('href="/models/compare?m=top&amp;m=rival"');
+    expect(await page()).toContain('href="/models/cost#top"');
     expect(html).not.toMatch(/retiring|preview|Very long prompts|What changed|In the news|over time/);
   });
 
@@ -164,7 +166,7 @@ describe("model page", () => {
     expect(html).toContain("Not rated. We have no Arena rating");
     expect(html.match(/No list price/g)).toHaveLength(2);
     expect(html).toContain("Thinks and uses tools Neither");
-    expect(html).not.toMatch(/released|Closest rivals/);
+    expect(html).not.toMatch(/released|Closest rivals|Work out your monthly cost/);
   });
 
   it.each([[true, false, "Thinks, no tools"], [false, true, "Tools, no thinking"], [true, true, "Both"]])("describes thinking %s and tools %s", async (reasoning, tools, expected) => {
@@ -176,6 +178,7 @@ describe("model page", () => {
     m.list.models = [{ ...top, status: "retired", longPromptsCostMore: true, description: "Short text.", openWeights: true }];
     const html = text(await page());
     for (const part of ["The lab is retiring this model.", "Very long prompts cost more", "Short text.", "Yes, it is open"]) expect(html).toContain(part);
+    expect(html).not.toContain("Work out your monthly cost");
     m.list.models = [{ ...top, status: "preview" }];
     expect(text(await page())).toContain("This is a preview.");
   });

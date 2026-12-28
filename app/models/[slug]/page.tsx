@@ -149,6 +149,9 @@ export default async function ModelPage({ params }: Props) {
           </Fact>
         </dl>
         {model.longPromptsCostMore && <p className="mt-3 text-[14px] text-muted">Very long prompts cost more than this.</p>}
+        {cost !== null && model.status !== "retired" && (
+          <Link href={`/models/cost#${model.slug}`} className="btn btn-secondary mt-5">Work out your monthly cost</Link>
+        )}
       </section>
 
       <section aria-labelledby="ratings-title" className="max-w-[46rem]">

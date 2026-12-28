@@ -1,12 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
 import { DayCell } from "@/components/DayCell";
 import { DaySheet } from "@/components/DaySheet";
 import { RoleTabs } from "@/components/RoleTabs";
 import { TopicTags } from "@/components/TopicTags";
 import { useCalendarRole } from "@/components/useCalendarRole";
+import { useHash } from "@/components/useHash";
 import { useReader } from "@/components/useReader";
 import { useToday } from "@/components/useToday";
 import { activeDates, leadingBlanks, storiesOn, type CalendarData } from "@/lib/calendar";
@@ -15,11 +14,7 @@ import { STORY_TOPICS } from "@/lib/story-topics";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-/** The open day is in the address after "#", so it can be shared. That part of an address is never sent to a server. */
-const subscribe = (onChange: () => void) => {
-  window.addEventListener("hashchange", onChange);
-  return () => window.removeEventListener("hashchange", onChange);
-};
+/** The open day is in the address after "#", so it can be shared. */
 function openDay(date: string) {
   window.history.replaceState(window.history.state, "", `#${date}`);
   window.dispatchEvent(new Event("hashchange"));
@@ -34,7 +29,7 @@ function openFromWall(date: string) {
 export function NewsCalendar({ calendar }: { calendar: CalendarData }) {
   const role = useCalendarRole();
   const { punched } = useReader();
-  const hash = useSyncExternalStore(subscribe, () => window.location.hash.slice(1), () => "");
+  const hash = useHash();
   const dates = activeDates(calendar, role);
   const date = dates.includes(hash) ? hash : dates[dates.length - 1];
   const { days, began } = calendar;

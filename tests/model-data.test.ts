@@ -9,11 +9,11 @@ const slugs = (provider: string, ...list: ReturnType<typeof sourceModel>[]) => p
 
 describe("parseCatalogue", () => {
   it("reads a model into our shape", () => {
-    expect(parse("openai", sourceModel("gpt-9", "GPT-9", { cost: { input: 1, output: 4, tiers: [{}] } }))).toEqual([{
+    expect(parse("openai", sourceModel("gpt-9", "GPT-9", { cost: { input: 1, output: 4, cache_read: 0.1, tiers: [{}] } }))).toEqual([{
       slug: "gpt-9", lab: "openai",
       spec: {
         name: "GPT-9", description: "Placeholder description of GPT-9.", releasedOn: "2026-01-02", status: "current", openWeights: false,
-        contextTokens: 200_000, outputTokens: 8_000, inputs: ["text", "image"], reasoning: true, tools: true, priceInput: 1, priceOutput: 4, longPromptsCostMore: true,
+        contextTokens: 200_000, outputTokens: 8_000, inputs: ["text", "image"], reasoning: true, tools: true, priceInput: 1, priceOutput: 4, priceCached: 0.1, longPromptsCostMore: true,
       },
     }]);
   });
@@ -21,7 +21,7 @@ describe("parseCatalogue", () => {
   it("fills gaps honestly", () => {
     const bare = { id: "gpt-9", name: "GPT-9", modalities: { input: ["text"], output: ["text"] }, limit: { context: 1 } };
     expect(parse("openai", bare as never)[0].spec).toMatchObject({
-      description: null, releasedOn: null, openWeights: false, outputTokens: null, reasoning: false, tools: false, priceInput: null, priceOutput: null, longPromptsCostMore: false,
+      description: null, releasedOn: null, openWeights: false, outputTokens: null, reasoning: false, tools: false, priceInput: null, priceOutput: null, priceCached: null, longPromptsCostMore: false,
     });
     expect(parse("openai", sourceModel("gpt-9", "GPT-9", { description: " ", release_date: "2026-01", limit: { context: 5, output: 0 } }))[0].spec)
       .toMatchObject({ description: null, releasedOn: null, outputTokens: null });
@@ -29,6 +29,11 @@ describe("parseCatalogue", () => {
 
   it.each([[{ input: 0, output: 0 }], [null], [{ input: -1, output: 2 }], [{ input: "2", output: 2 }], [{ input: 2 }], [{ input: 2, output: 10_001 }]])(
     "shows no price for %j", (cost) => expect(parse("openai", sourceModel("gpt-9", "GPT-9", { cost }))[0].spec).toMatchObject({ priceInput: null, priceOutput: null }));
+
+  it("ignores an unreadable cached price without losing the others", () => {
+    expect(parse("openai", sourceModel("gpt-9", "GPT-9", { cost: { input: 1, output: 4, cache_read: "free" } }))[0].spec)
+      .toMatchObject({ priceInput: 1, priceOutput: 4, priceCached: null });
+  });
 
   it("keeps a price where only the answers are charged", () => {
     expect(parse("openai", sourceModel("gpt-9", "GPT-9", { cost: { input: 0, output: 2 } }))[0].spec).toMatchObject({ priceInput: 0, priceOutput: 2 });
