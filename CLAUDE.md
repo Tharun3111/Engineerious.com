@@ -22,7 +22,8 @@ lifting cards. `PAPER_COLOURS` in `lib/share-card.tsx` repeats the papers for sh
 **Brand rule**: shared surfaces carry the Engineerious name only. The author's name appears on
 `/about` and on work they personally sign or review (`AUTHOR_NAME` / `bylineFor` in `lib/site.ts`).
 The tabs at the foot of every page (`components/SayHello.tsx`) show a coffee, LinkedIn and email link
-once each is set in the environment. LinkedIn goes through `/linkedin`, since its address has the name.
+once each is set in the environment. LinkedIn and email go through `/linkedin` and `/email`, since
+both addresses have the name.
 
 **Publishing decision (2026-12-24)**: AI explanations on news stories and the automatic daily
 edition publish without review, always with an AI label. They are never marked "verified" and never

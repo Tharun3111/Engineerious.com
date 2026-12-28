@@ -71,11 +71,10 @@ export function contactHref(config: ContactConfig): string | null {
 
 /** The tabs at the foot of every page. Only what has been set up appears, so none leads nowhere. */
 export function helloLinks(config: ContactConfig): { label: string; about: string; href: string }[] {
-  const contact = contactHref(config);
   return [
     { label: "Buy me a coffee", about: "Help keep the site free", href: config.coffeeUrl },
     { label: "LinkedIn", about: "Connect with me", href: config.linkedinUrl && "/linkedin" },
-    { label: "Email", about: "Say hello, or ask something", href: contact ?? undefined },
+    { label: "Email", about: "Say hello, or ask something", href: config.contactEmail?.trim() && "/email" },
   ].flatMap(({ href, ...tab }) => (href ? [{ ...tab, href }] : []));
 }
 

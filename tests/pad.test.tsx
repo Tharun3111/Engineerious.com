@@ -69,7 +69,8 @@ describe("the tabs at the foot of the page", () => {
     expect([count(one, "<li"), one.includes('href="https://ko-fi.com/x"')]).toEqual([1, true]);
     expect(one).toContain("Buy me a coffee");
     const three = await notice({ NEXT_PUBLIC_COFFEE_URL: "https://ko-fi.com/x", NEXT_PUBLIC_LINKEDIN_URL: "https://www.linkedin.com/in/x", NEXT_PUBLIC_CONTACT_EMAIL: "hello@example.com" });
-    expect([count(three, "<li"), three.includes('href="/linkedin"'), three.includes("linkedin.com")]).toEqual([3, true, false]);
+    expect([count(three, "<li"), three.includes('href="/linkedin"'), three.includes("linkedin.com"), three.includes('href="/email"'), three.includes("hello@example.com")]).toEqual([3, true, false, true, false]);
+    expect(count(await notice({ NEXT_PUBLIC_LINKEDIN_URL: "https://www.linkedin.com/in/x", NEXT_PUBLIC_CONTACT_EMAIL: "  " }), "<li")).toBe(1);
   });
 
   it("forwards to LinkedIn, and is missing until there is a profile", async () => {
@@ -81,6 +82,15 @@ describe("the tabs at the foot of the page", () => {
     }
   });
 
+  it("opens a message to the address, and is missing until there is one", async () => {
+    for (const [email, status, location] of [[" someone@example.com ", 307, "mailto:someone@example.com"], ["  ", 404, ""], [undefined, 404, ""]] as const) {
+      vi.stubEnv("NEXT_PUBLIC_CONTACT_EMAIL", email);
+      vi.resetModules();
+      const response = (await import("@/app/email/route")).GET();
+      expect([response.status, response.headers.get("location") ?? "", response.headers.get("x-robots-tag")]).toEqual([status, location, "noindex, nofollow"]);
+    }
+  });
+
   it("offers a coffee on the About page too", async () => {
     vi.stubEnv("NEXT_PUBLIC_COFFEE_URL", "https://ko-fi.com/x");
     vi.resetModules();
@@ -88,7 +98,7 @@ describe("the tabs at the foot of the page", () => {
     expect(html(await AboutPage())).toContain('href="https://ko-fi.com/x"');
   });
 
-  it("keeps a personal address on the About page", () => {
-    expect(helloLinks({ contactEmail: "someone@example.com" }).map(({ label }) => label)).toEqual(["Email"]);
+  it("never prints the address itself", () => {
+    expect(helloLinks({ contactEmail: "someone@example.com" }).map(({ label, href }) => [label, href])).toEqual([["Email", "/email"]]);
   });
 });
