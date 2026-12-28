@@ -91,6 +91,7 @@ export default async function ModelsPage({ searchParams }: Props) {
           </p>
         ) : (
           <form action="/models/compare" method="get" aria-label="Compare models">
+            {query.task !== DEFAULT_QUERY.task && <input type="hidden" name="task" value={query.task} />}
             <div className="sticky top-16 z-10 mb-2 flex flex-wrap items-center gap-x-4 gap-y-2 bg-bg py-3">
               <button type="submit" className="btn btn-secondary">Compare ticked models</button>
               <p className="text-[14px] text-muted">Tick two to four. Cost is for 1,000 questions of about 750 words with 375-word answers, at list price.</p>

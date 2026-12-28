@@ -54,14 +54,29 @@ export function papersHref({ period, code }: PaperQuery): string {
   return params.size > 0 ? `/papers?${params}` : "/papers";
 }
 
+/** Each view's own title, so tabs and bookmarks can be told apart. */
+export function papersTitle({ period, code }: PaperQuery): string {
+  return `Popular AI papers${period === "month" ? " this month" : ""}${code ? " with code" : ", explained"}`;
+}
+
+const DAY_MS = 86_400_000;
+
+/** The first and last day a period covers. Null when there are no papers. */
+export function periodDates(all: readonly PaperView[], period: Period): { from: string; to: string } | null {
+  if (all.length === 0) return null;
+  const newest = Math.max(...all.map((paper) => Date.parse(paper.listedOn)));
+  const { days } = PERIODS.find(({ key }) => key === period)!;
+  const day = (time: number) => new Date(time).toISOString().slice(0, 10);
+  return { from: day(newest - (days - 1) * DAY_MS), to: day(newest) };
+}
+
 /**
  * Most votes first. Days count back from the newest listing, not from today, so a
  * holiday or a missed sync does not empty the page.
  */
 export function rankPapers(all: readonly PaperView[], { period, code }: PaperQuery): PaperView[] {
-  const newest = Math.max(...all.map((paper) => Date.parse(paper.listedOn)));
-  const { days } = PERIODS.find(({ key }) => key === period)!;
+  const from = periodDates(all, period)?.from ?? "";
   return all
-    .filter((paper) => Date.parse(paper.listedOn) > newest - days * 86_400_000 && (!code || paper.repoUrl !== null))
+    .filter((paper) => paper.listedOn >= from && (!code || paper.repoUrl !== null))
     .sort((a, b) => b.votes - a.votes || b.listedOn.localeCompare(a.listedOn) || b.id.localeCompare(a.id));
 }

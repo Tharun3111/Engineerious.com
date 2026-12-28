@@ -93,8 +93,9 @@ export function readCompared(value: string | string[] | undefined, all: ModelVie
   return { chosen: found.slice(0, MAX_COMPARED), dropped: found.length > MAX_COMPARED };
 }
 
-export function compareHref(slugs: string[]): string {
-  return `/models/compare?${new URLSearchParams(slugs.map((slug) => ["m", slug]))}`;
+/** `task` is what the reader said they need a model for, when they said. */
+export function compareHref(slugs: string[], task: Task = DEFAULT_QUERY.task): string {
+  return `/models/compare?${new URLSearchParams([...(task === DEFAULT_QUERY.task ? [] : [["task", task]]), ...slugs.map((slug) => ["m", slug])])}`;
 }
 
 /** Other labs' current models with the closest ratings. */

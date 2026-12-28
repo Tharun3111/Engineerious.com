@@ -73,3 +73,19 @@ test("pages point feed readers to a feed that works", async ({ page, request }) 
     expect(await response.text()).toContain("<rss");
   }
 });
+
+test("odd searches neither break the dialog nor spill out of it", async ({ page }) => {
+  const problems = guard(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  const field = await openSearch(page);
+  const dialog = page.getByRole("dialog");
+  for (const text of ["\u0c15\u0c43\u0c24\u0c4d\u0c30\u0c3f\u0c2e", "\u{1F916}\u{1F680}", "a".repeat(500), "([.*+?^$"]) {
+    await field.fill(text);
+    await expect(dialog).toContainText("Nothing matches");
+    expect(await dialog.evaluate((element) => element.scrollWidth - element.clientWidth), text.slice(0, 9)).toBeLessThanOrEqual(0);
+  }
+  await field.fill("   ");
+  await expect(dialog.getByRole("option").first()).toBeVisible();
+  expect(problems).toEqual([]);
+});

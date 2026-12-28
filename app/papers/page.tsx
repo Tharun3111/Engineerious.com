@@ -9,7 +9,8 @@ import { PaperList, PaperPodium } from "@/components/PaperList";
 import { ScrollToCurrent } from "@/components/ScrollToCurrent";
 import { feedAlternate, feedPath } from "@/lib/feeds";
 import { getPapers } from "@/lib/paper-queries";
-import { papersHref, PERIODS, rankPapers, readPaperQuery } from "@/lib/papers";
+import { papersHref, papersTitle, periodDates, PERIODS, rankPapers, readPaperQuery } from "@/lib/papers";
+import { longDate } from "@/lib/time";
 
 const SHOWN = 30;
 const PODIUM = 3;
@@ -17,9 +18,10 @@ const PODIUM = 3;
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const plain = papersHref(readPaperQuery(await searchParams)) === "/papers";
+  const query = readPaperQuery(await searchParams);
+  const plain = papersHref(query) === "/papers";
   return {
-    title: "Popular AI papers, explained",
+    title: papersTitle(query),
     description: "The AI research papers people are voting for this week, with links to each paper and its code.",
     alternates: { canonical: "/papers", types: feedAlternate("papers") },
     // Filters repeat the same papers.
@@ -32,6 +34,7 @@ export default async function PapersPage({ searchParams }: Props) {
   const { papers, error } = await getPapers();
   const shown = rankPapers(papers, query).slice(0, SHOWN);
   const rest = shown.slice(PODIUM);
+  const dates = periodDates(papers, query.period);
   const summarised = shown.some((paper) => paper.summary);
   const chip = (href: string, label: string, current: boolean) => (
     <li key={href}>
@@ -63,6 +66,7 @@ export default async function PapersPage({ searchParams }: Props) {
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <h2 id="papers-title" className="font-display text-[24px] sm:text-[30px]">Most voted</h2>
           {summarised && <AiLabel />}
+          {dates && <p className="w-full text-[14px] text-muted">Listed for voting from {longDate(dates.from)} to {longDate(dates.to)}.</p>}
         </div>
         {error ? (
           <p role="alert" className="card p-6">The papers could not load. Refresh the page to try again.</p>

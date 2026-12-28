@@ -6,7 +6,7 @@ vi.mock("@/lib/env", () => ({ env }));
 import { NOT_ENOUGH } from "@/lib/explain-rules";
 import { checkPaperDraft } from "@/lib/paper-rules";
 import { fetchPapers, paperNews, parsePapers } from "@/lib/paper-source";
-import { arxivUrl, authorLine, isIndexablePaper, paperIdFromUrl, papersHref, rankPapers, readPaperQuery } from "@/lib/papers";
+import { arxivUrl, authorLine, isIndexablePaper, paperIdFromUrl, papersHref, papersTitle, periodDates, PERIODS, rankPapers, readPaperQuery } from "@/lib/papers";
 import { ABSTRACT, makePaper, makeSourcePaper, makeSummary } from "@/tests/listing-fixtures";
 
 const entry = (overrides: Record<string, unknown> = {}) => ({
@@ -52,9 +52,42 @@ describe("reading the papers list", () => {
     env.hfToken = "secret";
     await fetchPapers();
     const headers = (fetch.mock.calls as unknown as [string, RequestInit][]).map(([, init]) => init.headers);
-    expect(headers).toEqual([{ accept: "application/json" }, { accept: "application/json", authorization: "Bearer secret" }]);
+    expect(headers[0]).toEqual({ accept: "application/json" });
+    expect(headers.at(-1)).toEqual({ accept: "application/json", authorization: "Bearer secret" });
     vi.stubGlobal("fetch", async () => new Response("", { status: 429, statusText: "Slow down" }));
     await expect(fetchPapers()).rejects.toThrow("Papers list: 429 Slow down");
+  });
+});
+
+describe("reading past days", () => {
+  const NOW = new Date("2026-12-28T08:00:00Z");
+  const answer = (days: Record<string, () => Response>, latest = [entry({ upvotes: 9 })]) =>
+    vi.fn(async (url: string) => {
+      const day = new URL(url).searchParams.get("date");
+      return day ? (days[day]?.() ?? Response.json([])) : Response.json(latest);
+    });
+
+  it("adds each day of the last weeks to the newest list, once each, with the newest votes", async () => {
+    const fetch = answer({
+      "2026-12-24": () => Response.json([entry({ upvotes: 3 })]),
+      "2026-11-30": () => Response.json([entry({ id: "2611.00002", submittedOnDailyAt: "2026-11-30T00:00:00.000Z" })]),
+    });
+    vi.stubGlobal("fetch", fetch);
+    expect((await fetchPapers(NOW)).map(({ id, votes }) => [id, votes]).sort()).toEqual([["2611.00002", 5], ["2612.00001", 9]]);
+    const asked = fetch.mock.calls.map(([url]) => new URL(url).searchParams.get("date"));
+    expect(asked).toHaveLength(36);
+    expect(asked).toEqual(expect.arrayContaining([null, "2026-12-28", "2026-11-24"]));
+    expect(asked.length - 1).toBeGreaterThan(PERIODS[1].days);
+  });
+
+  it("keeps the rest when one day fails, but not when the newest list does", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", answer({ "2026-12-01": () => new Response("", { status: 500 }), "2026-12-02": () => new Response("<html>") }));
+    expect(await fetchPapers(NOW)).toHaveLength(1);
+    expect(warn).toHaveBeenCalledTimes(2);
+    vi.stubGlobal("fetch", answer({}, []));
+    await expect(fetchPapers(NOW)).rejects.toThrow("nothing readable");
+    warn.mockRestore();
   });
 });
 
@@ -98,6 +131,18 @@ describe("listing papers", () => {
     for (const href of ["/papers", "/papers?period=month", "/papers?code=1", "/papers?period=month&code=1"]) {
       expect(papersHref(readPaperQuery(Object.fromEntries(new URL(href, "https://x.dev").searchParams)))).toBe(href);
     }
+  });
+
+  it("says which days each period covers, counted from the newest listing", () => {
+    const all = [makePaper("2612.00001", { listedOn: "2026-12-24" }), makePaper("2612.00002", { listedOn: "2026-12-01" })];
+    expect(periodDates(all, "week")).toEqual({ from: "2026-12-18", to: "2026-12-24" });
+    expect(periodDates(all, "month")).toEqual({ from: "2026-11-25", to: "2026-12-24" });
+    expect(periodDates([], "week")).toBeNull();
+  });
+
+  it("gives every view its own title", () => {
+    const titles = [["week", false], ["week", true], ["month", false], ["month", true]].map(([period, code]) => papersTitle({ period, code } as never));
+    expect(titles).toEqual(["Popular AI papers, explained", "Popular AI papers with code", "Popular AI papers this month, explained", "Popular AI papers this month with code"]);
   });
 
   it("ranks by votes inside the period, counted from the newest listing", () => {

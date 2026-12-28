@@ -968,6 +968,7 @@ select.field {
 }
 
 .cmdk-empty {
+  overflow-wrap: anywhere;
   padding: 22px 17px;
   font-size: 14px;
   color: var(--muted);

@@ -56,3 +56,22 @@ test("paper and project pages fit the screen and pass axe in both themes", async
 test("addresses that cannot be a paper get a real 404", async ({ request }) => {
   for (const path of ["/papers/1", "/papers/not-a-paper", "/papers/2612.00001/x"]) expect((await request.get(path)).status(), path).toBe(404);
 });
+
+test("this week and this month list different papers", async ({ page }) => {
+  await page.goto("/papers");
+  const older = page.getByRole("link", { name: "Fixture paper three: listed earlier this month" });
+  await expect(older).toHaveCount(0);
+  await page.getByRole("link", { name: "This month", exact: true }).click();
+  await expect(older).toBeVisible();
+  await expect(page).toHaveTitle(/^Popular AI papers this month, explained/);
+  await page.getByRole("link", { name: "With code", exact: true }).click();
+  await expect(older).toHaveCount(0);
+  await expect(page).toHaveTitle(/^Popular AI papers this month with code/);
+});
+
+test("a very long project name stays on a 320px screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/open-source");
+  await page.locator("main h3 a").first().evaluate((link) => (link.textContent = "a".repeat(140)));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});

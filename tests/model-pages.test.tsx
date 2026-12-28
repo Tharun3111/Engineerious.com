@@ -25,7 +25,7 @@ type Params = Record<string, string | string[]>;
 /** Without tags or comments, so tests read what a person reads. */
 const text = (html: string) => html.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 const list = async (params: Params = {}) => renderToStaticMarkup(await ModelsPage({ searchParams: Promise.resolve(params) }));
-const compare = async (value: string | string[] = []) => renderToStaticMarkup(await ComparePage({ searchParams: Promise.resolve({ m: value }) }));
+const compare = async (value: string | string[] = [], task?: string) => renderToStaticMarkup(await ComparePage({ searchParams: Promise.resolve({ m: value, task }) }));
 const page = async (slug = "top") => renderToStaticMarkup(await ModelPage({ params: Promise.resolve({ slug }) }));
 const meta = (slug = "top") => modelMetadata({ params: Promise.resolve({ slug }) });
 
@@ -122,6 +122,20 @@ describe("compare page", () => {
     expect(text(html)).toMatch(/Released January 2, 2026 January 2, 2026 Not stated/);
     expect(html).toContain('href="/models/compare?m=rival&amp;m=bare"');
     expect(compareMetadata.robots).toEqual({ index: false, follow: true });
+  });
+  it("leads with the rating for what the reader chose, and keeps the choice", async () => {
+    expect(await list({ task: "coding" })).toContain('<input type="hidden" name="task" value="coding"/>');
+    expect(await list()).not.toContain('name="task" value=');
+    const html = await compare(["top", "rival", "bare"], "coding");
+    expect([...text(html).matchAll(/Rating: ([a-z -]+?) (?:What you chose )?(?:\d|Not)/g)].slice(0, 3).map(([, task]) => task)).toEqual(["coding", "everyday questions", "creative writing"]);
+    expect(html.match(/What you chose/g)).toHaveLength(1);
+    expect(html).toContain('href="/models?task=coding"');
+    expect(html).toContain('href="/models/compare?task=coding&amp;m=rival&amp;m=bare"');
+    for (const task of [undefined, "overall", "nonsense"]) {
+      const plain = await compare(["top", "rival"], task);
+      expect(plain).not.toContain("What you chose");
+      expect(text(plain)).toContain("All models");
+    }
   });
   it("cannot go below two", async () => {
     m.list.models = [{ ...top, status: "retired" }, rival];

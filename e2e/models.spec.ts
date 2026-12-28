@@ -76,3 +76,14 @@ test("a reader works out a bill, and nothing they type is sent", async ({ page }
   expect(sent.filter((request) => request.includes("777"))).toEqual([]);
   expect(problems).toEqual([]);
 });
+
+test("a comparison leads with what the reader chose, and Back returns to that list", async ({ page }) => {
+  await page.goto("/models?task=coding");
+  await page.getByLabel("Compare GPT Fixture 9").check();
+  await page.getByLabel("Compare Muse Fixture 2").check();
+  await page.getByRole("button", { name: "Compare ticked models" }).click();
+  await expect(page).toHaveURL(/\/models\/compare\?task=coding&/);
+  await expect(page.getByRole("row").nth(1)).toContainText("Rating: codingWhat you chose");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/models\?task=coding$/);
+});

@@ -83,7 +83,7 @@ describe("papers list", () => {
 
   it("keeps filtered copies out of search engines", async () => {
     expect((await papersMetadata({ searchParams: Promise.resolve({}) })).robots).toBeUndefined();
-    expect(await papersMetadata({ searchParams: Promise.resolve({ period: "month" }) })).toMatchObject({ robots: { index: false }, alternates: { canonical: "/papers" } });
+    expect(await papersMetadata({ searchParams: Promise.resolve({ period: "month" }) })).toMatchObject({ title: "Popular AI papers this month, explained", robots: { index: false }, alternates: { canonical: "/papers" } });
   });
 });
 

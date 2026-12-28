@@ -2,12 +2,21 @@ import { z } from "zod";
 
 import type { RawItem } from "@/lib/adapters/types";
 import { env } from "@/lib/env";
+import { errorMessage } from "@/lib/error-message";
 import { arxivUrl, PAPER_ID } from "@/lib/papers";
 import { SOURCE_WEIGHTS } from "@/lib/sources";
 
 /** Public list of papers people submit and vote on. We keep the votes, the code link and arXiv's own details. */
 const PAPERS_URL = "https://huggingface.co/api/daily_papers?limit=100";
 const TIMEOUT_MS = 20_000;
+/**
+ * The plain list reaches back only two or three days, so each day is also read by its date. That
+ * fills "This month", keeps votes current, and repairs any day a run missed. A few more than 30,
+ * because the month counts back from the newest listing, which can be days old.
+ */
+const HISTORY_DAYS = 35;
+const HISTORY_AT_ONCE = 12;
+const HISTORY_TIMEOUT_MS = 10_000;
 const MIN_ABSTRACT_CHARS = 100;
 const MAX_AUTHORS = 200;
 const EXCERPT_CHARS = 280;
@@ -48,8 +57,8 @@ function repoUrl(value: string | null | undefined): string | null {
   return match ? `https://github.com/${match[1]}/${match[2]}` : null;
 }
 
-/** Drops entries we cannot read. Throws when none are left, so an API change is noticed. */
-export function parsePapers(body: unknown): SourcePaper[] {
+/** Drops entries we cannot read. */
+function readPapers(body: unknown): SourcePaper[] {
   const papers = new Map<string, SourcePaper>();
   for (const entry of Array.isArray(body) ? body : []) {
     const parsed = entrySchema.safeParse(entry);
@@ -66,18 +75,45 @@ export function parsePapers(body: unknown): SourcePaper[] {
       repoUrl: repoUrl(paper.githubRepo),
     });
   }
-  if (papers.size === 0) throw new Error("The papers list had nothing readable in it");
   return [...papers.values()];
 }
 
-export async function fetchPapers(): Promise<SourcePaper[]> {
-  const response = await fetch(PAPERS_URL, {
+/** Throws when nothing is readable, so an API change is noticed. */
+export function parsePapers(body: unknown): SourcePaper[] {
+  const papers = readPapers(body);
+  if (papers.length === 0) throw new Error("The papers list had nothing readable in it");
+  return papers;
+}
+
+async function getList(url: string, timeout: number): Promise<unknown> {
+  const response = await fetch(url, {
     headers: { accept: "application/json", ...(env.hfToken ? { authorization: `Bearer ${env.hfToken}` } : {}) },
     cache: "no-store",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeout),
   });
   if (!response.ok) throw new Error(`Papers list: ${response.status} ${response.statusText}`);
-  return parsePapers(await response.json());
+  return response.json();
+}
+
+/** One past day. Weekends are empty, and a day that fails is read again tomorrow. */
+async function fetchDay(day: string): Promise<SourcePaper[]> {
+  try {
+    return readPapers(await getList(`${PAPERS_URL}&date=${day}`, HISTORY_TIMEOUT_MS));
+  } catch (error) {
+    console.warn(`[papers] ${day} could not be read:`, errorMessage(error));
+    return [];
+  }
+}
+
+/** The newest papers and those of the last few weeks, once each. Fails only when the newest cannot be read. */
+export async function fetchPapers(now = new Date()): Promise<SourcePaper[]> {
+  const latest = parsePapers(await getList(PAPERS_URL, TIMEOUT_MS));
+  const days = Array.from({ length: HISTORY_DAYS }, (_, i) => new Date(now.getTime() - i * 86_400_000).toISOString().slice(0, 10));
+  const past: SourcePaper[] = [];
+  for (let i = 0; i < days.length; i += HISTORY_AT_ONCE) {
+    past.push(...(await Promise.all(days.slice(i, i + HISTORY_AT_ONCE).map(fetchDay))).flat());
+  }
+  return [...new Map([...past, ...latest].map((paper) => [paper.id, paper])).values()];
 }
 
 /** The most popular recent papers, as items the news run can group into stories. */

@@ -72,7 +72,7 @@ describe.skipIf(!base)("scripts that write to a database", () => {
       expect(output).toContain("[e2e-seed] 23 articles, 1 Daily Brief");
       expect(process.exitCode).toBeUndefined();
       const first = await totals();
-      expect(first).toMatchObject({ posts: 23, digests: 1, models: 3, papers: 2, repos: 2, daily_editions: 1 });
+      expect(first).toMatchObject({ posts: 23, digests: 1, models: 3, papers: 3, repos: 2, daily_editions: 1 });
       expect(removed).toHaveBeenCalledWith(".next/cache/fetch-cache");
       await seed(url);
       // Copied tables have no foreign keys, so the first run's explanation stays behind.

@@ -112,6 +112,7 @@ async function seedPapers(db: Database, now: Date) {
   const fixtures = [
     makeSourcePaper("2612.00001", { title: "Fixture paper one: robots that fold cloth", votes: 90, listedOn, repoUrl: "https://github.com/acme/foldnet" }),
     makeSourcePaper("2612.00002", { title: "Fixture paper two: smaller models that plan", votes: 30, listedOn }),
+    makeSourcePaper("2611.00003", { title: "Fixture paper three: listed earlier this month", votes: 60, listedOn: new Date(now.getTime() - 18 * 24 * HOUR_MS).toISOString().slice(0, 10) }),
   ];
   await db.delete(papers);
   await savePapers(db, fixtures);
@@ -180,7 +181,7 @@ async function main() {
     const catalogue = await seedModels(db as unknown as Database);
     await seedPapers(db as unknown as Database, new Date());
     await seedRepos(db as unknown as Database, new Date());
-    console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief, ${built.created} stories, ${catalogue.models} models, 2 papers and 2 projects ready`);
+    console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief, ${built.created} stories, ${catalogue.models} models, 3 papers and 2 projects ready`);
     rmSync(NEXT_DATA_CACHE, { recursive: true, force: true });
   } finally {
     await pool.end();

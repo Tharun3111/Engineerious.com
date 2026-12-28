@@ -93,7 +93,7 @@ describe("a calendar", () => {
 
   it("says how its newest day relates to the reader's own date", () => {
     expect(freshness("2027-01-02", "2027-01-02")).toMatch(/^Today/);
-    expect(freshness("2027-01-01", "2027-01-02")).toContain("opens with its first story");
+    expect(freshness("2027-01-01", "2027-01-02")).toContain("Today's stories appear once the first one arrives");
     expect(freshness("2027-01-03", "2027-01-02")).toContain("midnight UTC");
   });
 

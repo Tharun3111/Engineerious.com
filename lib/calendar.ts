@@ -121,7 +121,7 @@ export function coverageBegan(days: readonly CalendarDay[]): string | null {
 /** How the newest day relates to the reader's own date. Stories are filed under their day in UTC. */
 export function freshness(latest: string, today: string): string {
   if (latest === today) return "Today's news, updated through the day";
-  return latest < today ? "Latest day with news. Today's opens with its first story" : "Latest day with news. Days change at midnight UTC";
+  return latest < today ? "Latest day with news. Today's stories appear once the first one arrives" : "Latest day with news. Days change at midnight UTC";
 }
 
 /** Every story picked for any role on the newest day with news. */

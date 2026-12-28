@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import { ModelCredits } from "@/components/ModelCredits";
 import { PageHead } from "@/components/PageHead";
 import { RatingRange, ratingScale } from "@/components/RatingRange";
-import { compareHref, MAX_COMPARED, readCompared, type SearchValues } from "@/lib/model-choose";
+import { compareHref, DEFAULT_QUERY, MAX_COMPARED, modelsHref, readCompared, readQuery, type SearchValues } from "@/lib/model-choose";
 import { getModels } from "@/lib/model-queries";
-import { bestRating, costPerThousand, formatPrice, formatTokens, labName, TASKS, type ModelView } from "@/lib/models";
+import { bestRating, costPerThousand, formatPrice, formatTokens, labName, TASKS, taskLabel, type ModelView } from "@/lib/models";
 import { longDate } from "@/lib/time";
 
 type Props = { searchParams: Promise<SearchValues> };
@@ -39,13 +39,20 @@ const HEAD = "sticky left-0 z-10 w-36 bg-surface p-4 text-left align-top text-[1
 
 export default async function ComparePage({ searchParams }: Props) {
   const { models, error } = await getModels();
-  const { chosen, dropped } = readCompared((await searchParams).m, models);
+  const params = await searchParams;
+  const { chosen, dropped } = readCompared(params.m, models);
+  const { task: need } = readQuery(params);
+  const asked = need !== DEFAULT_QUERY.task;
+  // What the reader came for leads. The rest keep their usual order.
+  const tasks = [...TASKS].sort((a, b) => Number(b.slug === need) - Number(a.slug === need));
 
   return (
     <div className="space-y-8">
       <PageHead>
       <nav aria-label="Breadcrumb">
-        <Link href="/models" className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">All models</Link>
+        <Link href={modelsHref({ ...DEFAULT_QUERY, task: need })} className="inline-flex min-h-11 items-center text-[14px] text-accent hover:underline">
+          {asked ? `Models for ${taskLabel(need).toLowerCase()}` : "All models"}
+        </Link>
       </nav>
       <h1 className="font-display">Compare models</h1>
       </PageHead>
@@ -70,7 +77,7 @@ export default async function ComparePage({ searchParams }: Props) {
                       <Link href={`/models/${model.slug}`} className="block max-w-48 text-[18px] font-semibold leading-snug hover:text-accent hover:underline">{model.name}</Link>
                       <span className="text-[14px] font-normal text-muted">{labName(model.lab)}{model.status === "retired" && ", being retired"}</span>
                       {chosen.length > 2 && (
-                        <Link href={compareHref(chosen.filter((other) => other !== model).map(({ slug }) => slug))} className="flex min-h-11 items-center text-[14px] font-normal text-accent hover:underline">
+                        <Link href={compareHref(chosen.filter((other) => other !== model).map(({ slug }) => slug), need)} className="flex min-h-11 items-center text-[14px] font-normal text-accent hover:underline">
                           Remove<span className="sr-only"> {model.name}</span>
                         </Link>
                       )}
@@ -79,12 +86,15 @@ export default async function ComparePage({ searchParams }: Props) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
-                {TASKS.map((task) => {
+                {tasks.map((task) => {
                   const ratings = chosen.map((model) => bestRating(model, task.slug));
                   const scale = ratingScale(ratings);
                   return (
                     <tr key={task.slug}>
-                      <th scope="row" className={HEAD}>Rating: {task.label.toLowerCase()}</th>
+                      <th scope="row" className={HEAD}>
+                        <span className={asked && task.slug === need ? "font-semibold text-fg" : ""}>Rating: {task.label.toLowerCase()}</span>
+                        {asked && task.slug === need && <span className="block">What you chose</span>}
+                      </th>
                       {ratings.map((rating, index) => (
                         <td key={chosen[index].slug} className="p-4 align-top"><RatingRange rating={rating} scale={scale} /></td>
                       ))}

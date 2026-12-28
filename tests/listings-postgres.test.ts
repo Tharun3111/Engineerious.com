@@ -33,7 +33,7 @@ import { PAPER_BUDGET_SHARE, summarisePapers } from "@/lib/paper-explain";
 import { getPaper, getPapers } from "@/lib/paper-queries";
 import { savePapers } from "@/lib/paper-sync";
 import { paperNews } from "@/lib/paper-source";
-import { paperIdFromUrl } from "@/lib/papers";
+import { paperIdFromUrl, rankPapers, type PaperQuery } from "@/lib/papers";
 import { getRepos } from "@/lib/repo-queries";
 import { syncRepos } from "@/lib/repo-sync";
 import { buildStories } from "@/lib/story-build";
@@ -183,6 +183,37 @@ describe.skipIf(!m.url)("papers and projects in Postgres", () => {
       expect(await getPaper("2612.00002")).toEqual({ paper: null, error: null });
     });
 
+    const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOString().slice(0, 10);
+    const listed = async (query: PaperQuery) => rankPapers((await getPapers()).papers, query).map(({ id }) => id);
+
+    it("tells this week from this month", async () => {
+      await savePapers(getDb(), [
+        paper(1, { repoUrl: "https://github.com/a/b" }), paper(2, { listedOn: daysAgo(18), votes: 90 }), paper(3, { listedOn: daysAgo(45), votes: 99 }),
+      ]);
+      expect(await listed({ period: "week", code: false })).toEqual(["2612.00001"]);
+      expect(await listed({ period: "month", code: false })).toEqual(["2612.00002", "2612.00001"]);
+      expect(await listed({ period: "month", code: true })).toEqual(["2612.00001"]);
+    });
+
+    it("keeps the true top of every list when there are far more papers than it can hold", async () => {
+      const many = Array.from({ length: 1_400 }, (_, i) => makeSourcePaper(`2612.${10_000 + i}`, {
+        // Today's have no votes yet, and equal votes are common.
+        listedOn: daysAgo(i % 35), votes: i % 35 === 0 ? 0 : (i * 7_919) % 97, repoUrl: i % 3 === 0 ? "https://github.com/a/b" : null,
+      }));
+      await savePapers(getDb(), many);
+      const everything = many.map((entry) => ({ ...entry, publishedAt: "", summary: null }));
+      expect((await getPapers()).papers.length).toBeLessThanOrEqual(400);
+      for (const period of ["week", "month"] as const) for (const code of [false, true]) {
+        expect((await listed({ period, code })).slice(0, 30), `${period} ${code}`).toEqual(rankPapers(everything, { period, code }).slice(0, 30).map(({ id }) => id));
+      }
+    });
+
+    it("keeps an older paper we have summarised", async () => {
+      await savePapers(getDb(), [paper(1), paper(2, { listedOn: daysAgo(60) }), paper(3, { listedOn: daysAgo(60) })]);
+      await getDb().update(papers).set({ summary: makeSummary() }).where(eq(papers.id, "2612.00002"));
+      expect((await getPapers()).papers.map(({ id }) => id)).toEqual(["2612.00001", "2612.00002"]);
+    });
+
     it("removes every summary when AI text is switched off", async () => {
       await savePapers(getDb(), [paper(1), paper(2, { listedOn: "2020-01-01" })]);
       await getDb().update(papers).set({ summary: makeSummary() });
@@ -206,7 +237,8 @@ describe.skipIf(!m.url)("papers and projects in Postgres", () => {
       const actual = await vi.importActual<typeof import("@/lib/db")>("@/lib/db");
       vi.mocked(getDb).mockImplementation(actual.getDb);
       // The list loads, then the lookup of an older paper fails.
-      vi.mocked(getDb).mockImplementationOnce(actual.getDb).mockImplementationOnce(actual.getDb).mockImplementationOnce(() => { throw "odd"; });
+      for (let call = 0; call < 3; call += 1) vi.mocked(getDb).mockImplementationOnce(actual.getDb);
+      vi.mocked(getDb).mockImplementationOnce(() => { throw "odd"; });
       expect(await getPaper("2612.00009")).toEqual({ paper: null, error: "odd" });
       vi.mocked(getDb).mockImplementationOnce(() => { throw "odd"; });
       expect((await getRepos()).error).toBe("odd");

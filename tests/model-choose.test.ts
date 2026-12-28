@@ -19,7 +19,10 @@ describe("addresses", () => {
     expect(readQuery({ task: "hacking", budget: ["low"], open: "yes", lab: "nobody", retired: "", all: ["1"] })).toEqual(query());
     expect(readQuery({})).toEqual(query());
   });
-  it("names each compared model", () => expect(compareHref(["a", "b.1"])).toBe("/models/compare?m=a&m=b.1"));
+  it("names each compared model, and the need when there is one", () => {
+    expect(compareHref(["a", "b.1"])).toBe("/models/compare?m=a&m=b.1");
+    expect(compareHref(["a", "b"], "coding")).toBe("/models/compare?task=coding&m=a&m=b");
+  });
 });
 
 describe("rankModels", () => {

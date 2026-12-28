@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // Hobby's cap.
 /** When to stop starting model calls. One can take two minutes: a timeout, then a retry. */
-const SUMMARISE_MS = 150_000;
+const SUMMARISE_MS = 120_000;
 
 /** Daily, before the news run, which turns the most popular papers into stories. */
 export async function GET(request: Request) {
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
     }
   };
 
-  const found = await attempt("fetch", fetchPapers);
+  const found = await attempt("fetch", () => fetchPapers(now));
   const saved = found && (await attempt("save", () => savePapers(getDb(), found)));
   const news =
     found &&

@@ -101,6 +101,19 @@ describe("reporting a problem", () => {
     expect(alert.querySelector("a")?.getAttribute("href")).toBe("/corrections");
     expect((screen.getByRole("textbox", { name: /Details/ }) as HTMLTextAreaElement).value).toBe("Wrong year");
   });
+
+  it("sends the same draft once more after a failure", async () => {
+    m.fetch.mockClear();
+    m.fetch.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(new Response('{"ok":true}'));
+    send();
+    await screen.findByRole("alert");
+    const button = screen.getByRole("button", { name: "Send report" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect((await screen.findByRole("status")).textContent).toContain("Report sent.");
+    expect(m.fetch).toHaveBeenCalledTimes(2);
+    expect(m.fetch.mock.calls[1][1].body).toBe(m.fetch.mock.calls[0][1].body);
+  });
 });
 
 describe("admin controls", () => {

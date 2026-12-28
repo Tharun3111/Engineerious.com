@@ -35,6 +35,23 @@ describe("Newsletter signup", () => {
     expect(screen.getByRole("textbox", { name: "Email address" })).toHaveProperty("value", "");
   });
 
+  it("sends one request for a double click, and keeps the address for a retry", async () => {
+    const fetchMock = vi.fn().mockRejectedValueOnce(new Error("timeout")).mockResolvedValueOnce(Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(React.createElement(NewsletterCTA, { hideHeading: true }));
+    const field = screen.getByRole("textbox", { name: "Email address" });
+    const button = screen.getByRole("button", { name: "Subscribe for updates" });
+    fireEvent.change(field, { target: { value: "reader@example.com" } });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("couldn't add this email"));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(field).toHaveProperty("value", "reader@example.com");
+    fireEvent.click(button);
+    await waitFor(() => expect(screen.getByRole("status").textContent).toContain("has been received"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("includes an accessibility-inert honeypot without adding it to the tab order", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ ok: true }), {

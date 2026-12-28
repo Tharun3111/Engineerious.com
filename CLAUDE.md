@@ -145,6 +145,8 @@ as "about as highly rated" only when its likely range reaches the chosen model's
 (`lib/paper-explain.ts`). Summaries come from the abstract only, pass `checkPaperDraft`
 (`lib/paper-rules.ts`), and may use at most `PAPER_BUDGET_SHARE` of the daily AI budget. The page
 links to arXiv and never hosts the PDF. A changed abstract drops its summary.
+Each run rereads the last 35 days by date, so "This month" is full and votes stay current. The index
+holds the top of each week, month and code group, not the newest papers: a new filter needs a group.
 
 `/api/cron/oss` also calls `syncRepos` (`lib/repo-sync.ts`). Nobody reviews the picks, so
 `passesRules` (`lib/repos.ts`) decides, and `/open-source` states those rules: change both together.
