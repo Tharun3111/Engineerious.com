@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const SCHEMA = "daily_cron_tests";
 const DATE = "2026-08-25";
-const m = vi.hoisted(() => ({ db: null as unknown, gather: vi.fn(), quotes: vi.fn(), synthesize: vi.fn(), write: vi.fn(), review: vi.fn(), reviewLegacy: vi.fn(), revalidateTag: vi.fn() }));
+const m = vi.hoisted(() => ({ db: null as unknown, gather: vi.fn(), quotes: vi.fn(), synthesize: vi.fn(), write: vi.fn(), review: vi.fn(), reviewLegacy: vi.fn(), revalidateTag: vi.fn(), expire: vi.fn(), submitUrls: vi.fn() }));
 const url = vi.hoisted(() => {
   process.env.CRON_SECRET = "cron-test";
   const base = process.env.TEST_DATABASE_URL;
@@ -12,6 +12,8 @@ const url = vi.hoisted(() => {
 vi.mock("next/cache", async (original) => ({ ...(await original<typeof import("next/cache")>()), revalidateTag: m.revalidateTag }));
 vi.mock("@/lib/db", async (original) => ({ ...(await original<typeof import("@/lib/db")>()), getDb: () => m.db }));
 vi.mock("@/lib/time", async (original) => ({ ...(await original<typeof import("@/lib/time")>()), todayChicago: () => "2026-08-25" }));
+vi.mock("@/lib/data-cache", async (original) => ({ ...(await original<typeof import("@/lib/data-cache")>()), expireNow: m.expire }));
+vi.mock("@/lib/indexnow", () => ({ submitUrls: m.submitUrls }));
 vi.mock("@/lib/adapters/tavily", () => ({ gatherResearch: m.gather }));
 vi.mock("@/lib/stocks", () => ({ gatherStockQuotes: m.quotes }));
 vi.mock("@/lib/research", async (original) => ({ ...(await original<typeof import("@/lib/research")>()), synthesizeResearch: m.synthesize }));
@@ -21,8 +23,8 @@ vi.mock("@/lib/review", async (original) => ({ ...(await original<typeof import(
 import { GET as digestRoute } from "@/app/api/cron/daily-digest/route";
 import { GET as writeRoute } from "@/app/api/cron/daily-write/route";
 import { GET as rankRoute } from "@/app/api/cron/rank/route";
-import { digests, items, posts, researchRuns, stockQuotes } from "@/db/schema";
-import { factualContentHash } from "@/lib/daily-brief";
+import { digests, items, posts, researchRuns, siteSettings, stockQuotes } from "@/db/schema";
+import { collectDailySourceUrls, factualContentHash, type DailyBriefDraft } from "@/lib/daily-brief";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
 import { raceDatabase } from "@/tests/race-db";
 
@@ -30,19 +32,23 @@ const ask = (route: (request: Request) => Promise<Response>, secret = "cron-test
 const finding = { title: "A release", summary: "A source describes it.", sourceUrls: ["https://openai.com/a", "https://x.dev/b"], category: "research", novelty: "high" };
 const quote = (more: object = {}) => ({ ticker: "NVDA", percentChange: 4.2, finnhub: { c: 1 }, twelvedata: null, headline: null, crossChecked: false, flagged: false, flagReason: null, ...more });
 const verdict = { groundingViolations: [], voiceViolations: ["Too formal"], overallVerdict: "Fine", readsAsGenericAiContent: false };
-const draft = makeDailyBrief({ myTake: "" });
+/** The fixture, moved to publishers a brief may rest on. */
+const draft: DailyBriefDraft = JSON.parse(
+  JSON.stringify(makeDailyBrief({ myTake: "" })).replaceAll("https://example.com/", "https://openai.com/").replace("https://docs.example.com/", "https://anthropic.com/").replace("https://github.com/example/", "https://github.blog/"),
+);
 const HOUR = 3_600_000;
+const NOTHING_PROVED = "Only 0 of 3 stories passed the checks. At least 3 are needed.";
 
 describe.skipIf(!url)("daily pipeline", () => {
   const race = raceDatabase(url || "postgresql://localhost/none");
   const { db } = race;
   beforeAll(async () => {
     m.db = db;
-    await race.open(SCHEMA, ["digests", "research_runs", "stock_quotes", "items", "posts"]);
+    await race.open(SCHEMA, ["digests", "research_runs", "stock_quotes", "items", "posts", "site_settings"]);
   });
   afterAll(() => race.close(SCHEMA));
   beforeEach(async () => {
-    await race.run(`truncate ${["digests", "research_runs", "stock_quotes", "items", "posts"].map((name) => `${SCHEMA}.${name}`).join(", ")}`);
+    await race.run(`truncate ${["digests", "research_runs", "stock_quotes", "items", "posts", "site_settings"].map((name) => `${SCHEMA}.${name}`).join(", ")}`);
     vi.clearAllMocks();
     for (const level of ["error", "warn"] as const) vi.spyOn(console, level).mockImplementation(() => undefined);
     m.gather.mockResolvedValue({ gathered: [{ query: "q", results: [] }], creditsUsed: 2, errors: [] });
@@ -55,7 +61,7 @@ describe.skipIf(!url)("daily pipeline", () => {
 
   const digest = async () => (await db.select().from(digests).where(eq(digests.date, DATE)))[0];
   const addDigest = async (more: Partial<typeof digests.$inferInsert> = {}) => (await db.insert(digests).values({ date: DATE, ...more }).returning())[0];
-  const addRun = (digestId: number, findings: unknown = [finding]) => db.insert(researchRuns).values({ digestId, date: DATE, findings });
+  const addRun = (digestId: number, findings: unknown = [finding], gatheredItems: unknown = null) => db.insert(researchRuns).values({ digestId, date: DATE, findings, gatheredItems });
   const answer = async (route: (request: Request) => Promise<Response>) => (await ask(route)).json();
   const old = new Date(Date.now() - HOUR);
 
@@ -65,7 +71,7 @@ describe.skipIf(!url)("daily pipeline", () => {
 
   describe("research", () => {
     it("saves findings and prices, once a day", async () => {
-      await db.insert(items).values([["a", "approved", new Date()], ["b", "pending", new Date()], ["c", "approved", new Date(Date.now() - 49 * HOUR)]].map(([slug, status, firstSeen]) => ({ type: "news", status, title: slug, url: `https://x.dev/${slug}`, urlHash: String(slug), source: "S", sourceSlug: "s", firstSeen })) as (typeof items.$inferInsert)[]);
+      await db.insert(items).values([["a", "approved", new Date()], ["b", "pending", new Date()], ["c", "approved", new Date(Date.now() - 49 * HOUR)], ["d", "approved", new Date()]].map(([slug, status, firstSeen]) => ({ type: "news", status, title: slug, url: `https://${slug === "d" ? "x.dev" : "openai.com"}/${slug}`, urlHash: String(slug), source: "S", sourceSlug: "s", firstSeen })) as (typeof items.$inferInsert)[]);
       m.quotes.mockResolvedValue([quote(), quote({ ticker: "AMD", flagged: true, flagReason: "no usable data" })]);
       const body = await answer(digestRoute);
       expect(body).toMatchObject({ ok: true, date: DATE, recentItemsConsidered: 1, tavilyCreditsUsed: 2, degraded: false, findingsCount: 1, coverageNotes: null, stockTickersChecked: 2, stockFlagged: [{ ticker: "AMD", reason: "no usable data" }], stockError: null });
@@ -139,17 +145,60 @@ describe.skipIf(!url)("daily pipeline", () => {
   });
 
   describe("writing", () => {
-    it("writes, checks and hands the draft to a person", async () => {
+    it("writes, checks, and holds a draft it cannot prove", async () => {
       const { id } = await addDigest({ status: "failed" });
       await addRun(id);
       await db.insert(stockQuotes).values([{ date: DATE, ticker: "NVDA", percentChange: 3, twelvedataData: { c: 1 } }, { date: DATE, ticker: "AMD" }]);
       expect(await answer(writeRoute)).toEqual({
-        ok: true, kind: "daily_brief", date: DATE, digestId: id, resumedFromCheckpoint: false, title: draft.title, storiesCount: 3, myTakeRequired: true,
+        ok: true, kind: "daily_brief", date: DATE, digestId: id, resumedFromCheckpoint: false, title: draft.title, storiesCount: 3, published: false, held: NOTHING_PROVED,
         review: { groundingViolations: 0, voiceViolations: 1, readsAsGenericAiContent: false, verdict: "Fine" },
       });
       expect(m.write.mock.calls[0][0]).toMatchObject({ date: DATE, findings: [finding], stockQuotes: [{ ticker: "NVDA", crossChecked: true }, { ticker: "AMD", crossChecked: false }] });
-      expect(await digest()).toMatchObject({ status: "pending_review", dailyDraft: draft, draftVersion: 1, reviewReport: verdict, reviewedContentHash: factualContentHash(draft), dailyPublished: null, emailHtml: null });
+      expect(await digest()).toMatchObject({ status: "pending_review", dailyDraft: draft, draftVersion: 1, reviewReport: verdict, reviewedContentHash: factualContentHash(draft), dailyPublished: null, emailHtml: null, error: NOTHING_PROVED });
+      expect(m.expire).not.toHaveBeenCalled();
       expect((await answer(writeRoute)).skipped).toContain("already past writing");
+    });
+
+    /** What the research read: all but one address from the web, and that one from our own feeds. */
+    const addEvidence = async (digestId: number) => {
+      const [own, ...web] = collectDailySourceUrls(draft);
+      const [{ id }] = await db.insert(items).values({ type: "news", title: "Ours", summary: null, url: own, urlHash: "own", source: "S", sourceSlug: "s" }).returning();
+      const page = (address: string) => ({ url: address, title: "Page", content: "Up to 32k tokens.", rawContent: null, score: 1 });
+      // The same page can come back from two searches.
+      await addRun(digestId, [finding], { tavily: [{ query: "a", results: web.map(page) }, { query: "b", results: [page(web[0])] }], recentItemIds: [id] });
+    };
+
+    it("publishes a brief that passes, with no reviewer's name on it", async () => {
+      const { id } = await addDigest();
+      await addEvidence(id);
+      expect(await answer(writeRoute)).toMatchObject({ ok: true, published: true, leftOut: 0 });
+      expect(await digest()).toMatchObject({ status: "published", dailyPublished: draft, publishedAt: expect.any(Date), reviewedBy: null, myTakeConfirmedBy: null, newsletterStatus: null, emailHtml: null, error: null });
+      expect(m.expire).toHaveBeenCalledWith(["daily-briefs"], expect.arrayContaining(["/", "/daily", `/daily/${DATE}`]));
+      expect(m.submitUrls).toHaveBeenCalledOnce();
+      expect((await answer(writeRoute)).skipped).toContain("status: published");
+    });
+
+    it("publishes from web pages alone", async () => {
+      const { id } = await addDigest();
+      const results = collectDailySourceUrls(draft).map((address) => ({ url: address, title: "Page", content: "Up to 32k tokens." }));
+      await addRun(id, [finding], { tavily: [{ results }], recentItemIds: [] });
+      expect(await answer(writeRoute)).toMatchObject({ published: true });
+    });
+
+    it("holds a brief that rests on pages from unknown sites", async () => {
+      const { id } = await addDigest();
+      const elsewhere: DailyBriefDraft = JSON.parse(JSON.stringify(draft).replaceAll("https://openai.com/", "https://x.dev/").replaceAll("https://anthropic.com/", "https://x.dev/"));
+      m.write.mockResolvedValue(elsewhere);
+      await addRun(id, [finding], { tavily: [{ results: collectDailySourceUrls(elsewhere).map((address) => ({ url: address, title: "Page", content: "Up to 32k tokens." })) }], recentItemIds: [] });
+      expect(await answer(writeRoute)).toMatchObject({ published: false, held: expect.stringContaining("Only 1 of 3 stories passed") });
+    });
+
+    it("publishes nothing while AI writing is switched off", async () => {
+      const { id } = await addDigest();
+      await addEvidence(id);
+      await db.insert(siteSettings).values({ key: "explanations", enabled: false });
+      expect(await answer(writeRoute)).toMatchObject({ published: false, held: "AI writing is switched off." });
+      expect(await digest()).toMatchObject({ status: "pending_review", dailyPublished: null, publishedAt: null });
     });
 
     it("does not pay for writing twice when the check fails", async () => {
@@ -210,7 +259,7 @@ describe.skipIf(!url)("daily pipeline", () => {
       expect((await digest()).status).toBe("rejected");
       await db.update(digests).set({ status: "generating" });
       race.before(/update "digests" set "status" = \$1, "email_html"/, reject);
-      expect((await answer(writeRoute)).error).toContain("moving Daily draft to human review");
+      expect((await answer(writeRoute)).error).toContain("finishing the Daily Brief");
       expect((await digest()).status).toBe("rejected");
     });
 

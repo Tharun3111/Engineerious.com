@@ -1,3 +1,6 @@
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import type { z } from "zod";
+
 import { env } from "@/lib/env";
 
 /**
@@ -14,7 +17,11 @@ export type CompleteOptions = {
   maxTokens?: number;
   /** Overrides env.llmModel for this call — e.g. WRITE/REVIEW use env.llmModelPremium. */
   model?: string;
+  /** Makes Anthropic answer with JSON in this shape. Callers still check it: limits such as lengths are not enforced. */
+  schema?: z.ZodType;
 };
+
+type Call = Required<Omit<CompleteOptions, "schema">> & Pick<CompleteOptions, "schema">;
 
 export function llmConfigured(): boolean {
   return Boolean(env.anthropicApiKey || env.openaiApiKey);
@@ -25,9 +32,10 @@ export async function complete({
   prompt,
   maxTokens = 2000,
   model,
+  schema,
 }: CompleteOptions): Promise<string> {
   if (env.anthropicApiKey) {
-    return completeAnthropic({ system, prompt, maxTokens, model: model ?? env.llmModel });
+    return completeAnthropic({ system, prompt, maxTokens, model: model ?? env.llmModel, schema });
   }
   if (env.openaiApiKey) {
     return completeOpenAI({ system, prompt, maxTokens, model: model ?? process.env.OPENAI_MODEL ?? "gpt-4.1" });
@@ -37,7 +45,7 @@ export async function complete({
   );
 }
 
-async function completeAnthropic(o: Required<CompleteOptions>): Promise<string> {
+async function completeAnthropic(o: Call): Promise<string> {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -52,6 +60,7 @@ async function completeAnthropic(o: Required<CompleteOptions>): Promise<string> 
       max_tokens: o.maxTokens,
       system: o.system,
       messages: [{ role: "user", content: o.prompt }],
+      ...(o.schema ? { output_config: { format: zodOutputFormat(o.schema) } } : {}),
     }),
   });
 
@@ -84,7 +93,7 @@ async function completeAnthropic(o: Required<CompleteOptions>): Promise<string> 
   return text;
 }
 
-async function completeOpenAI(o: Required<CompleteOptions>): Promise<string> {
+async function completeOpenAI(o: Call): Promise<string> {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {

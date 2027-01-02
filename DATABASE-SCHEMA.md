@@ -156,7 +156,7 @@ The AI model catalogue, with its price, limit and rating history on the row.
 
 ### digests
 
-One row per day for the reviewed Daily Brief: private draft, published copy and newsletter state.
+One row per day for the Daily Brief: private draft, published copy and newsletter state. A published row with no `reviewed_by` was written by AI and not checked by a person.
 
 | Column | Type | Notes |
 |---|---|---|

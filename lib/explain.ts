@@ -12,9 +12,8 @@ import { checkDraft, hasEnoughText, NOT_ENOUGH, type ReportInput } from "@/lib/e
 import { cleanHeadline } from "@/lib/story-cluster";
 import { storyScore } from "@/lib/ranking";
 import { storyItemSelection } from "@/lib/story-build";
+import { EXPLANATIONS_SETTING } from "@/lib/explanations";
 import { byTime, itemTime, type StoryItem } from "@/lib/stories";
-
-export const EXPLANATIONS_SETTING = "explanations";
 
 const HOUR_MS = 3_600_000;
 const CANDIDATE_HOURS = 48;

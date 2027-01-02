@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { digests, items, posts, repurposeJobs, submissions, type NewItem } from "@/db/schema";
+import { digests, items, posts, repurposeJobs, siteSettings, submissions, type NewItem } from "@/db/schema";
 import { makeDailyBrief } from "@/tests/daily-fixtures";
 
 /** Every public read except stories, against real Postgres in a schema of its own. */
@@ -41,6 +41,7 @@ import { getAdjacentPosts, getAllPosts, getPost, getPostsByPillar, getStoredPost
 import { getPostDistribution, getPostRow, setDistribution, syncPost } from "@/lib/content/sync";
 import { getCuratedAiAdminQueue, getCuratedAiCorpus } from "@/lib/curated-ai-queries";
 import { getDailyBriefArchive, getDailyBriefByDate, getLatestDailyBrief } from "@/lib/daily-queries";
+import { EXPLANATIONS_SETTING } from "@/lib/explanations";
 import { DATA_CACHE_SECONDS } from "@/lib/data-cache";
 import { getDb, shouldFailOnDatabaseError } from "@/lib/db";
 import { getActiveDates, getFeed, getFeedCounts, getItem, getItemsForDate, getPendingDigests, getPendingItems, getRepurposeQueue, getSubmissions } from "@/lib/queries";
@@ -218,7 +219,7 @@ const slugs = (list: { slug: string }[]) => list.map((entry) => entry.slug);
 
   it("serves valid Daily Briefs and reports broken ones without hiding the rest", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const brief = (date: string, ok = true) => ({ date, status: "published" as const, publishedAt: at(25), dailyPublished: ok ? makeDailyBrief({ date, myTake: "A take." }) : { broken: true } });
+    const brief = (date: string, ok = true) => ({ date, status: "published" as const, publishedAt: at(25), reviewedBy: "R", dailyPublished: ok ? makeDailyBrief({ date, myTake: "A take." }) : { broken: true } });
     expect(await getLatestDailyBrief()).toEqual({ brief: null, error: null });
     await getDb().insert(digests).values([brief("2026-08-26", false), brief("2026-08-25"), brief("2026-08-24")]);
     expect(await getLatestDailyBrief()).toMatchObject({ brief: { date: "2026-08-25", publishedAt: at(25) }, error: "1 published Daily Brief snapshot failed validation" });
@@ -227,6 +228,21 @@ const slugs = (list: { slug: string }[]) => list.map((entry) => entry.slug);
     expect(await getDailyBriefByDate("nope")).toEqual({ brief: null, error: null });
     await getDb().insert(digests).values(brief("2026-08-27", false));
     expect(await getDailyBriefArchive()).toMatchObject({ briefs: [{ date: "2026-08-25" }, { date: "2026-08-24" }], error: "2 published Daily Brief snapshots failed validation" });
+  });
+
+  it("hides briefs nobody read while AI writing is switched off", async () => {
+    const values = { status: "published" as const, publishedAt: at(25) };
+    await getDb().insert(digests).values([
+      { ...values, date: "2026-08-25", dailyPublished: makeDailyBrief({ date: "2026-08-25", myTake: "" }) },
+      { ...values, date: "2026-08-24", reviewedBy: "R", dailyPublished: makeDailyBrief({ date: "2026-08-24" }) },
+    ]);
+    const shown = async () => (await getDailyBriefArchive()).briefs.map(({ date, reviewed }) => [date, reviewed]);
+    expect(await shown()).toEqual([["2026-08-25", false], ["2026-08-24", true]]);
+    await getDb().insert(siteSettings).values({ key: EXPLANATIONS_SETTING, enabled: false });
+    expect(await shown()).toEqual([["2026-08-24", true]]);
+    await getDb().update(siteSettings).set({ enabled: true });
+    expect(await shown()).toHaveLength(2);
+    await getDb().delete(siteSettings);
   });
 
   it("mirrors a post once, and merges distribution links into the stored copy", async () => {

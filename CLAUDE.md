@@ -29,10 +29,10 @@ The card at the foot of every page (`components/SayHello.tsx`) shows a coffee, L
 once each is set in the environment. LinkedIn and email go through `/linkedin` and `/email`, since
 both addresses have the name.
 
-**Publishing decision (2026-12-24)**: AI explanations on news stories and the automatic daily
-edition publish without review, always with an AI label. They are never marked "verified" and never
-written in the author's voice. Articles, reviewed Daily Briefs, newsletter sending, social posting,
-and marking anything verified still need a person.
+**Publishing decision (2026-12-24, Daily Briefs added 2027-01-01)**: AI explanations on news stories,
+the automatic daily edition and the Daily Brief publish without review, always with an AI label. They
+are never marked "verified" or "Human approved" and never written in the author's voice. Articles, the
+editor's take, newsletter sending, social posting, and marking anything verified still need a person.
 
 ## Commands
 
@@ -180,7 +180,16 @@ root `app/loading.tsx`: it starts the response early, so missing pages answer 20
   It can lower the limit in `lib/env.ts`, never raise it. The model is set there too, not in Vercel.
 - Pages read explanations only through `lib/explanation-queries.ts`, which drops hidden ones, those
   citing a removed report, and all of them when the admin switch is off.
-- `daily_editions` stores story ids only. A reviewed brief for the same date wins (`lib/daily-issues.ts`).
+- `daily_editions` stores story ids only. A Daily Brief for the same date wins (`lib/daily-issues.ts`).
+- `/api/cron/daily-write` publishes its brief only through `automaticBrief` (`lib/daily-auto.ts`): each part is
+  checked against the pages it links to, failing parts are left out, and with fewer than three stories the
+  draft waits in `/admin`. `digests.reviewed_by` is null on such a brief, and that alone decides its label:
+  never set it from code. The same admin switch hides these briefs, and they cannot be emailed.
+- A brief may rest only on pages `isTrustedPage` (`lib/publishers.ts`) accepts: open web search returns copies of
+  news sites, forums and strangers' uploads. Search, research and the publish check all use it. Keep hosts exact.
+- `reviewDailyBrief` asks for a verdict on each doubtful sentence and only `unsupported` removes a part. Asked only
+  for problems, the model lists sentences it then calls fine, and no brief would ever publish.
+- `daily-write` runs in the hour after `daily-digest`, because Vercel's free plan starts a job at any minute of its hour.
 
 ### Ingestion adapters
 

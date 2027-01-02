@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import { env, isDbConfigured, requireEnv } from "@/lib/env";
 import { complete, llmConfigured } from "@/lib/llm";
@@ -42,6 +43,13 @@ describe("LLM client", () => {
     reply({ content: [{ type: "thinking" }, { type: "text", text: " one " }, { type: "text" }, { type: "text", text: "two" }] });
     expect(await complete({ ...ask, model: "m", maxTokens: 5 })).toBe("one two");
     expect(request()).toEqual({ model: "m", max_tokens: 5, system: "S", messages: [{ role: "user", content: "P" }] });
+  });
+
+  it("asks for a fixed answer format only when given one", async () => {
+    setKeys("a-key");
+    reply({ content: [{ type: "text", text: "{}" }] });
+    await complete({ ...ask, schema: z.object({ name: z.string() }) });
+    expect(request().output_config).toEqual({ format: { type: "json_schema", schema: expect.objectContaining({ required: ["name"], additionalProperties: false }) } });
   });
 
   it("uses the configured default model", async () => {

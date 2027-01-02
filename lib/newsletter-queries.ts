@@ -110,6 +110,8 @@ export async function getNewsletterQueue(): Promise<NewsletterQueueResult> {
             eq(digests.status, "published"),
             isNotNull(digests.dailyPublished),
             isNotNull(digests.publishedAt),
+            // Only a brief a person approved can be emailed.
+            isNotNull(digests.reviewedBy),
           ),
         )
         .orderBy(desc(digests.date))

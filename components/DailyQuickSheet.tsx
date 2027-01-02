@@ -3,7 +3,7 @@ import Link from "next/link";
 import {
   deriveDailyQuickSheet,
   type DailyQuickSheetSlot,
-  type PublishedDailyBrief,
+  type DailyBriefDraft,
 } from "@/lib/daily-brief";
 
 function Slot({ slot }: { slot: DailyQuickSheetSlot }) {
@@ -30,16 +30,17 @@ function Slot({ slot }: { slot: DailyQuickSheetSlot }) {
   );
 }
 
-export function DailyQuickSheet({ brief }: { brief: PublishedDailyBrief }) {
+export function DailyQuickSheet({ brief }: { brief: DailyBriefDraft }) {
   const sheet = deriveDailyQuickSheet(brief);
-  const optionalSlots = [
+  const slots = [
+    sheet.biggestStory,
     sheet.model,
     sheet.openSource,
     sheet.framework,
     sheet.research,
     sheet.worthLearning,
+    sheet.myTake,
   ].filter((slot): slot is DailyQuickSheetSlot => slot !== null);
-  const slots = [sheet.biggestStory, ...optionalSlots, sheet.myTake];
 
   return (
     <aside

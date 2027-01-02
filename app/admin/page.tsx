@@ -6,6 +6,7 @@ import { AiCurationQueue } from "@/components/AiCurationQueue";
 import {
   DigestQueue,
   PendingItemsQueue,
+  PublishedBriefs,
   RepurposeQueue,
   SubmissionsQueue,
 } from "@/components/AdminQueue";
@@ -24,6 +25,7 @@ import {
   myTakeContentHash,
   parseDailyBriefDraft,
 } from "@/lib/daily-brief";
+import { getDailyBriefArchive } from "@/lib/daily-queries";
 import { getPostRow } from "@/lib/content/sync";
 import { getCuratedAiAdminQueue } from "@/lib/curated-ai-queries";
 import { getOpenReports } from "@/lib/explanation-queries";
@@ -61,6 +63,7 @@ export default async function AdminPage({ searchParams }: Props) {
     adminStories,
     openReports,
     subscriberCounts,
+    dailyArchive,
   ] = await Promise.all([
     getPendingItems(),
     getRepurposeQueue(),
@@ -72,6 +75,7 @@ export default async function AdminPage({ searchParams }: Props) {
     getAdminStories(storySearch),
     getOpenReports(),
     getSubscriberCounts(),
+    getDailyBriefArchive(),
   ]);
 
   const legacyDigests = pendingDigests.digests.filter((digest) => !digest.dailyDraft);
@@ -91,6 +95,7 @@ export default async function AdminPage({ searchParams }: Props) {
       return [
         {
           key: `${digest.id}:${digest.updatedAt.toISOString()}`,
+          held: digest.error,
           record: {
             id: digest.id,
             date: digest.date,
@@ -123,6 +128,7 @@ export default async function AdminPage({ searchParams }: Props) {
     curatedAi.error,
     adminStories.error,
     openReports.error,
+    dailyArchive.error,
     ...dailyErrors,
   ].filter(Boolean);
 
@@ -151,15 +157,31 @@ export default async function AdminPage({ searchParams }: Props) {
           </span>
         </h2>
         <p className="mt-1 text-[13px] text-muted">
-          Edit the structured brief, inspect its evidence, review the factual revision, then add and confirm My Take.
+          Briefs publish automatically with an AI label. These ones did not pass the checks. Publish one yourself by editing
+          it, checking it again, then adding and confirming My Take.
         </p>
         <div className="mt-4 space-y-5">
           {dailyRecords.length > 0 ? (
-            dailyRecords.map(({ key, record }) => <DailyDigestEditor key={key} record={record} />)
+            dailyRecords.map(({ key, held, record }) => (
+              <div key={key}>
+                {held && <p className="mb-2 text-[13px] text-muted">Why it was held: {held}</p>}
+                <DailyDigestEditor record={record} />
+              </div>
+            ))
           ) : (
-            <p className="text-[13.5px] text-muted">No structured Daily Briefs awaiting review.</p>
+            <p className="text-[13.5px] text-muted">No Daily Briefs are waiting for you.</p>
           )}
         </div>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="text-[15px] font-semibold">AI-written briefs on the site</h2>
+        <p className="mb-3 mt-1 text-[13px] text-muted">
+          Nobody checked these before they published. Taking one down brings back that day&rsquo;s automatic edition.
+        </p>
+        <PublishedBriefs
+          briefs={dailyArchive.briefs.filter(({ reviewed }) => !reviewed).map(({ digestId, date, brief }) => ({ id: digestId, date, title: brief.title }))}
+        />
       </section>
 
       <section className="card p-5">
@@ -257,7 +279,8 @@ export default async function AdminPage({ searchParams }: Props) {
       <section className="card p-5">
         <h2 className="text-[15px] font-semibold">AI explanations</h2>
         <p className="mb-3 mt-1 max-w-3xl text-[13px] leading-5 text-muted">
-          Explanations publish automatically with an AI label. Turning them off removes them from every page and stops new ones.
+          Explanations, paper summaries and Daily Briefs publish automatically with an AI label. Turning them off removes them
+          from every page and stops new ones.
         </p>
         {!openReports.error && <ExplanationControls enabled={openReports.enabled} reports={openReports.reports} />}
       </section>

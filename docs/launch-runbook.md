@@ -7,8 +7,8 @@ Engineerious name only. The author's name appears on `/about` and on work they p
 review. `tests/site-identity.test.tsx` and `e2e/brand-flow.spec.ts` enforce this.
 
 Decided 2026-12-24: AI explanations on news stories and the automatic daily edition publish without
-review, always with an AI label. Articles, reviewed Daily Briefs, newsletter sending, social posting,
-and marking anything "verified" stay manual.
+review, always with an AI label. Daily Briefs joined them on 2027-01-01. Articles, the editor's take,
+newsletter sending, social posting, and marking anything "verified" stay manual.
 
 ## Database migrations
 
@@ -78,10 +78,16 @@ POST to `/api/submit` also returns 404 while the gate is closed.
 3. Keep AI provenance accurate in `origin`; do not describe AI-generated work as firsthand experience.
 4. Run `npm run typecheck`, `npm run lint`, `npm run test:coverage`, and `npm run build` before deployment.
 
-## Publishing a Daily Brief
+## The Daily Brief
 
-1. Run the daily gather/research job, then the structured writer. The writer checkpoints a
-   private `daily_draft`; it does not create public content, a blog post, or an email.
+A brief publishes by itself each morning, labelled AI-generated. `/admin` lists these under
+"AI-written briefs on the site", and "Take down" removes one at once. Turning AI text off in `/admin`
+hides them all. When a brief does not pass the checks, it waits in `/admin` with the reason, and the
+automatic edition stays on the site.
+
+To publish a held brief yourself, marked "Human approved":
+
+1. Find it under "Daily Brief editor" in `/admin`.
 2. Open the digest in `/admin`, inspect the lazily loaded findings and raw evidence, and edit any
    factual field that needs correction. Source URLs must exactly match gathered HTTP(S) evidence.
 3. Save the revision and run factual review again after any factual edit. A review with grounding,
@@ -92,9 +98,9 @@ POST to `/api/submit` also returns 404 while the gate is closed.
    into the immutable `daily_published` snapshot. A stale editor, rejected digest, changed review
    hash, or changed Take hash fails closed.
 
-A published brief replaces the automatic edition for its date. Drafts are never public. Editions with
+Any published brief replaces the automatic edition for its date. Drafts are never public. Editions with
 fewer than three explained stories are `noindex`, and so is `/daily` until something is indexable.
-Publishing does not send a newsletter.
+Publishing does not send a newsletter, and only a brief you approved can become one.
 
 ## Publishing a curated AI signal
 

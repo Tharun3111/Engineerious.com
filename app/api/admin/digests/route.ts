@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -19,7 +19,7 @@ import {
   buildDailyPublishStatement,
   resolveDailyPublishTerminal,
 } from "@/lib/daily-publish";
-import { DAILY_BRIEF_CACHE_TAG } from "@/lib/daily-queries";
+import { announceDaily, refreshDaily } from "@/lib/daily-release";
 import { getDb } from "@/lib/db";
 import { errorMessage } from "@/lib/error-message";
 import { buildDigestPublishStatement } from "@/lib/digest-publish";
@@ -64,6 +64,8 @@ const bodySchema = z.discriminatedUnion("action", [
   z
     .object({ id: idSchema, action: z.literal("reject"), expectedVersion: versionSchema.optional() })
     .strict(),
+  // Takes down a brief that published without a person. The day's automatic edition returns.
+  z.object({ id: idSchema, action: z.literal("take_down") }).strict(),
   // Recovery only: pre-Phase-2 DB-native blog drafts still use this action.
   z.object({ id: idSchema, action: z.literal("approve") }).strict(),
 ]);
@@ -123,19 +125,15 @@ async function loadFindings(db: ReturnType<typeof getDb>, digestId: number): Pro
   return parseStoredFindings(run.findings);
 }
 
-function revalidateDaily(date: string): void {
-  revalidateTag(DAILY_BRIEF_CACHE_TAG, { expire: 0 });
-  revalidatePath("/");
-  revalidatePath("/daily");
-  revalidatePath(`/daily/${date}`);
-  revalidatePath("/sitemap.xml");
-  revalidatePath("/rss.xml");
-}
-
-async function finishDailyPublication(date: string): Promise<void> {
-  revalidateDaily(date);
-  const site = env.siteUrl.replace(/\/$/, "");
-  await submitUrls([`${site}/daily/${date}`, `${site}/daily`, `${site}/`]);
+async function takeDownBrief(db: ReturnType<typeof getDb>, digest: typeof digests.$inferSelect) {
+  const [taken] = await db
+    .update(digests)
+    .set({ status: "rejected", error: "taken down by the editor", updatedAt: new Date() })
+    .where(and(eq(digests.id, digest.id), eq(digests.status, "published"), isNull(digests.reviewedBy)))
+    .returning({ id: digests.id });
+  if (!taken) return conflict("Only a brief that published without review can be taken down here.");
+  refreshDaily(digest.date);
+  return NextResponse.json({ ok: true, status: "rejected" });
 }
 
 async function rejectDigest(
@@ -480,7 +478,7 @@ async function publishDailyDraft(
     if (resolution.outcome === "idempotent") {
       // A prior request may have committed the atomic snapshot and then died before
       // cache invalidation. These downstream operations are safe to repeat.
-      await finishDailyPublication(digest.date);
+      await announceDaily(digest.date);
       return NextResponse.json({
         ok: true,
         status: "published",
@@ -500,7 +498,7 @@ async function publishDailyDraft(
     );
   }
 
-  await finishDailyPublication(digest.date);
+  await announceDaily(digest.date);
 
   return NextResponse.json({
     ok: true,
@@ -638,7 +636,7 @@ async function publishLegacyDigest(
   });
 }
 
-/** Human-only Daily lifecycle. No action in this route sends email. */
+/** What a person can do to a Daily Brief. No action in this route sends email. */
 export async function POST(request: Request) {
   if (!authorizeAdmin(request)) return adminUnauthorizedResponse();
 
@@ -669,6 +667,8 @@ export async function POST(request: Request) {
       return publishDailyDraft(db, digest, input.expectedVersion);
     case "reject":
       return rejectDigest(db, digest, input.expectedVersion);
+    case "take_down":
+      return takeDownBrief(db, digest);
     case "approve":
       return publishLegacyDigest(db, digest);
   }

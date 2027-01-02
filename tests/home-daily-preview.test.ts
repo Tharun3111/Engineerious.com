@@ -17,7 +17,7 @@ describe("homepage Daily preview", () => {
   it("renders a reviewed brief with its date, summary, and human take", () => {
     const brief = parsePublishedDailyBrief(makeDailyBrief());
     const html = render({
-      issue: { kind: "reviewed", date: brief.date, entry: { digestId: 42, date: brief.date, publishedAt: new Date("2026-08-25T16:00:00.000Z"), brief } },
+      issue: { kind: "reviewed", date: brief.date, entry: { digestId: 42, date: brief.date, publishedAt: new Date("2026-08-25T16:00:00.000Z"), reviewed: true, brief } },
       error: null,
     });
     expect(html).toContain('data-feed-state="published"');
@@ -27,6 +27,18 @@ describe("homepage Daily preview", () => {
     expect(html).toContain("The biggest verified change");
     expect(html).toContain("testable change rather than the headline");
     expect(html).toContain('href="/daily/2026-08-25"');
+  });
+
+  it("labels a brief that AI wrote, and shows no editor's take", () => {
+    const brief = makeDailyBrief({ myTake: "" });
+    const html = render({
+      issue: { kind: "written", date: brief.date, entry: { digestId: 42, date: brief.date, publishedAt: new Date("2026-08-25T16:00:00.000Z"), reviewed: false, brief } },
+      error: null,
+    });
+    expect(html).toContain("AI-generated");
+    expect(html).toContain("No person checked it first.");
+    expect(html).toContain("Read the full brief");
+    expect(html).not.toMatch(/Human approved|Human perspective|reviewed brief/);
   });
 
   it("labels an automatic edition and never calls it approved", () => {

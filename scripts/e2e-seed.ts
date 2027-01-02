@@ -9,7 +9,7 @@ import { asc, eq, like, sql } from "drizzle-orm";
 import { Pool } from "pg";
 
 import { dailyEditions, digests, items, models, papers, posts, repos, stories, storyExplanations } from "@/db/schema";
-import { parsePublishedDailyBrief } from "@/lib/daily-brief";
+import { parseGeneratedDailyBrief, parsePublishedDailyBrief } from "@/lib/daily-brief";
 import { buildStories } from "@/lib/story-build";
 import { urlHash } from "@/lib/dedupe";
 import { errorMessage } from "@/lib/error-message";
@@ -25,6 +25,7 @@ import { fixtureSources, ratingRow, sourceModel } from "@/tests/model-fixtures";
 
 const POST_COUNT = 23; // One more than a page of the archive (20), with room for the pager.
 const DAILY_DATE = "2026-08-25";
+const AI_DAILY_DATE = "2026-08-24";
 
 const body = [
   "Browser-test fixture. Not a real article.",
@@ -167,21 +168,25 @@ async function main() {
     });
     await db.insert(posts).values(rows).onConflictDoNothing();
 
-    const brief = makeDailyBrief({ date: DAILY_DATE });
+    // One brief a person approved, and one that AI wrote and published by itself.
+    const brief = (date: string, reviewedBy: string | null) => ({
+      date,
+      status: "published" as const,
+      publishedAt: new Date(`${date}T16:00:00.000Z`),
+      reviewedBy,
+      dailyPublished: reviewedBy
+        ? parsePublishedDailyBrief(makeDailyBrief({ date }))
+        : parseGeneratedDailyBrief(makeDailyBrief({ date, title: "A day in AI engineering, written by AI", myTake: "" })),
+    });
     await db
       .insert(digests)
-      .values({
-        date: DAILY_DATE,
-        status: "published",
-        publishedAt: new Date(`${DAILY_DATE}T16:00:00.000Z`),
-        dailyPublished: parsePublishedDailyBrief(brief),
-      })
-      .onConflictDoNothing();
+      .values([brief(DAILY_DATE, "Fixture Reviewer"), brief(AI_DAILY_DATE, null)])
+      .onConflictDoUpdate({ target: digests.date, set: { reviewedBy: sql`excluded.reviewed_by`, dailyPublished: sql`excluded.daily_published` } });
     const built = await seedStories(db as unknown as Database);
     const catalogue = await seedModels(db as unknown as Database);
     await seedPapers(db as unknown as Database, new Date());
     await seedRepos(db as unknown as Database, new Date());
-    console.log(`[e2e-seed] ${POST_COUNT} articles, 1 Daily Brief, ${built.created} stories, ${catalogue.models} models, 3 papers and 2 projects ready`);
+    console.log(`[e2e-seed] ${POST_COUNT} articles, 2 Daily Briefs, ${built.created} stories, ${catalogue.models} models, 3 papers and 2 projects ready`);
     rmSync(NEXT_DATA_CACHE, { recursive: true, force: true });
   } finally {
     await pool.end();

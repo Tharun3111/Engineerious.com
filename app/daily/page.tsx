@@ -75,8 +75,8 @@ export default async function DailyPage() {
   const previous = archive.issues.filter((entry) => entry.date !== issue.date).slice(0, ARCHIVE_SIZE);
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-x-20">
-      {issue.kind === "reviewed" ? (
-        <DailyBrief brief={issue.entry.brief} shareUrl={shareUrl} />
+      {issue.kind !== "automatic" ? (
+        <DailyBrief entry={issue.entry} shareUrl={shareUrl} />
       ) : (
         <DailyEdition edition={issue.edition} shareUrl={shareUrl} />
       )}
@@ -95,7 +95,7 @@ export default async function DailyPage() {
                   </time>
                   {/* An automatic edition's title is only its date, so lead with its top story. */}
                   <span className="mt-1 block text-[16px] font-semibold leading-6">
-                    {entry.kind === "reviewed" ? entry.title : entry.headlines[0]}
+                    {entry.kind === "automatic" ? entry.headlines[0] : entry.title}
                   </span>
                   {entry.kind === "reviewed" && <span className="text-[14px] text-muted">Reviewed by an editor</span>}
                 </Link>

@@ -13,7 +13,7 @@ Public content surfaces:
 | For you | `/you` | Role, topics and saved stories, kept only in the browser |
 | Papers | `/papers` | Most voted on Hugging Face Papers, with AI-labelled summaries of the abstract |
 | Open source | `/open-source` | GitHub projects that pass fixed rules, ranked by recent star growth |
-| Daily | `/daily` | Human-reviewed, source-linked structured Daily Brief snapshots |
+| Daily | `/daily` | One issue a day: an AI-written Daily Brief or the automatic edition, labelled as AI, or a brief a person approved |
 | Writing | `/blog` | Verified MDX writing; automated Daily content is excluded |
 | Projects | `/projects` | Repository-backed case studies |
 | Models | `/models` | Catalogue, chooser and comparison from models.dev and Arena ratings |
@@ -134,7 +134,7 @@ unconfigured and is skipped.
 | `/api/cron/oss` | 08:30 UTC daily |
 | `/api/cron/rank` | 08:45 UTC daily |
 | `/api/cron/daily-digest` | 09:00 UTC daily |
-| `/api/cron/daily-write` | 09:20 UTC daily |
+| `/api/cron/daily-write` | 10:20 UTC daily |
 | `/api/cron/edition` | 10:00 UTC daily |
 
 Confirm the number of configured jobs against the limits of the Vercel plan used for
@@ -184,9 +184,12 @@ Daily is a separate, structured publication type; it is not an automatically gen
 1. `/api/cron/daily-digest` gathers and stores source evidence.
 2. `/api/cron/daily-write` writes a private `daily_draft`, validates every citation against the
    gathered URLs, and runs an adversarial factual/voice review.
-3. `/admin` lets the human editor revise facts, inspect the stored evidence, write the Editor's take,
-   rerun review, and explicitly confirm the exact saved Take.
-4. `Publish Daily` atomically freezes that reviewed revision into `daily_published`.
+   Search, research and publishing accept only the publishers in `lib/publishers.ts`.
+3. `lib/daily-auto.ts` leaves out every part that the review flagged or that its linked pages do not
+   support, then publishes the rest with an AI label and no reviewer. With fewer than three stories
+   left, nothing is published and the draft waits in `/admin` with the reason.
+4. In `/admin`, the editor can take an automatic brief down. They can also fix a held draft, write and
+   confirm the Editor's take, and publish it as "Human approved".
 5. Public routes read `daily_published` only. Drafts never become a fallback when data is missing
    or invalid.
 
@@ -245,8 +248,8 @@ assertions: **[gstack/README.md](gstack/README.md)**.
 
 ```
 app/
-  page.tsx                    personal desk + latest reviewed Daily/writing/AI/project
-  daily/[date]/               one issue per date: a reviewed brief, or the automatic edition
+  page.tsx                    personal desk + latest Daily/writing/AI/project
+  daily/[date]/               one issue per date: a Daily Brief, or the automatic edition
   ai/                         immutable reviewed AI signal desk
   topics/[slug]/              evidence-threshold topic maps
   news|models|papers/         lists + one page per story, model or paper

@@ -17,6 +17,7 @@ const entry: PublicDailyBrief = {
   digestId: 42,
   date: "2026-08-25",
   publishedAt: new Date("2026-08-25T16:00:00.000Z"),
+  reviewed: true,
   brief: parsePublishedDailyBrief(makeDailyBrief()),
 };
 

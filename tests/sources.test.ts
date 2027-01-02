@@ -198,7 +198,7 @@ describe("Tavily research", () => {
 
   it("keeps what worked, counts only that, and never exceeds 15 searches", async () => {
     env.tavilyApiKey = "t";
-    const result = { url: "https://a.dev", title: "A", content: "c", score: 0.9 };
+    const result = { url: "https://openai.com/a", title: "A", content: "c", score: 0.9 };
     vi.mocked(fetch).mockRejectedValueOnce("socket closed");
     reply.mockReturnValueOnce({ results: [result, { ...result, raw_content: "full" }] }).mockReturnValueOnce(down()).mockReturnValue({});
     const { gathered, creditsUsed, errors } = await gatherResearch(Array.from({ length: 20 }, (_, i) => `q${i}`));
@@ -207,6 +207,16 @@ describe("Tavily research", () => {
     expect(gathered[0]).toEqual({ query: "q1", results: [{ ...result, rawContent: null }, { ...result, rawContent: "full" }] });
     expect(errors).toEqual(["socket closed", 'Tavily search "q2": 503 busy']);
     expect((await gatherResearch()).creditsUsed).toBe(RESEARCH_QUERIES.length);
+  });
+
+  it("asks trusted publishers for the last two days, and keeps five pages that are really theirs", async () => {
+    vi.useFakeTimers({ now: new Date("2027-01-01T09:30:00Z") });
+    env.tavilyApiKey = "t";
+    const page = (url: string) => ({ url, title: "A", content: "c", score: 1 });
+    reply.mockReturnValueOnce({ results: [page("https://community.openai.com/t/1"), ...Array.from({ length: 7 }, (_, i) => page(`https://openai.com/${i}`))] });
+    const { gathered } = await gatherResearch(["q"]);
+    expect(gathered[0].results.map(({ url }) => url)).toEqual([0, 1, 2, 3, 4].map((i) => `https://openai.com/${i}`));
+    expect(JSON.parse(String(request().init.body))).toMatchObject({ start_date: "2026-12-30", include_domains: expect.arrayContaining(["openai.com", "reuters.com"]) });
   });
 });
 

@@ -66,8 +66,10 @@ describe.skipIf(!url)("library reads and writes", () => {
     const at = new Date("2026-12-25T12:00:00Z");
     const brief = (date: string) => ({ ...makeDailyBrief({ date }) });
     await getDb().insert(digests).values([
-      { date: "2026-12-22", status: "published", publishedAt: at, dailyPublished: brief("2026-12-22") },
-      { date: "2026-12-23", status: "published", publishedAt: at, dailyPublished: brief("2026-12-23"), newsletterStatus: "sent", newsletterApprovedAt: at, newsletterClaimedAt: at, emailSentAt: at },
+      { date: "2026-12-22", status: "published", publishedAt: at, reviewedBy: "R", dailyPublished: brief("2026-12-22") },
+      // Published by itself: never offered for email, and not damaged either.
+      { date: "2026-12-19", status: "published", publishedAt: at, dailyPublished: { ...brief("2026-12-19"), myTake: "" } },
+      { date: "2026-12-23", status: "published", publishedAt: at, reviewedBy: "R", dailyPublished: brief("2026-12-23"), newsletterStatus: "sent", newsletterApprovedAt: at, newsletterClaimedAt: at, emailSentAt: at },
     ]);
     const queue = await getNewsletterQueue();
     expect(queue).toMatchObject({ error: null, newsletters: [{ date: "2026-12-23", newsletterApprovedAt: at.toISOString(), newsletterClaimedAt: at.toISOString(), emailSentAt: at.toISOString() }, { date: "2026-12-22", emailSentAt: null }] });

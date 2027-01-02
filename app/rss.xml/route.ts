@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const revalidate = 900;
 
 /**
- * Verified Writing and one Daily issue per date. Automatic editions say so; drafts
+ * Verified Writing and one Daily issue per date. Automatic ones say so; drafts
  * never enter this feed.
  */
 export async function GET() {
@@ -31,7 +31,9 @@ export async function GET() {
       description:
         issue.kind === "reviewed"
           ? `${issue.description} Editor's take: ${issue.brief.myTake}`
-          : `Automatic edition. Top stories: ${issue.description}`,
+          : issue.kind === "written"
+            ? `Written by AI, not checked by a person. ${issue.description}`
+            : `Automatic edition. Top stories: ${issue.description}`,
       date: issue.publishedAt,
       category: "Daily",
     })),

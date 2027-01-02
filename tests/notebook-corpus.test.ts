@@ -50,6 +50,7 @@ function daily(): PublicDailyBrief {
   const brief = parsePublishedDailyBrief(makeDailyBrief());
   return {
     digestId: 7,
+    reviewed: true,
     date: brief.date,
     publishedAt: new Date("2026-08-25T12:00:00.000Z"),
     brief,

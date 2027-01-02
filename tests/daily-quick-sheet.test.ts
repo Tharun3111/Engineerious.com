@@ -12,7 +12,11 @@ describe("Daily Quick Sheet", () => {
     expect(sheet.framework?.title).toBe("A framework changes its execution model");
     expect(sheet.research?.title).toBe("A reproducible systems paper");
     expect(sheet.worthLearning?.title).toBe("Evaluation boundaries");
-    expect(sheet.myTake.detail).toContain("testable change");
+    expect(sheet.myTake?.detail).toContain("testable change");
+  });
+
+  it("has no editor's take when there was no editor", () => {
+    expect(deriveDailyQuickSheet(makeDailyBrief({ myTake: "" })).myTake).toBeNull();
   });
 
   it("prefers the first category story over its fallback spotlight", () => {

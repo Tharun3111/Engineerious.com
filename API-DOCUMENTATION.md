@@ -93,8 +93,8 @@ Each takes no input and returns a report of what it did. All answer 401 without 
 | `/api/cron/models` | 08:15 | Refreshes the model catalogue and Hugging Face items | 502 |
 | `/api/cron/oss` | 08:30 | Refreshes open-source projects | 502 |
 | `/api/cron/rank` | 08:45 | Recalculates scores for the last 60 days | 500 |
-| `/api/cron/daily-digest` | 09:00 | Researches the private Daily Brief draft, using AI | 500 |
-| `/api/cron/daily-write` | 09:20 | Writes and checks that private draft, using AI | 500 |
+| `/api/cron/daily-digest` | 09:00 | Researches the Daily Brief, using AI | 500 |
+| `/api/cron/daily-write` | 10:20 | Writes and checks the Daily Brief, using AI, then publishes it with an AI label or holds it for `/admin` | 500 |
 | `/api/cron/edition` | 10:00, and 13:00, 16:00, 19:00, 22:00 from GitHub Actions | Explains the top stories with AI and picks the day's edition | 500, or 502 for the AI provider |
 
 A 502 from `news`, `models` or `oss` means at least one source failed. The others were still saved.
@@ -110,7 +110,7 @@ All need the admin password and answer 400 for a bad body. Ids are numbers.
 | `/api/admin/listings` | `target` (paper or project, by link or name), `action`: `hide` or `restore` |
 | `/api/admin/submissions` | `id`, `action`: `accept` or `reject` |
 | `/api/admin/curated-ai` | `id`, `action`: `publish` with `expectedSourceVersion`, `title`, `summary`, `category`, `topicSlugs`, `whyItMatters`; or `unpublish` with `expectedCurationVersion` |
-| `/api/admin/digests` | `id`, `expectedVersion`, `action`: `save` (with `draft`), `review`, `confirm_take`, `publish` or `reject`; `approve` is for old drafts only and takes no version |
+| `/api/admin/digests` | `id`, `expectedVersion`, `action`: `save` (with `draft`), `review`, `confirm_take`, `publish` or `reject`; `take_down` removes a brief that published without review and takes no version; `approve` is for old drafts only and takes no version |
 | `/api/admin/newsletters` | `id`, `expectedVersion`, `action`: `prepare`, `save` (with `subject`), `approve`, `reopen`, `send` or `reconcile` |
 | `/api/admin/repurpose` | `id`, `action`: `save`, `approve` or `reject`, optional `draft` |
 | `/api/admin/subscribers` | `id`, `action`: `retry_sync` |

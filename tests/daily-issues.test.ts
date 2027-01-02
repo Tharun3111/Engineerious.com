@@ -10,7 +10,7 @@ vi.mock("@/lib/explanation-queries", () => ({ getEdition: m.edition, getEditionL
 
 import { getIssue, getIssueArchive, getLatestIssue } from "@/lib/daily-issues";
 
-const reviewed = (date: string) => ({ digestId: 1, date, publishedAt: new Date(`${date}T16:00:00Z`), brief: parsePublishedDailyBrief(makeDailyBrief({ date })) });
+const reviewed = (date: string) => ({ digestId: 1, date, reviewed: true, publishedAt: new Date(`${date}T16:00:00Z`), brief: parsePublishedDailyBrief(makeDailyBrief({ date })) });
 const listed = (date: string) => ({ date, createdAt: `${date}T10:00:00.000Z`, storyCount: 5, explainedCount: 3, headlines: ["A", "B", "C"] });
 const picked = async () => { const { issue, error } = await getLatestIssue(); return [issue?.kind, issue?.date, error]; };
 
@@ -56,6 +56,8 @@ describe("one issue per day", () => {
     expect((await getIssue("2026-12-24")).issue).toMatchObject({ kind: "automatic", date: "2026-12-24" });
     m.byDate.mockResolvedValue({ brief: reviewed("2026-12-24"), error: null });
     expect((await getIssue("2026-12-24")).issue).toMatchObject({ kind: "reviewed" });
+    m.byDate.mockResolvedValue({ brief: { ...reviewed("2026-12-24"), reviewed: false }, error: null });
+    expect((await getIssue("2026-12-24")).issue).toMatchObject({ kind: "written" });
   });
 
   it("merges the archive by date, newest first, up to its limit", async () => {

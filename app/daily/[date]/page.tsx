@@ -38,24 +38,41 @@ export function dailyArticleJsonLd(entry: PublicDailyBrief) {
 
 /** A list of links to stories, not an article: nobody at the site wrote it. */
 export function editionJsonLd(edition: Edition) {
+  return listJsonLd(
+    { kind: "automatic", date: edition.date, edition },
+    edition.stories.map(({ story }) => ({ name: story.title, path: `/news/${story.slug}` })),
+  );
+}
+
+/** Only a brief with a named reviewer is offered to search engines as this site's article. */
+function issueJsonLd(issue: DailyIssue) {
+  if (issue.kind === "automatic") return editionJsonLd(issue.edition);
+  if (issue.kind === "reviewed") return dailyArticleJsonLd(issue.entry);
+  return listJsonLd(
+    issue,
+    issue.entry.brief.stories.map((story) => ({ name: story.headline, path: `/daily/${issue.date}#${story.id}` })),
+  );
+}
+
+function listJsonLd(issue: DailyIssue, entries: { name: string; path: string }[]) {
   const site = env.siteUrl.replace(/\/$/, "");
-  const { title, description, publishedAt } = describeIssue({ kind: "automatic", date: edition.date, edition });
+  const { title, description, publishedAt } = describeIssue(issue);
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: title,
     description,
-    url: `${site}/daily/${edition.date}`,
+    url: `${site}/daily/${issue.date}`,
     datePublished: publishedAt.toISOString(),
     publisher: organizationJsonLd(site),
     inLanguage: "en-US",
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: edition.stories.map(({ story }, index) => ({
+      itemListElement: entries.map(({ name, path }, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        name: story.title,
-        url: `${site}/news/${story.slug}`,
+        name,
+        url: `${site}${path}`,
       })),
     },
   };
@@ -120,10 +137,10 @@ export default async function DailyDatePage({ params }: Props) {
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-x-20">
-      <JsonLd data={issue.kind === "reviewed" ? dailyArticleJsonLd(issue.entry) : editionJsonLd(issue.edition)} />
+      <JsonLd data={issueJsonLd(issue)} />
       <JsonLd data={dailyBreadcrumbJsonLd(issue)} />
-      {issue.kind === "reviewed" ? (
-        <DailyBrief brief={issue.entry.brief} shareUrl={shareUrl} back />
+      {issue.kind !== "automatic" ? (
+        <DailyBrief entry={issue.entry} shareUrl={shareUrl} back />
       ) : (
         <DailyEdition edition={issue.edition} shareUrl={shareUrl} back />
       )}

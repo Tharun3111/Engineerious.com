@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { storyExplanations, storyReports } from "@/db/schema";
 import { authorizeAdmin } from "@/lib/auth";
+import { DAILY_BRIEF_CACHE_TAG } from "@/lib/daily-queries";
 import { expireNow } from "@/lib/data-cache";
 import { getDb } from "@/lib/db";
 import { setExplanationsEnabled } from "@/lib/explain";
@@ -23,7 +24,7 @@ const bodySchema = z.discriminatedUnion("action", [
 
 const missing = (what: string) => NextResponse.json({ error: `No such ${what}` }, { status: 404 });
 
-/** Take AI text off one story, or off the whole site including papers, or close a reader's report. */
+/** Take AI text off one story, or off the whole site including papers and AI-written briefs, or close a reader's report. */
 export async function POST(request: Request) {
   if (!authorizeAdmin(request)) return adminUnauthorizedResponse();
 
@@ -53,6 +54,6 @@ export async function POST(request: Request) {
     if (!row) return missing("explanation");
   }
   // Every page that shows an explanation reads it through this tag.
-  expireNow([STORY_CACHE_TAG, PAPER_CACHE_TAG], ["/", "/daily", "/calendar", "/sitemap.xml"]);
+  expireNow([STORY_CACHE_TAG, PAPER_CACHE_TAG, DAILY_BRIEF_CACHE_TAG], ["/", "/daily", "/calendar", "/sitemap.xml", "/rss.xml"]);
   return NextResponse.json({ ok: true });
 }

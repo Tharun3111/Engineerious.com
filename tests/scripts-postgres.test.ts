@@ -69,10 +69,10 @@ describe.skipIf(!base)("scripts that write to a database", () => {
       const tables = ["posts", "digests", "items", "stories", "story_explanations", "daily_editions", "models", "papers", "repos"];
       const totals = async () => Object.fromEntries(await Promise.all(tables.map(async (table) => [table, await count(table)])));
       await seed(url);
-      expect(output).toContain("[e2e-seed] 23 articles, 1 Daily Brief");
+      expect(output).toContain("[e2e-seed] 23 articles, 2 Daily Briefs");
       expect(process.exitCode).toBeUndefined();
       const first = await totals();
-      expect(first).toMatchObject({ posts: 23, digests: 1, models: 3, papers: 3, repos: 2, daily_editions: 1 });
+      expect(first).toMatchObject({ posts: 23, digests: 2, models: 3, papers: 3, repos: 2, daily_editions: 1 });
       expect(removed).toHaveBeenCalledWith(".next/cache/fetch-cache");
       await seed(url);
       // Copied tables have no foreign keys, so the first run's explanation stays behind.

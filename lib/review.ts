@@ -119,15 +119,38 @@ Review the draft now.`;
   return result.data;
 }
 
+/** The name REVIEW uses for each part of a brief. Stories are numbered from 1. */
+export const storyPart = (index: number) => `story ${index + 1}`;
+export const MODULE_PARTS = { oneThingToLearn: "one thing to learn", modelToKnow: "model to know", toolOfTheDay: "tool of the day", paperWorthKnowing: "paper worth knowing" } as const;
+
+/**
+ * The verdict comes after the explanation on purpose: asked only for problems, the model
+ * lists a sentence and then explains why it is fine.
+ */
+const dailyAnswerSchema = reviewSchema.omit({ groundingViolations: true }).extend({
+  checked: z.array(z.object({ part: z.string(), quote: z.string(), issue: z.string(), verdict: z.enum(["unsupported", "advice", "supported", "minor"]) })),
+});
+export type DailyReviewReport = Omit<ReviewReport, "groundingViolations"> & { groundingViolations: { part: string; quote: string; issue: string }[] };
+
 const DAILY_BRIEF_REVIEW_SYSTEM = `You are the adversarial REVIEW stage for an Engineerious Daily
-intelligence sheet. Check the machine-authored factual fields before a human editor sees them.
-Your job is to surface problems, never to approve or publish content.
+intelligence sheet. No person reads it before it is published, so your flags decide what is left
+out. Your job is to surface problems, never to approve content.
 
 Check specifically:
-- CLAIM GROUNDING: every number, name, mechanism, capability, causal statement, recommendation,
-  and engineering implication must trace to the supplied findings. Quote unsupported text exactly.
+- CLAIM GROUNDING: every statement about what happened, who did it, what something is or can do,
+  why it happened, and every number, name and date must trace to the supplied findings. Flag one
+  that does not, or that states as settled what a finding reports as a claim.
+- ADVICE AND ANALYSIS are the brief's own and are allowed. Do not flag a recommendation ("check
+  which tokens an agent can reach") or a plain engineering consequence for lacking a source. Flag
+  one only when it slips in a new fact about the story, contradicts a finding, or says a source
+  recommended or concluded it.
 - MODULE GROUNDING: apply the same standard to every story and to the learning, model, tool, and
   paper modules. Short fields are not exempt from review.
+- VERDICT: for each statement you question, name its part, quote it word for word from a single
+  field, explain, and only then decide. "unsupported" removes that part of the brief, so use it
+  when the findings do not back a fact or contradict it. Use "advice" for a recommendation or
+  analysis, "supported" when the findings back it after all, and "minor" for wording, missing
+  attribution that another sentence in the same part supplies, or something left out.
 - VOICE: flag hype, corporate jargon, vague filler, repeated rhetorical templates, or prose that
   presents speculation as fact.
 - GENERIC CADENCE: say whether the machine-authored brief reads like interchangeable AI-news copy.
@@ -137,12 +160,12 @@ absence and do not infer or evaluate the editor's opinion. A separate explicit c
 that field.
 
 Output ONLY valid JSON matching this shape, nothing else, no markdown fences:
-{"groundingViolations":[{"quote":string,"issue":string}],"voiceViolations":[{"quote":string,"issue":string}],"overallVerdict":string,"readsAsGenericAiContent":boolean}`;
+{"checked":[{"part":string,"quote":string,"issue":string,"verdict":"unsupported"|"advice"|"supported"|"minor"}],"voiceViolations":[{"quote":string,"issue":string}],"overallVerdict":string,"readsAsGenericAiContent":boolean}`;
 
 function formatDailyBriefForReview(draft: DailyBriefDraft): string {
   const stories = draft.stories
     .map(
-      (story, index) => `### STORY ${index + 1} [${story.category}] — ${story.sourceLabel}
+      (story, index) => `### ${storyPart(index).toUpperCase()} [${story.category}] — ${story.sourceLabel}
 Headline: ${story.headline}
 What happened: ${story.whatHappened}
 Why it matters: ${story.whyItMatters}
@@ -187,7 +210,7 @@ Sources: ${draft.paperWorthKnowing.sourceUrls.join(", ")}`
 export async function reviewDailyBrief(input: {
   draft: DailyBriefDraft;
   findings: Finding[];
-}): Promise<ReviewReport> {
+}): Promise<DailyReviewReport> {
   assertNoFabricatedExperience(
     { title: input.draft.title, dek: input.draft.summary, origin: "ai_generated" },
     JSON.stringify({ ...input.draft, myTake: "" }),
@@ -199,19 +222,22 @@ export async function reviewDailyBrief(input: {
     "Daily REVIEW sources",
   );
 
+  const modules = Object.keys(MODULE_PARTS) as (keyof typeof MODULE_PARTS)[];
+  const parts = [...input.draft.stories.map((_, index) => storyPart(index)), ...modules.filter((key) => input.draft[key]).map((key) => MODULE_PARTS[key])];
   const prompt = `=== MACHINE-AUTHORED DAILY BRIEF (MY TAKE EXCLUDED) ===
 ${formatDailyBriefForReview(input.draft)}
 
 === REQUIRED SOURCE FINDINGS (nothing outside this list may be stated as fact) ===
 ${formatFindings(input.findings)}
 
-Review the factual Daily brief now.`;
+Name each part as one of: title, summary, ${parts.join(", ")}. Review the factual Daily brief now.`;
 
   const raw = await complete({
     system: DAILY_BRIEF_REVIEW_SYSTEM,
     prompt,
-    maxTokens: 6000,
+    maxTokens: 12_000,
     model: env.llmModelPremium,
+    schema: dailyAnswerSchema,
   });
   const jsonText = raw.trim().replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
 
@@ -224,12 +250,14 @@ Review the factual Daily brief now.`;
     );
   }
 
-  const result = reviewSchema.safeParse(parsed);
+  const result = dailyAnswerSchema.safeParse(parsed);
   if (!result.success) {
     throw new Error(
       `Daily REVIEW stage output failed schema validation: ${JSON.stringify(result.error.issues)}`,
     );
   }
 
-  return result.data;
+  const { checked, ...report } = result.data;
+  const groundingViolations = checked.flatMap(({ verdict, ...flag }) => (verdict === "unsupported" ? [flag] : []));
+  return { groundingViolations, ...report };
 }

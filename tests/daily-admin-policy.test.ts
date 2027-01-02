@@ -24,6 +24,7 @@ vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
   revalidateTag: mocks.revalidateTag,
 }));
+vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: vi.fn() }));
 vi.mock("@/lib/indexnow", () => ({ submitUrls: mocks.submitUrls }));
 vi.mock("@/lib/review", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/review")>();

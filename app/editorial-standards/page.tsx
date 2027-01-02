@@ -25,8 +25,8 @@ export default function EditorialStandardsPage() {
           Engineerious is a single-operator site. One <Link href="/about">editor</Link> runs
           it, with no separate editorial staff and no outside reviewer. Two kinds of work
           appear here. Articles and newsletters wait for that editor&rsquo;s approval. News
-          stories, their explanations, and the daily edition publish automatically, with no
-          person checking them first.
+          stories, their explanations, and the daily edition or brief publish automatically, with
+          no person checking them first.
         </p>
 
         <h2 id="ai-explanations">AI explanations and the daily edition</h2>
@@ -58,8 +58,8 @@ export default function EditorialStandardsPage() {
         </p>
         <p>
           The daily edition lists the top stories of the last day and a half, ranked by the
-          formula below. When the editor publishes a reviewed brief for a date, it replaces
-          the automatic edition.
+          formula below. On days when a <Link href="#daily-brief">Daily Brief</Link> is ready, the
+          brief takes its place.
         </p>
 
         <h2>Every article carries a provenance label</h2>
@@ -92,24 +92,24 @@ export default function EditorialStandardsPage() {
           <Link href="/blog">blog</Link>.
         </p>
 
-        <h2>The automated research pipeline</h2>
+        <h2 id="daily-brief">The Daily Brief</h2>
         <p>
-          Separately, a nightly pipeline gathers AI news, research, and
-          relevant market data, then drafts one reviewed brief a day. It has four
-          stages: gather sources, synthesize findings with citations, write a draft in
-          a fixed voice, and run an adversarial review pass that checks the draft
-          against its own source findings and flags anything unsupported, hedgy, or
-          generically AI-sounding.
+          Each morning, software gathers AI news and research from a fixed list of publishers: AI labs,
+          research sites and established news outlets. An AI model picks out the findings and writes a short brief with links to every
+          source. A second AI pass then looks for claims the findings do not support.
         </p>
         <p>
-          That review pass is only a check: it flags problems for a human to
-          see and approves nothing itself.{" "}
-          <strong>
-            No draft from this pipeline, and no newsletter, goes live without the editor
-            personally reviewing and approving it.
-          </strong>{" "}
-          The pipeline cannot set a post to published or mark it verified; only a
-          human action in the admin queue can.
+          <strong>The brief then publishes automatically, labelled AI-generated, with no person checking it first.</strong>{" "}
+          Before that, a program leaves out any story the second pass flagged, and any story with a
+          page from outside that list or with a number, quotation or long copied passage that fails the checks above against the pages it
+          links to. If fewer than three stories are left, no brief is published and the daily edition
+          stays. These checks can miss mistakes, so open the sources. The editor can take a brief down
+          at once.
+        </p>
+        <p>
+          Some briefs are marked &ldquo;Human approved&rdquo;. The editor read those, added a personal
+          take and published them by hand. Articles and newsletters always need that approval, and
+          software can never mark anything verified.
         </p>
 
         <h2>Ranking and sourcing</h2>

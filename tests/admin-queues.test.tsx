@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DigestQueue,
   PendingItemsQueue,
+  PublishedBriefs,
   RepurposeQueue,
   SubmissionsQueue,
   type ReviewReport,
@@ -157,6 +158,23 @@ describe("reader submissions", () => {
     render(<SubmissionsQueue submissions={[submission()]} />);
     click("Accept");
     await screen.findByText("Already decided.");
+  });
+});
+
+describe("briefs that published by themselves", () => {
+  it("says when there are none", () => {
+    render(<PublishedBriefs briefs={[]} />);
+    expect(screen.getByText(/No AI-written briefs/)).toBeTruthy();
+  });
+
+  it("takes one down, or says why not", async () => {
+    render(<PublishedBriefs briefs={[{ id: 4, date: "2026-08-24", title: "A day" }]} />);
+    click("Take down the brief for 2026-08-24");
+    await settled();
+    expect(sent()).toEqual(["/api/admin/digests", { id: 4, action: "take_down" }]);
+    fetchMock.mockResolvedValue(reply({ error: "Moved on." }, 409));
+    click("Take down the brief for 2026-08-24");
+    expect((await screen.findByRole("alert")).textContent).toBe("Moved on.");
   });
 });
 

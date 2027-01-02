@@ -54,15 +54,19 @@ describe("writeDailyBrief rejects malformed model output", () => {
 
 describe("review", () => {
   it("sends every factual module, including optional model facts", async () => {
-    llm.mockResolvedValueOnce(JSON.stringify(verdict));
-    await reviewDailyBrief({
+    const checked = (["unsupported", "advice", "supported", "minor"] as const).map((verdict) => ({ part: "story 1", quote: verdict, issue: "i", verdict }));
+    llm.mockResolvedValueOnce(JSON.stringify({ ...verdict, groundingViolations: undefined, checked }));
+    const report = await reviewDailyBrief({
       draft: makeDailyBrief({
         modelToKnow: { ...draft.modelToKnow!, modelSize: "7B", contextWindow: null, license: "MIT" },
         toolOfTheDay: { name: "Hammer", whatItIs: "W", whenToUse: "U", sourceUrls: ["https://example.com/tool"] },
       }),
       findings: [finding(everyUrl)],
     });
+    // Only what the check itself calls unsupported counts against a brief.
+    expect(report).toEqual({ ...verdict, groundingViolations: [{ part: "story 1", quote: "unsupported", issue: "i" }] });
     const { prompt } = llm.mock.calls[0][0];
+    expect(prompt).toContain("story 1, story 2, story 3, one thing to learn, model to know, tool of the day, paper worth knowing");
     for (const text of ["Model size: 7B", "License: MIT", "TOOL OF THE DAY", "PAPER WORTH KNOWING", "ONE THING TO LEARN"]) {
       expect(prompt).toContain(text);
     }

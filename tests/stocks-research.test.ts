@@ -94,10 +94,9 @@ describe("research stage", () => {
     expect(prompt).not.toMatch(/x{1501}|FLAT|NONE/);
   });
 
-  it("refuses broken, misshapen and invented answers", async () => {
+  it("refuses broken and misshapen answers", async () => {
     for (const [answer, error] of [
       ["not json", "invalid JSON"], ['{"findings":[{}]}', "failed schema validation"],
-      [JSON.stringify({ findings: [{ ...finding, sourceUrls: ["https://made-up.dev"] }] }), "Research stage"],
     ]) {
       m.complete.mockResolvedValueOnce(answer);
       await expect(synthesizeResearch(input), answer).rejects.toThrow(error);
@@ -105,6 +104,13 @@ describe("research stage", () => {
     m.complete.mockResolvedValueOnce('{"findings":[]}');
     expect(await synthesizeResearch(empty)).toEqual({ findings: [] });
     expect(m.complete.mock.lastCall![0].prompt).toMatch(/\(none\)[\s\S]*\(no notable moves today\)/);
+  });
+
+  it("leaves out only the finding that cites a page nobody gathered", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    m.complete.mockResolvedValueOnce(JSON.stringify({ findings: [{ ...finding, sourceUrls: ["https://a.dev/1", "https://made-up.dev"] }, finding] }));
+    expect((await synthesizeResearch(input)).findings).toEqual([finding]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("dropped 1 finding"));
   });
 
   it("checks stored findings again when they are read", () => {

@@ -75,7 +75,7 @@ describe("structured Daily WRITE", () => {
     expect(result.stories[0].sourceUrls).toEqual([sourceUrl]);
   });
 
-  it("rejects a well-formed source URL that was not in research", async () => {
+  it("refuses a draft with no story left once invented addresses are out", async () => {
     completeMock.mockResolvedValueOnce(
       JSON.stringify(
         modelDraft({
@@ -91,7 +91,23 @@ describe("structured Daily WRITE", () => {
 
     await expect(
       writeDailyBrief({ findings, stockQuotes: [], date: "2026-08-25" }),
-    ).rejects.toThrow(/Daily WRITE sources included URL\(s\) that were not gathered/);
+    ).rejects.toThrow(/Too small: expected array to have >=1 items/);
+  });
+
+  it("leaves out only the parts that cite an address nobody gathered, and bold marks", async () => {
+    const story = (modelDraft().stories as Array<Record<string, unknown>>)[0];
+    const invented = ["https://example.com/invented"];
+    const learn = (sourceUrls: string[]) => ({ title: "**Learn** `this`", explanation: "E", sourceUrls });
+    completeMock.mockResolvedValueOnce(
+      JSON.stringify(modelDraft({
+        stories: [{ ...story, headline: "Second", sourceUrls: invented }, story],
+        oneThingToLearn: learn([sourceUrl]),
+        paperWorthKnowing: { title: "P", takeaway: "T", sourceUrls: invented },
+      })),
+    );
+    const result = await writeDailyBrief({ findings, stockQuotes: [], date: "2026-08-25" });
+    expect(result.stories.map(({ headline }) => headline)).toEqual([story.headline]);
+    expect([result.oneThingToLearn?.title, result.paperWorthKnowing]).toEqual(["Learn this", null]);
   });
 
   it("normalizes duplicate disposable model IDs before enforcing uniqueness", async () => {
@@ -157,7 +173,7 @@ describe("structured Daily REVIEW", () => {
   it("reviews factual fields without exposing or judging My Take", async () => {
     completeMock.mockResolvedValueOnce(
       JSON.stringify({
-        groundingViolations: [],
+        checked: [],
         voiceViolations: [],
         overallVerdict: "Ready for human review",
         readsAsGenericAiContent: false,

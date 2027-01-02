@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AiSignalList } from "@/components/AiSignalList";
 import { readingTime } from "@/components/DailyEdition";
 import { EditionPreview } from "@/components/EditionPreview";
+import { AiLabel } from "@/components/Explanation";
 import { HeroCalendar } from "@/components/HeroCalendar";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
 import { PageHead } from "@/components/PageHead";
@@ -84,11 +85,12 @@ export function DailyHomeModule({ result: { issue, error }, preview }: { result:
   }
 
   const latest = issue.entry;
+  const { reviewed } = latest;
   const quickSheet = deriveDailyQuickSheet(latest.brief);
   return (
     <article data-feed-state="published">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="pill pill-accent">Human approved</span>
+        {reviewed ? <span className="pill pill-accent">Human approved</span> : <AiLabel />}
       </div>
       <p className="mt-4 text-[14px] text-muted">
         <time dateTime={latest.date}>{latest.date}</time> from {quickSheet.sourceCount}{" "}
@@ -101,6 +103,7 @@ export function DailyHomeModule({ result: { issue, error }, preview }: { result:
       </h2>
       <p className="mt-4 max-w-[58ch] text-[16px] leading-7 text-muted">
         {latest.brief.summary}
+        {!reviewed && " Written by AI from the sources it links to. No person checked it first."}
       </p>
 
       <dl className="mt-5 divide-y divide-rule border-y border-rule">
@@ -113,20 +116,22 @@ export function DailyHomeModule({ result: { issue, error }, preview }: { result:
             </p>
           </dd>
         </div>
-        <div className="grid gap-1 py-3.5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-5">
-          <dt className="section-label">Human perspective</dt>
-          <dd>
-            <p className="text-[14px] font-semibold leading-5">Editor&rsquo;s take</p>
-            <p className="mt-1 text-[14px] leading-5 text-muted">{quickSheet.myTake.detail}</p>
-          </dd>
-        </div>
+        {quickSheet.myTake && (
+          <div className="grid gap-1 py-3.5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-5">
+            <dt className="section-label">Human perspective</dt>
+            <dd>
+              <p className="text-[14px] font-semibold leading-5">Editor&rsquo;s take</p>
+              <p className="mt-1 text-[14px] leading-5 text-muted">{quickSheet.myTake.detail}</p>
+            </dd>
+          </div>
+        )}
       </dl>
 
       <Link
         href={`/daily/${latest.date}`}
         className="mt-4 inline-flex min-h-11 items-center text-[14px] font-medium text-accent hover:underline"
       >
-        Read the reviewed brief
+        {reviewed ? "Read the reviewed brief" : "Read the full brief"}
       </Link>
     </article>
   );

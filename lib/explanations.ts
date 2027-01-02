@@ -1,6 +1,9 @@
 import type { StoryExplanationContent } from "@/db/schema";
 import type { CoverageView, StoryView } from "@/lib/stories";
 
+/** The admin switch for AI text that publishes without review. */
+export const EXPLANATIONS_SETTING = "explanations";
+
 export type ExplanationView = Omit<StoryExplanationContent, "sourceIds"> & {
   /** The reports the text was written from. */
   sources: CoverageView[];

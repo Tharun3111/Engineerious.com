@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { errorMessage } from "@/lib/error-message";
 import { getPublishedWritingPosts } from "@/lib/content/blog";
 import { getCuratedAiCorpus } from "@/lib/curated-ai-queries";
-import type { PublishedDailyBrief } from "@/lib/daily-brief";
+import type { DailyBriefDraft } from "@/lib/daily-brief";
 import { getIssueArchive } from "@/lib/daily-issues";
 import {
   getPublishedHandbookEntries,
@@ -63,7 +63,7 @@ function formatDailyDate(date: string): string {
   }).format(new Date(`${date}T00:00:00.000Z`));
 }
 
-function briefKeywords(brief: PublishedDailyBrief): string[] {
+function briefKeywords(brief: DailyBriefDraft): string[] {
   return [
     ...brief.stories.flatMap((story) => [
       story.headline, story.category, story.sourceLabel, story.whatHappened, story.whyItMatters, story.forEngineers,

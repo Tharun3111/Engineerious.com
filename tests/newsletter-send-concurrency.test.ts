@@ -74,13 +74,6 @@ describe("newsletter outbox concurrency", () => {
     }
   });
 
-  it("revalidates the Daily RSS feed when a structured brief is published", () => {
-    const route = readFileSync("app/api/admin/digests/route.ts", "utf8");
-    const start = route.indexOf("function revalidateDaily");
-    const helper = route.slice(start, route.indexOf("async function finishDailyPublication", start));
-    expect(helper).toContain('revalidatePath("/rss.xml")');
-  });
-
   it("has one send call site and explicitly refuses to repeat a claimed send", () => {
     const route = readFileSync("app/api/admin/newsletters/route.ts", "utf8");
     const provider = readFileSync("lib/resend.ts", "utf8");

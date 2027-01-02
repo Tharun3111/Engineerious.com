@@ -13,7 +13,7 @@ function publicBrief(date: string, publishedAt: string): IssueSummary {
       title: `Reviewed Daily ${date}`,
     }),
   );
-  return describeIssue({ kind: "reviewed", date, entry: { digestId: Number(date.slice(-2)), date, publishedAt: new Date(publishedAt), brief } });
+  return describeIssue({ kind: "reviewed", date, entry: { digestId: Number(date.slice(-2)), date, publishedAt: new Date(publishedAt), reviewed: true, brief } });
 }
 
 describe("Daily sitemap entries", () => {

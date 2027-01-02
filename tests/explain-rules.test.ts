@@ -32,6 +32,8 @@ describe("amounts", () => {
     ["GPT-5.4.1 and v2", ["5.4.1", "2"]],
     ["dozens, hundreds, thousands, millions, billions, trillions", ["dozen", "hundred", "k", "m", "b", "t"]],
     ["half, doubled, twice, tripling", ["half", "double", "triple"]],
+    ["one million, a million-token window and 1M", ["1m"]],
+    ["one of a few", []],
     ["someone often weighs tenure", []],
     ["7 tn, 3-million and 4 mn", ["7t", "3m", "4m"]],
   ])("reads %j", (text, expected) => {

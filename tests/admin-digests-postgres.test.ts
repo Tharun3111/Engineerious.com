@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const SCHEMA = "admin_digest_tests";
 const TABLES = ["digests", "research_runs", "posts", "items", "submissions", "repurpose_jobs"];
-const m = vi.hoisted(() => ({ db: null as unknown, review: vi.fn(), revalidatePath: vi.fn(), revalidateTag: vi.fn(), submitUrls: vi.fn(), retry: vi.fn() }));
+const m = vi.hoisted(() => ({ db: null as unknown, review: vi.fn(), expire: vi.fn(), revalidatePath: vi.fn(), revalidateTag: vi.fn(), submitUrls: vi.fn(), retry: vi.fn() }));
 const url = vi.hoisted(() => {
   process.env.ADMIN_PASSWORD = "admin-test";
   const base = process.env.TEST_DATABASE_URL;
@@ -11,6 +11,7 @@ const url = vi.hoisted(() => {
 });
 vi.mock("next/cache", async (original) => ({ ...(await original<typeof import("next/cache")>()), revalidatePath: m.revalidatePath, revalidateTag: m.revalidateTag }));
 vi.mock("@/lib/db", async (original) => ({ ...(await original<typeof import("@/lib/db")>()), getDb: () => m.db }));
+vi.mock("@/lib/data-cache", async (original) => ({ ...(await original<typeof import("@/lib/data-cache")>()), expireNow: m.expire }));
 vi.mock("@/lib/indexnow", () => ({ submitUrls: m.submitUrls }));
 vi.mock("@/lib/subscriber-delivery", () => ({ retrySubscriberSync: m.retry }));
 vi.mock("@/lib/review", async (original) => ({ ...(await original<typeof import("@/lib/review")>()), reviewDailyBrief: m.review }));
@@ -170,7 +171,7 @@ describe.skipIf(!url)("admin decisions", () => {
       await add(ready);
       expect(await act("publish")).toMatchObject({ ok: true, status: "published", emailSent: false });
       expect(await row()).toMatchObject({ status: "published", dailyPublished: brief });
-      expect(m.revalidatePath).toHaveBeenCalledWith(`/daily/${DATE}`);
+      expect(m.expire).toHaveBeenCalledWith(["daily-briefs"], expect.arrayContaining([`/daily/${DATE}`, "/rss.xml"]));
       expect(m.submitUrls).toHaveBeenCalledOnce();
       expect(await act("publish")).toMatchObject({ ok: true, idempotent: true });
     });
@@ -203,6 +204,26 @@ describe.skipIf(!url)("admin decisions", () => {
       race.before(/with eligible/, `delete from ${SCHEMA}.digests`);
       expect(await act("publish")).toMatchObject({ status: 404, error: "Digest no longer exists." });
       expect(m.submitUrls).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("taking down a brief that published by itself", () => {
+    const takeDown = () => post(digestRoute, { id, action: "take_down" });
+
+    it("removes it at once", async () => {
+      await add({ status: "published", dailyPublished: { ...brief, myTake: "" }, publishedAt: new Date() });
+      expect(await takeDown()).toMatchObject({ ok: true, status: "rejected" });
+      expect((await row()).status).toBe("rejected");
+      expect(m.expire).toHaveBeenCalledWith(["daily-briefs"], expect.arrayContaining(["/", "/daily", `/daily/${DATE}`]));
+      expect(m.submitUrls).not.toHaveBeenCalled();
+    });
+
+    it("leaves briefs a person published, and drafts, alone", async () => {
+      await add({ status: "published", reviewedBy: "R" });
+      expect(await takeDown()).toMatchObject({ status: 409, error: expect.stringContaining("published without review") });
+      await set({ status: "pending_review", reviewedBy: null });
+      expect((await takeDown()).status).toBe(409);
+      expect((await row()).status).toBe("pending_review");
     });
   });
 

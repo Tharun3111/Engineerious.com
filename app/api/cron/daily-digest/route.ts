@@ -6,6 +6,7 @@ import { errorMessage } from "@/lib/error-message";
 import { gatherResearch } from "@/lib/adapters/tavily";
 import { authorizeCron } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { isTrustedPage } from "@/lib/publishers";
 import { synthesizeResearch } from "@/lib/research";
 import { gatherStockQuotes } from "@/lib/stocks";
 import { todayChicago } from "@/lib/time";
@@ -15,6 +16,9 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 280; // Hobby's cap is 300s (see docs/launch-runbook.md) — leave margin
 
 const LOOKBACK_HOURS = 48;
+/** Read more than are used: many items link to sites a brief may not rest on. */
+const ITEMS_READ = 400;
+const ITEMS_USED = 80;
 /** A 'generating' row older than this is presumed crashed (e.g. hit maxDuration), not in-flight. */
 const STALE_CLAIM_MINUTES = 10;
 
@@ -104,17 +108,18 @@ export async function GET(request: Request) {
 
   try {
     const since = new Date(Date.now() - LOOKBACK_HOURS * 3_600_000);
-    const [recentItems, { gathered, creditsUsed, errors: tavilyErrors }, quotes] = await Promise.all([
+    const [storedItems, { gathered, creditsUsed, errors: tavilyErrors }, quotes] = await Promise.all([
       db
         .select()
         .from(items)
         .where(and(eq(items.status, "approved"), gte(items.firstSeen, since)))
         .orderBy(desc(items.score))
-        .limit(80),
+        .limit(ITEMS_READ),
       gatherResearch(),
       gatherStockQuotes(),
     ]);
 
+    const recentItems = storedItems.filter((item) => isTrustedPage(item.url)).slice(0, ITEMS_USED);
     const research = await synthesizeResearch({ gathered, recentItems, stockQuotes: quotes });
 
     // onConflictDoNothing on the unique digest_id constraint is the final backstop:

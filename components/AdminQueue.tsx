@@ -320,6 +320,27 @@ export type ReviewReport = {
 
 /** Recovery gate for pre-Phase-2 post-shaped digests. New structured Daily
  * Briefs use DailyDigestEditor; this remains until every legacy row is actioned. */
+/** Briefs that published without a person. Taking one down brings back that day's automatic edition. */
+export function PublishedBriefs({ briefs }: { briefs: { id: number; date: string; title: string }[] }) {
+  const { run, pending, error } = useAction();
+  if (briefs.length === 0) return <p className="text-[13.5px] text-muted">No AI-written briefs are on the site.</p>;
+  return (
+    <div>
+      {error && <p role="alert" className="mb-2 text-[13px] text-accent-strong">{error}</p>}
+      <ul className="divide-y divide-rule">
+        {briefs.map(({ id, date, title }) => (
+          <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <a href={`/daily/${date}`} className="min-w-0 flex-1 text-[14px] hover:text-accent">{date}: {title}</a>
+            <button type="button" disabled={pending} aria-label={`Take down the brief for ${date}`} onClick={() => run(() => post("/api/admin/digests", { id, action: "take_down" }))} className="btn btn-secondary btn-sm disabled:opacity-60">
+              Take down
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function DigestQueue({ rows }: { rows: Array<{ digest: Digest; post: Post | null }> }) {
   const { run, pending, error } = useAction();
   const [expanded, setExpanded] = useState<number | null>(null);

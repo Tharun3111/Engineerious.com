@@ -122,7 +122,7 @@ export const generatedDailyBriefSchema = z
   .strict()
   .superRefine(requireUniqueStoryIds);
 
-/** A public snapshot is incomplete until a human has supplied a personal take. */
+/** A reviewed snapshot is incomplete until a human has supplied a personal take. */
 export const publishedDailyBriefSchema = z
   .object({ ...dailyBriefShape, myTake: requiredText })
   .strict()
@@ -227,7 +227,8 @@ export type DailyQuickSheet = {
   framework: DailyQuickSheetSlot | null;
   research: DailyQuickSheetSlot | null;
   worthLearning: DailyQuickSheetSlot | null;
-  myTake: DailyQuickSheetSlot;
+  /** Null on a brief that AI wrote and nobody reviewed. */
+  myTake: DailyQuickSheetSlot | null;
 };
 
 export type DailyQuickSheetSlot = {
@@ -247,8 +248,8 @@ function storySlot(label: string, story: DailyStory): DailyQuickSheetSlot {
 }
 
 /** A compact view computed from the public snapshot, never a second stored draft. */
-export function deriveDailyQuickSheet(brief: PublishedDailyBrief): DailyQuickSheet {
-  const parsed = parsePublishedDailyBrief(brief);
+export function deriveDailyQuickSheet(brief: DailyBriefDraft): DailyQuickSheet {
+  const parsed = parseDailyBriefDraft(brief);
   const firstStory = (category: DailyStoryCategory) =>
     parsed.stories.find((story) => story.category === category);
   const modelStory = firstStory("models");
@@ -291,11 +292,8 @@ export function deriveDailyQuickSheet(brief: PublishedDailyBrief): DailyQuickShe
           sourceUrl: parsed.oneThingToLearn.sourceUrls[0],
         }
       : null,
-    myTake: {
-      label: "Editor's take",
-      title: "What I think this changes",
-      detail: parsed.myTake,
-      sourceUrl: null,
-    },
+    myTake: parsed.myTake
+      ? { label: "Editor's take", title: "What I think this changes", detail: parsed.myTake, sourceUrl: null }
+      : null,
   };
 }

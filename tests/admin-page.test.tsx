@@ -6,7 +6,7 @@ import { makeDailyBrief } from "@/tests/daily-fixtures";
 
 const m = vi.hoisted(() => ({
   digests: vi.fn(), curated: vi.fn(), reports: vi.fn(), post: vi.fn(), stories: vi.fn(), llm: vi.fn(), delivery: vi.fn(), parse: vi.fn(),
-  password: vi.fn(), editor: vi.fn(), legacy: vi.fn(), counts: vi.fn(async (): Promise<unknown> => ({ active: 12, joinedThisWeek: 3 })),
+  archive: vi.fn(), password: vi.fn(), editor: vi.fn(), legacy: vi.fn(), counts: vi.fn(async (): Promise<unknown> => ({ active: 12, joinedThisWeek: 3 })),
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
@@ -21,6 +21,7 @@ vi.mock("@/lib/queries", () => ({
   getRepurposeQueue: async () => ({ jobs: [], error: null }),
   getSubmissions: async () => ({ submissions: [], error: null }),
 }));
+vi.mock("@/lib/daily-queries", () => ({ getDailyBriefArchive: m.archive }));
 vi.mock("@/lib/curated-ai-queries", () => ({ getCuratedAiAdminQueue: m.curated }));
 vi.mock("@/lib/newsletter-queries", () => ({ getNewsletterQueue: async () => ({ newsletters: [], error: null }) }));
 vi.mock("@/lib/subscriber-queries", () => ({ getSubscriberDeliveryQueue: async () => ({ subscribers: [], total: 0, error: null }), getSubscriberCounts: m.counts }));
@@ -57,6 +58,7 @@ beforeEach(() => {
   Object.assign(env, { adminPassword: "s3cret" });
   m.password.mockReturnValue("Bearer s3cret");
   m.digests.mockResolvedValue({ digests: [], error: null });
+  m.archive.mockResolvedValue({ briefs: [], error: null });
   m.curated.mockResolvedValue({ items: [], error: null });
   m.stories.mockResolvedValue({ stories: [], error: null });
   m.reports.mockResolvedValue({ reports: [], enabled: true, error: null });
@@ -72,7 +74,7 @@ describe("admin page", () => {
 
   it("has a clear empty state and says what is not set up", async () => {
     const page = await html();
-    expect(page).toContain("No structured Daily Briefs awaiting review.");
+    expect(page).toContain("No Daily Briefs are waiting for you.");
     expect(page).toContain("llm: not configured");
     expect(page).toContain("newsletter delivery: not configured");
     expect(page).not.toContain('role="alert"');
@@ -80,6 +82,16 @@ describe("admin page", () => {
     expect(page).toContain("12 active, 3 joined in the last 7 days");
     m.counts.mockResolvedValueOnce(null);
     expect(await html()).toContain("The numbers could not load.");
+  });
+
+  it("lists only the briefs nobody read, and says why others were held", async () => {
+    const entry = (digestId: number, reviewed: boolean, title: string) => ({ digestId, date: "2026-08-24", publishedAt: at, reviewed, brief: makeDailyBrief({ title }) });
+    m.archive.mockResolvedValue({ briefs: [entry(1, true, "By a person"), entry(2, false, "By AI")], error: null });
+    m.digests.mockResolvedValue({ digests: [digest({ error: "Only 2 passed." })], error: null });
+    const page = await html();
+    expect(page).toContain("2026-08-24: By AI");
+    expect(page).not.toContain("By a person");
+    expect(page).toContain("Why it was held: Only 2 passed.");
   });
 
   it("offers a hide button for each published story", async () => {

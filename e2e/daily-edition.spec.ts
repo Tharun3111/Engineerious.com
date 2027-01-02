@@ -24,6 +24,18 @@ test("the daily edition opens each reader's notes and leads to the full story", 
   expect(problems).toEqual([]);
 });
 
+test("a brief AI wrote says so, and only a reviewed one is called approved", async ({ page }) => {
+  await page.goto("/daily/2026-08-24");
+  await expect(page.getByText("AI-generated", { exact: true })).toBeVisible();
+  await expect(page.getByText("No person checked it first.")).toBeVisible();
+  await expect(page.getByText(/Human approved|Editor’s take/)).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await expectAccessible(page);
+  await page.goto("/daily/2026-08-25");
+  await expect(page.getByText("Human approved")).toBeVisible();
+  await expect(page.getByText("AI-generated", { exact: true })).toHaveCount(0);
+});
+
 test("a story explains itself with a label, sources, and a way to object", async ({ page }) => {
   const problems = guard(page);
   await page.goto("/news");

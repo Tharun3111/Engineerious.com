@@ -113,6 +113,7 @@ function brief(date = "2026-08-25"): PublicDailyBrief {
   return {
     digestId: 1,
     date,
+    reviewed: true,
     publishedAt: new Date(`${date}T16:00:00.000Z`),
     brief: parsePublishedDailyBrief(makeDailyBrief({ date })),
   };
@@ -320,6 +321,26 @@ describe("daily", () => {
     expect(html).not.toMatch(/Human approved|Reviewed Daily Brief/);
     expect(await dateMetadata(day("2026-12-24"))).toMatchObject({ robots: { index: true }, alternates: { canonical: "/daily/2026-12-24" } });
     await expectPng(await DailyOg(day("2026-12-24")));
+  });
+
+  it("says that AI wrote a brief nobody read, everywhere it appears", async () => {
+    const written = { ...brief(), reviewed: false, brief: makeDailyBrief({ myTake: "" }) };
+    m.byDate = { brief: written, error: null };
+    const html = renderToStaticMarkup(await DailyDatePage(day("2026-08-25")));
+    expect(html).toContain("AI-generated");
+    expect(html).toContain("No person checked it first.");
+    expect(html).toContain('"@type":"CollectionPage"');
+    expect(html).toContain('"url":"https://engineerious.com/daily/2026-08-25#story-business"');
+    expect(html).not.toMatch(/Human approved|Reviewed Daily Brief|reviewed stories|Editor’s take|"@type":"Article"/);
+    await expectPng(await DailyOg(day("2026-08-25")));
+    m.latest = m.byDate;
+    m.archive = { briefs: [written, { ...written, date: "2026-08-24" }], error: null };
+    const list = renderToStaticMarkup(await DailyPage());
+    expect(list).toContain("Aug 24, 2026");
+    expect(list).not.toContain("Reviewed by an editor");
+    const feed = await (await rss()).text();
+    expect(feed).toContain("<description>Written by AI, not checked by a person. ");
+    expect(feed).not.toContain("take:");
   });
 
   it("404s bad and missing dates, and fails loudly when the database is down", async () => {

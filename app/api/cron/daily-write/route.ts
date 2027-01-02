@@ -14,10 +14,13 @@ import {
   selectDailyWriteRecovery,
   type DailyWriteRecoveryMode,
 } from "@/lib/daily-write-recovery";
+import { automaticBrief } from "@/lib/daily-auto";
+import { announceDaily, loadSourceTexts } from "@/lib/daily-release";
 import { getDb } from "@/lib/db";
 import {
   deriveSourceStatus,
 } from "@/lib/editorial-safety";
+import { explanationsEnabled } from "@/lib/explain";
 import { reviewDaily, reviewDailyBrief } from "@/lib/review";
 import { parseStoredFindings, type Finding } from "@/lib/research";
 import type { StockQuote } from "@/lib/stocks";
@@ -41,6 +44,8 @@ type ClaimResult =
       ok: true;
       digest: typeof digests.$inferSelect;
       findings: Finding[];
+      /** What the research read, to check the brief against. */
+      gathered: unknown;
       recoveryMode: DailyWriteRecoveryMode;
     }
   | { ok: false; reason: string };
@@ -102,7 +107,7 @@ async function claimDigestForWrite(db: ReturnType<typeof getDb>, date: string): 
       .where(and(eq(digests.id, digest.id), eq(digests.status, "writing"), lte(digests.updatedAt, staleBefore)))
       .returning({ id: digests.id });
     if (!reclaimed) return { ok: false, reason: `lost the race to reclaim ${date}` };
-    return { ok: true, digest, findings, recoveryMode };
+    return { ok: true, digest, findings, gathered: run.gatheredItems, recoveryMode };
   }
 
   // Only `generating` and `failed` are left: both can be claimed straight away.
@@ -112,7 +117,7 @@ async function claimDigestForWrite(db: ReturnType<typeof getDb>, date: string): 
     .where(and(eq(digests.id, digest.id), eq(digests.status, digest.status)))
     .returning({ id: digests.id });
   if (!claimed) return { ok: false, reason: `lost the race to claim ${date}` };
-  return { ok: true, digest, findings, recoveryMode };
+  return { ok: true, digest, findings, gathered: run.gatheredItems, recoveryMode };
 }
 
 export async function GET(request: Request) {
@@ -131,7 +136,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
   if (!claim.ok) return NextResponse.json({ ok: true, skipped: claim.reason });
-  const { digest, findings, recoveryMode } = claim;
+  const { digest, findings, gathered, recoveryMode } = claim;
   const digestId = digest.id;
 
   try {
@@ -183,10 +188,15 @@ export async function GET(request: Request) {
 
       const review = await reviewDailyBrief({ draft: dailyDraft, findings });
       const reviewedContentHash = factualContentHash(dailyDraft);
-      const [readyForHuman] = await db
+      const [enabled, sources] = await Promise.all([explanationsEnabled(db), loadSourceTexts(db, gathered)]);
+      const release = enabled ? automaticBrief(dailyDraft, sources, review) : { ok: false as const, reason: "AI writing is switched off." };
+      const now = new Date();
+      // Published with no reviewer named, which is what makes every page label it as AI.
+      // A held draft waits in /admin with the reason, and the day keeps its edition.
+      const [finished] = await db
         .update(digests)
         .set({
-          status: "pending_review",
+          ...(release.ok ? { status: "published" as const, dailyPublished: release.brief, publishedAt: now } : { status: "pending_review" as const }),
           dailyDraft,
           reviewReport: review,
           reviewedContentHash,
@@ -196,14 +206,15 @@ export async function GET(request: Request) {
           // Structured Daily is web-first. No post or newsletter artifact is
           // produced by generation/review.
           emailHtml: null,
-          error: null,
-          updatedAt: new Date(),
+          error: release.ok ? null : release.reason,
+          updatedAt: now,
         })
         .where(and(eq(digests.id, digestId), eq(digests.status, "writing")))
         .returning({ id: digests.id });
-      if (!readyForHuman) {
-        throw new Error(`Lost ownership while moving Daily draft to human review for ${date}`);
+      if (!finished) {
+        throw new Error(`Lost ownership while finishing the Daily Brief for ${date}`);
       }
+      if (release.ok) await announceDaily(date);
 
       return NextResponse.json({
         ok: true,
@@ -213,7 +224,7 @@ export async function GET(request: Request) {
         resumedFromCheckpoint: recoveryMode === "resume_structured",
         title: dailyDraft.title,
         storiesCount: dailyDraft.stories.length,
-        myTakeRequired: true,
+        ...(release.ok ? { published: true, leftOut: release.dropped } : { published: false, held: release.reason }),
         review: {
           groundingViolations: review.groundingViolations.length,
           voiceViolations: review.voiceViolations.length,

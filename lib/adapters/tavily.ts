@@ -1,5 +1,7 @@
 import { errorMessage } from "@/lib/error-message";
 import { env } from "@/lib/env";
+import { isTrustedPage, PUBLISHER_HOSTS } from "@/lib/publishers";
+import { isoDate } from "@/lib/time";
 
 /**
  * Tavily search — the live-web layer of the daily GATHER stage. The existing
@@ -16,11 +18,15 @@ import { env } from "@/lib/env";
 const API = "https://api.tavily.com/search";
 /** Longer than other sources: each answer carries whole pages. */
 const TIMEOUT_MS = 30_000;
+/** Asked for more than are kept, since a listed host also returns forums and marketplaces. Same price. */
+const RESULTS_ASKED = 10;
+const RESULTS_KEPT = 5;
+const DAYS_BACK = 2;
 const MAX_QUERIES_PER_RUN = 15; // ~450/month at 1 run/day — comfortably inside the 1,000 free
 
 /**
  * Fixed sweep covering the site's actual pillars plus general frontier coverage.
- * `days: 2` biases toward what's genuinely new without being so tight that a slow
+ * Two days back biases toward what's genuinely new without being so tight that a slow
  * news day returns nothing. Kept well under MAX_QUERIES_PER_RUN so there's headroom
  * to add topical queries later without hitting the cap.
  */
@@ -77,8 +83,9 @@ async function search(query: string): Promise<TavilyResult[]> {
       query,
       search_depth: "basic",
       topic: "news",
-      days: 2,
-      max_results: 5,
+      start_date: isoDate(new Date(Date.now() - DAYS_BACK * 86_400_000)),
+      max_results: RESULTS_ASKED,
+      include_domains: PUBLISHER_HOSTS,
       include_raw_content: "markdown",
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -87,7 +94,7 @@ async function search(query: string): Promise<TavilyResult[]> {
   if (!res.ok) throw new Error(`Tavily search "${query}": ${res.status} ${await res.text()}`);
 
   const body = (await res.json()) as TavilyApiResponse;
-  return (body.results ?? []).map((r) => ({
+  return (body.results ?? []).filter((r) => isTrustedPage(r.url)).slice(0, RESULTS_KEPT).map((r) => ({
     url: r.url,
     title: r.title,
     content: r.content,

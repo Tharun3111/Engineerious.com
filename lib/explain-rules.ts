@@ -73,7 +73,8 @@ const FIGURE = new RegExp(
 
 /** Every amount in a text in one spelling: "$5 billion", "5bn" and "five billion" are all "5b". */
 export function amounts(text: string): Set<string> {
-  const clean = normalise(text).replace(/(\d),(?=\d{3}\b)/g, "$1");
+  // "One" or "a" alone is rarely an amount; "one million" and "a million-token window" are.
+  const clean = normalise(text).replace(/(\d),(?=\d{3}\b)/g, "$1").replace(/\b(?:one|an?)(?=[\s-](?:thousand|million|billion|trillion)\b)/g, "1");
   const found = new Set<string>();
   for (const [, digits, word, scale] of clean.matchAll(FIGURE)) {
     found.add(`${digits ?? WORD_NUMBERS[word]}${scale ? SCALES[scale] : ""}`);

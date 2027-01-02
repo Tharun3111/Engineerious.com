@@ -17,6 +17,7 @@ function row(overrides: Partial<PublicDailyRow> = {}): PublicDailyRow {
     status: "published",
     publishedAt: new Date("2026-08-25T16:00:00.000Z"),
     dailyPublished: makeDailyBrief(),
+    reviewedBy: "Reviewer",
     ...overrides,
   };
 }
@@ -45,6 +46,14 @@ describe("public Daily visibility", () => {
     expect(
       parsePublicDailyRow(row({ dailyPublished: makeDailyBrief({ myTake: "" }) })),
     ).toBeNull();
+  });
+
+  it("calls a brief reviewed only when a person's name is on it", () => {
+    const written = makeDailyBrief({ myTake: "" });
+    expect(parsePublicDailyRow(row())?.reviewed).toBe(true);
+    expect(parsePublicDailyRow(row({ reviewedBy: null, dailyPublished: written }))?.reviewed).toBe(false);
+    // An editor's take with no editor is not something to show as either.
+    expect(parsePublicDailyRow(row({ reviewedBy: null }))).toBeNull();
   });
 
   it("fails closed when the snapshot date disagrees with its digest", () => {

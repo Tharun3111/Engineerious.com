@@ -27,7 +27,7 @@ primary sources, tested status, named reviewer. Say that on every post, not just
 | Slot | Output | Time | Tool |
 | --- | --- | --- | --- |
 | Weekly (Tue) | 1 flagship `article` or `field_note` from real work | 3–4 h | `npm run post:new` → write → `post:check` → `post:ship` |
-| Weekdays | Daily Brief, only on days with real signal | 20 min | Daily pipeline → `/admin` review → Editor's take → Publish |
+| Daily | Daily Brief, published automatically with an AI label | 2 min | Skim it on `/daily`; take it down in `/admin` if it is wrong |
 | Same day as flagship | LinkedIn post + X thread | 30 min | `/admin` → Repurpose → edit → post by hand |
 | Weekly (Fri) | Newsletter from best Daily + flagship | 20 min | `/admin` newsletter outbox |
 | Ad hoc | `model_note` within 24 h of a major model/tool release | 1 h | `post:new --format model_note` |

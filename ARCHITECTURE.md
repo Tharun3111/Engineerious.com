@@ -76,6 +76,7 @@ Dates come from the documents or from git. "By 2026-08-10" means it is in the ol
 | Rank with the Hacker News formula, with source weight in place of votes | Items rank sensibly before anyone votes | By 2026-08-10 |
 | Pick the database driver from the address, not the environment | Neon's client can only reach Neon | By 2026-08-10 |
 | Story explanations and the automatic edition publish without review, always labelled as AI | The site stood empty while everything waited for approval | 2026-12-24 |
+| Daily Briefs do too, after unsupported parts are left out | Owner's decision; a held brief falls back to the automatic edition | 2027-01-01 |
 | Articles, newsletters, social posts and "verified" marks still need a person | A verified mark must name the person who checked the work | 2026-12-24 |
 | Shared pages carry the Engineerious name only | The publication is the public face of the site | 2026-12-24 |
 | Use Claude Haiku 5.5 for explanations | A thirteenth of Sonnet's cost, with 8 of 12 test stories accepted against 9 | 2026-12-25 |
